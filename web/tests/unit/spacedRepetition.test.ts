@@ -77,6 +77,11 @@ describe("the shared ladder", () => {
     expect(leitnerDelayMs(9)).toBe(30 * DAY);
   });
 
+  it("rounds a fractional box down before reading the wait", () => {
+    expect(leitnerDelayMs(2.9)).toBe(3 * DAY);
+    expect(leitnerDelayMs(4.5)).toBe(14 * DAY);
+  });
+
   it("moves up one box on a right answer, to box 5 at most, and to box 1 on a wrong one", () => {
     expect([0, 1, 2, 3, 4, 5].map((b) => nextLeitnerBox(b, true))).toEqual([1, 2, 3, 4, 5, 5]);
     expect([0, 1, 3, 5].map((b) => nextLeitnerBox(b, false))).toEqual([1, 1, 1, 1]);
