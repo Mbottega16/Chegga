@@ -21,6 +21,7 @@ import { classify, cpEquivalent, DISPLAY_CLAMP_CP, gamePhase, MATE_SCORE_CP } fr
 import { tagMove } from "./blunderTagger";
 import { bestMoveClauseFor } from "./moveExplanation";
 import { buildCandidates } from "./candidateMoves";
+import { lookupOpeningLine, type OpeningTable } from "./openingBook";
 
 export interface TeachableMoment {
   id: string; // `${gameId}:${ply}`, the id a saved position from this game would have
@@ -126,7 +127,7 @@ export interface ScanHooks {
 export async function scanGameForMoment(
   engine: EngineLike,
   game: GameRecord,
-  opts: typeof SCAN_DEFAULTS & { deadline?: number; exclude?: ReadonlySet<string> },
+  opts: typeof SCAN_DEFAULTS & { deadline?: number; exclude?: ReadonlySet<string>; book?: OpeningTable | null },
   hooks: ScanHooks = {},
 ): Promise<ScanResult> {
   const now = hooks.now ?? (() => performance.now());
@@ -139,10 +140,16 @@ export async function scanGameForMoment(
   const analyse = async (index: number, fen: string) => {
     let lines = analyses.get(index);
     if (!lines) {
-      lines = await engine.analyse(fen, { depth: opts.depth, multipv: 1, movetimeMs: opts.movetimeMs });
+      // A precomputed opening answer costs no engine time, so it is not counted as a position checked.
+      const booked = lookupOpeningLine(opts.book, fen, opts.depth);
+      if (booked) {
+        lines = booked;
+      } else {
+        lines = await engine.analyse(fen, { depth: opts.depth, multipv: 1, movetimeMs: opts.movetimeMs });
+        result.positionsAnalyzed += 1;
+        hooks.onPosition?.({ positionsAnalyzed: result.positionsAnalyzed });
+      }
       analyses.set(index, lines);
-      result.positionsAnalyzed += 1;
-      hooks.onPosition?.({ positionsAnalyzed: result.positionsAnalyzed });
     }
     return lines;
   };
@@ -283,7 +290,7 @@ export interface FindResult {
 export async function findMomentInGames(
   engine: EngineLike,
   games: GameRecord[],
-  opts: typeof SCAN_DEFAULTS & { maxGames?: number; exclude?: ReadonlySet<string> },
+  opts: typeof SCAN_DEFAULTS & { maxGames?: number; exclude?: ReadonlySet<string>; book?: OpeningTable | null },
   hooks: ScanHooks & { onGame?: (info: { index: number; total: number; game: GameRecord }) => void } = {},
 ): Promise<FindResult | null> {
   const now = hooks.now ?? (() => performance.now());

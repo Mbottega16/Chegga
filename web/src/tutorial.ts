@@ -34,6 +34,7 @@ import { getAnalysisEngine } from "./analysisPanel";
 import { analyzeCandidates } from "./candidateAnalysis";
 import { buildCandidates, buildOverlay } from "./candidateMoves";
 import { confirmMoment, findMomentInGames, SCAN_DEFAULTS, type TeachableMoment } from "./tutorialMoment";
+import { loadOpeningTable } from "./openingBook";
 import { EXAMPLE_MOMENT } from "./tutorialExample";
 import { buildBeats, nudgeLine, type Beat, type BeatId } from "./tutorialScript";
 import { connectFormHtml, nextButtonHtml, overlayHtml, scanningHtml, TUTORIAL_STEPS, waitingHtml } from "./tutorialView";
@@ -289,6 +290,8 @@ export function startTutorial(onDone: (result: TutorialResult) => void): void {
       });
     });
 
+    // Fetched while the games sync, so it costs the scan nothing when it is ready.
+    const openingTable = loadOpeningTable();
     const work = (async (): Promise<ScanOutcome> => {
       const db = await openDb();
       let games: GameRecord[];
@@ -316,11 +319,12 @@ export function startTutorial(onDone: (result: TutorialResult) => void): void {
       progress("Checking your latest game with the engine…");
       const engine = await getAnalysisEngine();
       const rejected = new Set<string>();
+      const book = await openingTable;
       for (let attempt = 0; attempt < 3 && !stopScan; attempt++) {
         const found = await findMomentInGames(
           engine,
           games,
-          { ...SCAN_DEFAULTS, maxGames: 3, exclude: rejected },
+          { ...SCAN_DEFAULTS, maxGames: 3, exclude: rejected, book },
           {
             shouldStop: () => stopScan || done,
             onGame: ({ index }) => progress(index === 0 ? "Checking your latest game with the engine…" : "Checking your next game…"),
