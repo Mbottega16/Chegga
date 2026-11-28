@@ -1,0 +1,54 @@
+/* Polish pass (2026-11-27, web/DESIGN.md): the rules that give the app one
+   look. Loaded last, so it wins ties with the older sheets above it. Keep
+   new visual rules here or in the sheet that owns the component, never as a
+   new one-off override file. */
+
+/* The wordmark is the one place the brand gold appears in the chrome. */
+.brand-wordmark {
+  color: var(--brand);
+}
+
+/* Big numbers: the sans with tabular figures, not the mono. */
+.stat-value,
+.brh-num,
+.profile-quality-total,
+.sweet-spot-metric-val,
+.consist-val,
+.picker-count {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Move-class badges: flat pills. No pixel borders, hard offset shadows,
+   overshoot pops or looping shimmer. */
+.quality-pixel-badge,
+.play-quality-pixel-badge,
+.move-pixel-pill {
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  image-rendering: auto;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.play-quality-pixel-badge,
+.play-quality-pixel-badge-brilliant {
+  animation: polish-badge-in 160ms ease-out both;
+}
+.play-quality-ring,
+.play-quality-ring-brilliant {
+  border: 2px solid var(--quality-color);
+  box-shadow: none;
+  image-rendering: auto;
+}
+@keyframes polish-badge-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Headings that take focus after a jump (lab tools, tabs) show no ring;
+   keyboard focus on controls still does. */
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}

@@ -13,7 +13,7 @@ function pct(v: number): string {
 function slotRow(s: SlotStat, baseline: number): string {
   if (s.games === 0) return "";
   const delta = s.winRate - baseline;
-  const color = delta >= 0.03 ? "#4ade80" : delta <= -0.03 ? "#f2555a" : "#9aa4b6";
+  const color = delta >= 0.03 ? "#4ade80" : delta <= -0.03 ? "#f2555a" : "#a3a3a8";
   const width = Math.max(4, Math.round(s.winRate * 100));
   // vs-baseline direction as a word + glyph, so the bar colour is never
   // the only thing carrying "better/worse than usual".

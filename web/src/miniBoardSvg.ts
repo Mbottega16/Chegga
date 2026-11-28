@@ -104,8 +104,8 @@ function renderPieceGlyph(pieceChar: string, x: number, y: number): string {
     return `<image href="${url}" x="${(x + 0.5).toFixed(1)}" y="${(y + 0.5).toFixed(1)}" width="9" height="9" preserveAspectRatio="xMidYMid meet" />`;
   }
 
-  const fill = isWhite ? "#f8fafc" : "#111622";
-  const stroke = isWhite ? "#0f172a" : "#cbd5e1";
+  const fill = isWhite ? "#f6f6f6" : "#111622";
+  const stroke = isWhite ? "#161616" : "#d2d2d2";
   const strokeW = isWhite ? "0.75" : "0.65";
   const cx = x + 5;
 

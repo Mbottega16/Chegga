@@ -5,7 +5,7 @@
 
 export type ThemeMode = "dark" | "light" | "oled" | "system";
 
-export type AccentColor = "amber" | "emerald" | "sapphire" | "ruby" | "amethyst" | "cyan";
+export type AccentColor = "ink" | "amber" | "sapphire";
 
 export interface AccentOption {
   id: AccentColor;
@@ -23,13 +23,15 @@ export interface AccentOption {
   lightInkHex: string;
 }
 
+// Ink is the default: the design is built around one neutral accent
+// (web/DESIGN.md). Gold (the old default) and Harbor blue are the
+// alternatives. Accents that would collide with a move class's color
+// (green, red, purple, cyan) are not offered. The "sapphire" id is kept so
+// a saved choice still resolves; it now paints the Harbor board's blue.
 export const ACCENT_OPTIONS: AccentOption[] = [
-  { id: "amber", label: "Studio Gold", hex: "#e3a857", strongHex: "#f0be73", inkHex: "#1c1305", lightHex: "#b45309", lightStrongHex: "#92400e", lightInkHex: "#ffffff" },
-  { id: "emerald", label: "Emerald", hex: "#10b981", strongHex: "#34d399", inkHex: "#022c22", lightHex: "#047857", lightStrongHex: "#065f46", lightInkHex: "#ffffff" },
-  { id: "sapphire", label: "Sapphire", hex: "#3b82f6", strongHex: "#60a5fa", inkHex: "#0f172a", lightHex: "#1d4ed8", lightStrongHex: "#1e40af", lightInkHex: "#ffffff" },
-  { id: "ruby", label: "Ruby", hex: "#f43f5e", strongHex: "#fb7185", inkHex: "#1f0207", lightHex: "#be123c", lightStrongHex: "#9f1239", lightInkHex: "#ffffff" },
-  { id: "amethyst", label: "Amethyst", hex: "#a855f7", strongHex: "#c084fc", inkHex: "#1e0538", lightHex: "#7e22ce", lightStrongHex: "#6b21a8", lightInkHex: "#ffffff" },
-  { id: "cyan", label: "Cyber Cyan", hex: "#06b6d4", strongHex: "#22d3ee", inkHex: "#042f2e", lightHex: "#0e7490", lightStrongHex: "#155e75", lightInkHex: "#ffffff" },
+  { id: "ink", label: "Ink", hex: "#ededed", strongHex: "#ffffff", inkHex: "#0b0b0c", lightHex: "#161616", lightStrongHex: "#000000", lightInkHex: "#ffffff" },
+  { id: "amber", label: "Gold", hex: "#e3a857", strongHex: "#f0be73", inkHex: "#1c1305", lightHex: "#9a5f0c", lightStrongHex: "#7a4a08", lightInkHex: "#ffffff" },
+  { id: "sapphire", label: "Harbor blue", hex: "#6aa6c8", strongHex: "#8cbdd8", inkHex: "#0b0b0c", lightHex: "#2f5d78", lightStrongHex: "#234a60", lightInkHex: "#ffffff" },
 ];
 
 export const THEME_MODES: { id: ThemeMode; label: string; icon: string }[] = [
@@ -40,10 +42,12 @@ export const THEME_MODES: { id: ThemeMode; label: string; icon: string }[] = [
 ];
 
 const STORAGE_MODE_KEY = "chegga:theme:mode";
-const STORAGE_ACCENT_KEY = "chegga:theme:accent";
+// v2 (2026-11-27): the old key held an auto-saved "amber" for every visitor,
+// so it cannot tell a real choice from the old default. Ink is the new default.
+const STORAGE_ACCENT_KEY = "chegga:theme:accent:v2";
 
 let activeMode: ThemeMode = "dark";
-let activeAccent: AccentColor = "amber";
+let activeAccent: AccentColor = "ink";
 let systemMediaListener: ((e: MediaQueryListEvent) => void) | null = null;
 
 function getSystemPrefersDark(): boolean {
@@ -61,11 +65,11 @@ function updateMetaThemeColor(resolvedMode: "dark" | "light" | "oled"): void {
     document.head.appendChild(meta);
   }
   if (resolvedMode === "light") {
-    meta.content = "#f8fafc";
+    meta.content = "#f6f6f6";
   } else if (resolvedMode === "oled") {
     meta.content = "#000000";
   } else {
-    meta.content = "#0a0c10";
+    meta.content = "#0b0b0c";
   }
 }
 
@@ -172,7 +176,7 @@ function dispatchThemeChange(): void {
 /** Initializes saved theme mode and accent preferences on app startup */
 export function initTheme(): { mode: ThemeMode; accent: AccentColor } {
   let savedMode: ThemeMode = "dark";
-  let savedAccent: AccentColor = "amber";
+  let savedAccent: AccentColor = "ink";
 
   try {
     const m = localStorage.getItem(STORAGE_MODE_KEY) as ThemeMode | null;

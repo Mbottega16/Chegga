@@ -83,12 +83,22 @@ describe("Chegga Theme & Accent Engine", () => {
     delete (globalThis as any).window;
   });
 
-  it("initializes with default dark mode and amber accent", () => {
+  it("initializes with default dark mode and the ink accent", () => {
     const res = initTheme();
     expect(res.mode).toBe("dark");
-    expect(res.accent).toBe("amber");
+    expect(res.accent).toBe("ink");
     expect(mockAttributes["data-theme"]).toBe("dark");
-    expect(mockAttributes["data-accent"]).toBe("amber");
+    expect(mockAttributes["data-accent"]).toBe("ink");
+  });
+
+  it("ignores the old accent key, which held an auto-saved amber for everyone", () => {
+    mockStorage["chegga:theme:accent"] = "amber";
+    expect(initTheme().accent).toBe("ink");
+  });
+
+  it("falls back to ink for an accent that is no longer offered", () => {
+    mockStorage["chegga:theme:accent:v2"] = "amethyst";
+    expect(initTheme().accent).toBe("ink");
   });
 
   it("applies light mode cleanly and persists to localStorage", () => {
@@ -106,11 +116,11 @@ describe("Chegga Theme & Accent Engine", () => {
   });
 
   it("applies and sets accent color custom properties", () => {
-    applyAccentColor("emerald");
-    expect(getActiveAccent()).toBe("emerald");
-    expect(mockAttributes["data-accent"]).toBe("emerald");
-    expect(mockStyles["--accent"]).toBe("#10b981");
-    expect(mockStorage["chegga:theme:accent"]).toBe("emerald");
+    applyAccentColor("amber");
+    expect(getActiveAccent()).toBe("amber");
+    expect(mockAttributes["data-accent"]).toBe("amber");
+    expect(mockStyles["--accent"]).toBe("#e3a857");
+    expect(mockStorage["chegga:theme:accent:v2"]).toBe("amber");
   });
 
   it("cycles theme mode through dark -> light -> oled -> dark", () => {

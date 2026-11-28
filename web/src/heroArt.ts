@@ -53,7 +53,7 @@ export function renderHeroArt(): string {
         
         <!-- Vertical Live Eval Gauge on Left of Stage -->
         <rect x="24" y="24" width="14" height="208" rx="7" fill="#0d1118" stroke="#252f40" stroke-width="1.2" />
-        <rect x="25.5" y="66" width="11" height="164.5" rx="5.5" fill="#edeff3" />
+        <rect x="25.5" y="66" width="11" height="164.5" rx="5.5" fill="#ededed" />
         <rect x="25.5" y="66" width="11" height="34" rx="4" fill="#22d3ee" opacity="0.9" />
         <text x="31" y="58" fill="#22d3ee" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="800" text-anchor="middle">+4.2</text>
 
@@ -122,7 +122,7 @@ export function renderHeroArt(): string {
           <circle cx="23" cy="23" r="14" fill="#22d3ee" />
           <text x="23" y="28" fill="#041018" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="900" text-anchor="middle">!!</text>
           <text x="46" y="20" fill="#ffffff" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700">3. Qxe5+ Brilliant!</text>
-          <text x="46" y="35" fill="#94a3b8" font-family="IBM Plex Sans, sans-serif" font-size="10">Tactical sacrifice · +4.2</text>
+          <text x="46" y="35" fill="#a3a3a3" font-family="IBM Plex Sans, sans-serif" font-size="10">Tactical sacrifice · +4.2</text>
         </g>
 
         <!-- Floating Blunder Badge on c6 -->
@@ -134,7 +134,7 @@ export function renderHeroArt(): string {
         <!-- Bottom Broadcast Evaluation Scrubber Strip -->
         <g transform="translate(12, 254)">
           <rect x="0" y="0" width="436" height="52" rx="10" fill="#0e131d" stroke="#212a3b" stroke-width="1" />
-          <text x="14" y="16" fill="#8e9bb0" font-family="IBM Plex Sans, sans-serif" font-size="9" font-weight="700" letter-spacing="0.06em">EVALUATION FLOW &amp; ADVANTAGE</text>
+          <text x="14" y="16" fill="#9a9a9f" font-family="IBM Plex Sans, sans-serif" font-size="9" font-weight="700" letter-spacing="0.06em">EVALUATION FLOW &amp; ADVANTAGE</text>
           <text x="422" y="16" fill="#22d3ee" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700" text-anchor="end">Stockfish 18 · Real Time</text>
           <!-- Midline -->
           <line x1="14" y1="34" x2="422" y2="34" stroke="#232d3d" stroke-width="1" stroke-dasharray="3 3" />

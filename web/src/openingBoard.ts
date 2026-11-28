@@ -24,7 +24,7 @@ const BOARD_PX = SQUARE * 8;
 const VIEWBOX = BOARD_PX + MARGIN * 2;
 
 const SQUARE_LIGHT = "#252c3a";
-const SQUARE_DARK = "#161a22";
+const SQUARE_DARK = "#18181a";
 const SQUARE_BORDER = "#323a4a";
 
 // Standard starting position as (color, type) pairs. Rendered dim/behind
@@ -40,11 +40,11 @@ for (let f = 0; f < 8; f++) {
   START_POSITION[`${file}7`] = { c: "b", t: "p" };
   START_POSITION[`${file}8`] = { c: "b", t: BACK_RANK[f] };
 }
-// Light enough to actually read against the dark squares (#161a22 /
+// Light enough to actually read against the dark squares (#18181a /
 // #252c3a) at low opacity -- an earlier version used near-black fills
 // that were technically in the DOM but visually invisible.
 const WHITE_PIECE_COLOR = "#c7cfdd";
-const BLACK_PIECE_COLOR = "#8a93a6";
+const BLACK_PIECE_COLOR = "#8c8c91";
 
 function squareCenter(square: string): { x: number; y: number } {
   const file = square.charCodeAt(0) - 97; // 'a' -> 0
@@ -65,10 +65,10 @@ function boardSquares(): string {
       const y = MARGIN + (8 - rank) * SQUARE;
       out += `<rect x="${x}" y="${y}" width="${SQUARE}" height="${SQUARE}" fill="${isLight ? SQUARE_LIGHT : SQUARE_DARK}" stroke="${SQUARE_BORDER}" stroke-width="1"/>`;
       if (rank === 1) {
-        out += `<text x="${x + SQUARE - 6}" y="${y + SQUARE - 6}" font-size="9" fill="#5c6478" font-family="IBM Plex Mono, monospace" text-anchor="end">${file}</text>`;
+        out += `<text x="${x + SQUARE - 6}" y="${y + SQUARE - 6}" font-size="9" fill="#66666b" font-family="IBM Plex Mono, monospace" text-anchor="end">${file}</text>`;
       }
       if (fileIdx === 0) {
-        out += `<text x="${x + 6}" y="${y + 12}" font-size="9" fill="#5c6478" font-family="IBM Plex Mono, monospace">${rank}</text>`;
+        out += `<text x="${x + 6}" y="${y + 12}" font-size="9" fill="#66666b" font-family="IBM Plex Mono, monospace">${rank}</text>`;
       }
     }
   }
@@ -109,7 +109,7 @@ export function renderOpeningBoard(
       const frac = mv.count / maxCount;
       const { x, y } = squareCenter(mv.to);
       const r = 10 + 14 * frac;
-      const color = getClassColor(mv.classification) ?? "#8a93a6";
+      const color = getClassColor(mv.classification) ?? "#8c8c91";
       return `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" opacity="${(0.12 + 0.28 * frac).toFixed(2)}"/>`;
     })
     .join("");
@@ -120,7 +120,7 @@ export function renderOpeningBoard(
       const from = squareCenter(mv.from);
       const to = squareCenter(mv.to);
       const width = widthFor(frac);
-      const color = getClassColor(mv.classification) ?? "#8a93a6";
+      const color = getClassColor(mv.classification) ?? "#8c8c91";
       const pct = totalGames ? ((mv.count / totalGames) * 100).toFixed(1) : "0.0";
       return (
         `<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" ` +
@@ -136,10 +136,10 @@ export function renderOpeningBoard(
     .map((mv) => {
       const frac = mv.count / maxCount;
       const to = squareCenter(mv.to);
-      const color = getClassColor(mv.classification) ?? "#8a93a6";
+      const color = getClassColor(mv.classification) ?? "#8c8c91";
       const pct = totalGames ? ((mv.count / totalGames) * 100).toFixed(1) : "0.0";
       return (
-        `<circle cx="${to.x}" cy="${to.y}" r="5" fill="${color}" opacity="${opacityFor(frac).toFixed(2)}" stroke="#0a0c10" stroke-width="1.5">` +
+        `<circle cx="${to.x}" cy="${to.y}" r="5" fill="${color}" opacity="${opacityFor(frac).toFixed(2)}" stroke="#0b0b0c" stroke-width="1.5">` +
         `<title>${esc(mv.san)} — ${mv.count}× (${pct}%), avg ${mv.avgCentipawnLoss.toFixed(0)}cp, ${esc(mv.classification)}</title>` +
         `</circle>`
       );

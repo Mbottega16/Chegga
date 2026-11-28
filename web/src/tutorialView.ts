@@ -11,7 +11,7 @@ import type { Site } from "./siteSync";
 
 // The same mark as the page header, so the guide reads as Chegga's own.
 const BRAND_MARK = `<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-  <rect width="64" height="64" rx="14" fill="#12151b" />
+  <rect width="64" height="64" rx="14" fill="#141415" />
   <rect x="12" y="12" width="10" height="10" fill="#e3a857" />
   <rect x="32" y="12" width="10" height="10" fill="#e3a857" />
   <rect x="22" y="22" width="10" height="10" fill="#e3a857" />

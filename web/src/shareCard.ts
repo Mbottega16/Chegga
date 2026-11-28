@@ -169,7 +169,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   // Background gradient: Dark studio slate
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, "#0b0f17");
-  bgGrad.addColorStop(0.5, "#0f172a");
+  bgGrad.addColorStop(0.5, "#161616");
   bgGrad.addColorStop(1, "#070a0f");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
@@ -193,11 +193,11 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   ctx.fillText("CHEGGA", 48, 64);
 
   ctx.font = "700 13px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "#94a3b8";
+  ctx.fillStyle = "#a3a3a3";
   ctx.fillText("BROADCAST REVIEW", 168, 62);
 
   ctx.font = "500 13px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillStyle = "#64748b";
+  ctx.fillStyle = "#737373";
   ctx.textAlign = "right";
   ctx.fillText("chegga-web.vercel.app  •  Client-Side Stockfish 18", width - 48, 62);
   ctx.restore();
@@ -216,7 +216,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
 
   ctx.save();
   ctx.font = "800 28px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillStyle = "#f8fafc";
+  ctx.fillStyle = "#f6f6f6";
   ctx.fillText(whiteText, 48, 128);
 
   const whiteWidth = ctx.measureText(whiteText).width;
@@ -225,7 +225,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   ctx.fillText("VS", 48 + whiteWidth + 18, 126);
 
   ctx.font = "800 28px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillStyle = "#f8fafc";
+  ctx.fillStyle = "#f6f6f6";
   ctx.fillText(blackText, 48 + whiteWidth + 58, 128);
 
   // Result Badge
@@ -238,7 +238,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   if (data.opening) {
     ctx.textAlign = "left";
     ctx.font = "500 15px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#a3a3a3";
     ctx.fillText(`📖 ${data.opening}`, 48, 158);
   }
   ctx.restore();
@@ -259,7 +259,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
 
   // Accuracy Header
   ctx.font = "700 13px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "#94a3b8";
+  ctx.fillStyle = "#a3a3a3";
   ctx.fillText("ACCURACY SCORE", leftX + 24, leftY + 36);
 
   // Accuracy Big Number
@@ -269,7 +269,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
 
   // Avg loss subtext
   ctx.font = "600 14px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillStyle = "#64748b";
+  ctx.fillStyle = "#737373";
   ctx.fillText(`Avg Centipawn Loss: ${data.avgCentipawnLoss} cp  •  ${data.totalMoves} moves`, leftX + 24, leftY + 132);
 
   // Divider inside left bento
@@ -281,7 +281,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
 
   // Move Quality Grid/List
   ctx.font = "700 13px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "#94a3b8";
+  ctx.fillStyle = "#a3a3a3";
   ctx.fillText("MOVE QUALITY BREAKDOWN", leftX + 24, leftY + 178);
 
   let tallyY = leftY + 210;
@@ -298,7 +298,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
 
     // Label
     ctx.font = "600 14px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillStyle = "#f1f5f9";
+    ctx.fillStyle = "#f0f0f0";
     ctx.textAlign = "left";
     ctx.fillText(item.label, leftX + 64, tallyY);
 
@@ -329,7 +329,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
 
   // Curve Header
   ctx.font = "700 13px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "#94a3b8";
+  ctx.fillStyle = "#a3a3a3";
   ctx.fillText("EVALUATION FLOW", rightX + 24, rightY + 36);
 
   ctx.font = "600 12px 'Segoe UI', system-ui, sans-serif";
@@ -425,15 +425,15 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
 
     // Headline
     ctx.font = "600 15px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillStyle = "#cbd5e1";
+    ctx.fillStyle = "#d2d2d2";
     ctx.fillText(hm.headline, rightX + 24, turnY + 104);
   } else {
     ctx.font = "700 13px 'IBM Plex Mono', monospace";
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#a3a3a3";
     ctx.fillText("KEY MOMENTS", rightX + 24, turnY + 34);
 
     ctx.font = "500 15px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#737373";
     ctx.fillText("Even game throughout with balanced accuracy from both players.", rightX + 24, turnY + 74);
   }
   ctx.restore();
@@ -441,7 +441,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   // 6. Footer tag
   ctx.save();
   ctx.font = "500 12px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "#475569";
+  ctx.fillStyle = "#555555";
   ctx.textAlign = "center";
   ctx.fillText("Chegga Web Studio  •  Free, Private, Open Source Chess Intelligence", width / 2, height - 28);
   ctx.restore();

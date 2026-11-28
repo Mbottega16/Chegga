@@ -14,8 +14,8 @@ const PAD = 28;
 // has a second palette).
 function seriesColors(): { blunder: string; oversight: string; target: string; axisText: string } {
   return isColorblindPalette()
-    ? { blunder: "#b23a00", oversight: "#e8842c", target: "#1565c0", axisText: "#5c6478" }
-    : { blunder: "#f2555a", oversight: "#f2a13f", target: "#4ade80", axisText: "#5c6478" };
+    ? { blunder: "#b23a00", oversight: "#e8842c", target: "#1565c0", axisText: "#66666b" }
+    : { blunder: "#f2555a", oversight: "#f2a13f", target: "#4ade80", axisText: "#66666b" };
 }
 
 /** A one-line spoken summary of the chart for screen readers — the actual
@@ -53,7 +53,7 @@ function lineChart(summary: BlunderRateSummary): string {
 
   return `
     <svg viewBox="0 0 ${CHART_W} ${CHART_H}" width="100%" style="max-width:${CHART_W}px" role="img" aria-label="${chartAltText(summary)}">
-      <line x1="${PAD}" y1="${CHART_H - PAD}" x2="${CHART_W - PAD}" y2="${CHART_H - PAD}" stroke="#232833" stroke-width="1"/>
+      <line x1="${PAD}" y1="${CHART_H - PAD}" x2="${CHART_W - PAD}" y2="${CHART_H - PAD}" stroke="#262628" stroke-width="1"/>
       <line x1="${PAD}" y1="${targetY}" x2="${CHART_W - PAD}" y2="${targetY}" stroke="${c.target}" stroke-width="1" stroke-dasharray="4 3"/>
       <text x="${CHART_W - PAD}" y="${Number(targetY) - 4}" font-size="10" fill="${c.target}" font-family="IBM Plex Mono, monospace" text-anchor="end">target ${summary.targetPer100}</text>
       <path d="${oversightPath}" fill="none" stroke="${c.oversight}" stroke-width="1.5" stroke-dasharray="3 2" stroke-linecap="round"/>

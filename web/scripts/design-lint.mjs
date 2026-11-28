@@ -20,7 +20,7 @@ export const BUDGET = {
   emoji: 0, // icons come from icons.ts
   fontSizes: 0, // font sizes off the --fs-* scale (px glyph sizes excepted)
   rawHex: 60, // hex colors in CSS rules instead of tokens
-  glows: 4, // 0 0 Npx colored halos (box-, text- and drop-shadow)
+  glows: 5, // colored halos; only the juice.ts celebration flashes keep one
 };
 
 const files = readdirSync(SRC).map((f) => join(SRC, f));
@@ -38,7 +38,8 @@ const EXTERNAL_FONTS = /fonts\.(googleapis|gstatic)\.com/;
 const FONT_SIZE = /font-size:\s*([^;]+);?/;
 const FONT_SHORTHAND = /\bfont:\s*(?:\d{3}\s+)?([\d.]+(?:rem|em))/;
 const HEX = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g;
-const GLOW = /(box-shadow|text-shadow|drop-shadow)[^;]*\b0 0 \d+px[^;]*(#|rgba?\((?!0, ?0, ?0)|var\(--(?!shadow))/;
+// A halo: zero offset, a blur of 3px or more, and a color that is not black.
+const GLOW = /(box-shadow|text-shadow|drop-shadow)[^;]*(?:^|[:,(]|inset)\s*0 0 (?:[3-9]|[1-9]\d+)px\s+(?:-?\d+px\s+)?(?!rgba\(0, ?0, ?0|#000)(#|rgba?\(|var\(|color-mix)/;
 
 for (const f of [...css, join(WEB, "index.html")]) {
   read(f).forEach((line, i) => {

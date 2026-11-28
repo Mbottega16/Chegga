@@ -29,6 +29,7 @@ import { showEmptyStates, emptyFor, clearEmptyFor, wireEmptyStateCtas } from "./
 import { wireMiniBoardReplay } from "./miniBoardSvg";
 import { renderLabHub, renderLabToolbar, setupLabView, setLabDataState, setLabToolNote } from "./labView";
 import "./lab.css"; // the Studio Lab: tool list and one open tool
+import "./polish.css"; // loaded last: the 2026-11-27 polish pass (web/DESIGN.md)
 import {
   iconStage,
   iconConnect,
@@ -405,25 +406,18 @@ app.innerHTML = `
     <header class="header">
       <div class="brand">
         <svg class="brand-mark" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
-          <defs>
-            <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#22d3ee" />
-              <stop offset="100%" stop-color="#e3a857" />
-            </linearGradient>
-          </defs>
-          <rect width="64" height="64" rx="15" fill="#101520" stroke="#283347" stroke-width="2" />
-          <rect x="12" y="12" width="10" height="10" rx="2" fill="#22d3ee" />
+          <rect x="1" y="1" width="62" height="62" rx="14" fill="#141415" stroke="#343437" stroke-width="2" />
+          <rect x="12" y="12" width="10" height="10" rx="2" fill="#e3a857" />
           <rect x="32" y="12" width="10" height="10" rx="2" fill="#e3a857" />
           <rect x="22" y="22" width="10" height="10" rx="2" fill="#e3a857" />
-          <rect x="42" y="22" width="10" height="10" rx="2" fill="#22d3ee" />
+          <rect x="42" y="22" width="10" height="10" rx="2" fill="#e3a857" />
           <rect x="12" y="32" width="10" height="10" rx="2" fill="#e3a857" />
-          <rect x="32" y="32" width="10" height="10" rx="2" fill="#22d3ee" />
-          <rect x="22" y="42" width="10" height="10" rx="2" fill="#22d3ee" />
+          <rect x="32" y="32" width="10" height="10" rx="2" fill="#e3a857" />
+          <rect x="22" y="42" width="10" height="10" rx="2" fill="#e3a857" />
           <rect x="42" y="42" width="10" height="10" rx="2" fill="#e3a857" />
-          <rect x="11" y="11" width="42" height="42" rx="4" fill="none" stroke="url(#brand-grad)" stroke-width="2" />
         </svg>
         <div class="brand-title-group">
-          <h1><span class="text-accent">Chegga</span></h1>
+          <h1><span class="brand-wordmark">Chegga</span></h1>
           <span class="brand-badge">CHESS STUDIO</span>
         </div>
       </div>

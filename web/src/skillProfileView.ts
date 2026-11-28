@@ -36,18 +36,18 @@ function renderTrendChart(snapshots: SkillSnapshotRecord[], category: SkillCateg
   const first = points[0];
   const last = points[points.length - 1];
   const delta = Math.round((last.y - first.y) * 10) / 10;
-  const deltaColor = delta > 0 ? "#4ade80" : delta < 0 ? "#f2555a" : "#8a93a6";
+  const deltaColor = delta > 0 ? "#4ade80" : delta < 0 ? "#f2555a" : "#8c8c91";
 
   return `
     <div class="rating-chart-block">
       <h4>${esc(SKILL_CATEGORY_LABELS[category])} over time <span class="status-line">(${first.date} &rarr; ${last.date}, <span style="color:${deltaColor}">${delta >= 0 ? "+" : ""}${delta}</span>)</span></h4>
       <svg viewBox="0 0 ${CHART_W} ${CHART_H}" width="100%" style="max-width:${CHART_W}px" role="img" aria-label="${esc(SKILL_CATEGORY_LABELS[category])} score over time">
-        <line x1="${CHART_PAD}" y1="${CHART_H - CHART_PAD}" x2="${CHART_W - CHART_PAD}" y2="${CHART_H - CHART_PAD}" stroke="#232833" stroke-width="1"/>
+        <line x1="${CHART_PAD}" y1="${CHART_H - CHART_PAD}" x2="${CHART_W - CHART_PAD}" y2="${CHART_H - CHART_PAD}" stroke="#262628" stroke-width="1"/>
         <path d="${pathD}" fill="none" stroke="#e3a857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="${x(last.x).toFixed(1)}" cy="${y(last.y).toFixed(1)}" r="4" fill="#e3a857"/>
-        <text x="${CHART_PAD}" y="14" font-size="11" fill="#8a93a6" font-family="IBM Plex Mono, monospace">0-100</text>
-        <text x="${x(first.x).toFixed(1)}" y="${CHART_H - 8}" font-size="10" fill="#5c6478" font-family="IBM Plex Mono, monospace" text-anchor="start">${Math.round(first.y)}</text>
-        <text x="${x(last.x).toFixed(1)}" y="${CHART_H - 8}" font-size="10" fill="#5c6478" font-family="IBM Plex Mono, monospace" text-anchor="end">${Math.round(last.y)}</text>
+        <text x="${CHART_PAD}" y="14" font-size="11" fill="#8c8c91" font-family="IBM Plex Mono, monospace">0-100</text>
+        <text x="${x(first.x).toFixed(1)}" y="${CHART_H - 8}" font-size="10" fill="#66666b" font-family="IBM Plex Mono, monospace" text-anchor="start">${Math.round(first.y)}</text>
+        <text x="${x(last.x).toFixed(1)}" y="${CHART_H - 8}" font-size="10" fill="#66666b" font-family="IBM Plex Mono, monospace" text-anchor="end">${Math.round(last.y)}</text>
       </svg>
     </div>
   `;

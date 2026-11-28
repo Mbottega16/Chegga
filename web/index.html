@@ -16,7 +16,7 @@
           var m = localStorage.getItem("chegga:theme:mode") || "dark";
           var resolved = m === "system" ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : m;
           document.documentElement.setAttribute("data-theme", resolved);
-          var a = localStorage.getItem("chegga:theme:accent") || "amber";
+          var a = localStorage.getItem("chegga:theme:accent:v2") || "ink";
           document.documentElement.setAttribute("data-accent", a);
         } catch (e) {}
       })();

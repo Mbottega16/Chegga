@@ -27,7 +27,7 @@ export const BOARD_THEMES: BoardTheme[] = [
   { id: "harbor", label: "Harbor (default)", light: "#d7e3ea", dark: "#3f6a83" },
   { id: "tan", label: "Tan", light: "#f0d9b5", dark: "#b58863" },
   { id: "forest", label: "Forest", light: "#5c7a4f", dark: "#3a4f31" },
-  { id: "slate", label: "Slate", light: "#252c3a", dark: "#161a22" },
+  { id: "slate", label: "Slate", light: "#252c3a", dark: "#18181a" },
   { id: "midnight", label: "Midnight blue", light: "#33415c", dark: "#1a2233" },
   { id: "mono", label: "Monochrome", light: "#3a3f4a", dark: "#212530" },
   { id: "sage", label: "Sage", light: "#dbe5d0", dark: "#5f7a52" },
