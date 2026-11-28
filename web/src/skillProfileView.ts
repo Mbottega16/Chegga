@@ -45,9 +45,9 @@ function renderTrendChart(snapshots: SkillSnapshotRecord[], category: SkillCateg
         <line x1="${CHART_PAD}" y1="${CHART_H - CHART_PAD}" x2="${CHART_W - CHART_PAD}" y2="${CHART_H - CHART_PAD}" stroke="#232833" stroke-width="1"/>
         <path d="${pathD}" fill="none" stroke="#e3a857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="${x(last.x).toFixed(1)}" cy="${y(last.y).toFixed(1)}" r="4" fill="#e3a857"/>
-        <text x="${CHART_PAD}" y="14" font-size="11" fill="#8a93a6" font-family="monospace">0-100</text>
-        <text x="${x(first.x).toFixed(1)}" y="${CHART_H - 8}" font-size="10" fill="#5c6478" font-family="monospace" text-anchor="start">${Math.round(first.y)}</text>
-        <text x="${x(last.x).toFixed(1)}" y="${CHART_H - 8}" font-size="10" fill="#5c6478" font-family="monospace" text-anchor="end">${Math.round(last.y)}</text>
+        <text x="${CHART_PAD}" y="14" font-size="11" fill="#8a93a6" font-family="IBM Plex Mono, monospace">0-100</text>
+        <text x="${x(first.x).toFixed(1)}" y="${CHART_H - 8}" font-size="10" fill="#5c6478" font-family="IBM Plex Mono, monospace" text-anchor="start">${Math.round(first.y)}</text>
+        <text x="${x(last.x).toFixed(1)}" y="${CHART_H - 8}" font-size="10" fill="#5c6478" font-family="IBM Plex Mono, monospace" text-anchor="end">${Math.round(last.y)}</text>
       </svg>
     </div>
   `;

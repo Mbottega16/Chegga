@@ -69,7 +69,7 @@ body {
     margin-bottom: 10px;
   }
   .header h1 {
-    font-size: 1.4rem;
+    font-size: var(--fs-xl);
   }
   .feedback-btn {
     /* Sits under the wordmark on its own row — give it a real target. */
@@ -85,12 +85,12 @@ body {
     margin-bottom: 16px;
   }
   .hero h2 {
-    font-size: 1.45rem;
+    font-size: var(--fs-xl);
     line-height: 1.2;
     margin-bottom: 10px;
   }
   .hero p {
-    font-size: 0.95rem;
+    font-size: var(--fs-md);
     margin-bottom: 16px;
   }
   .hero-cta button {
@@ -141,7 +141,7 @@ body {
     padding: 7px 12px;
     border: 1px solid var(--border-strong);
     background: var(--bg);
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
   }
 }
 
@@ -184,7 +184,7 @@ body {
     border-radius: 999px;
     background: transparent;
     color: var(--muted);
-    font: 500 0.82rem var(--font-body);
+    font: 500 var(--fs-sm) var(--font-body);
     cursor: pointer;
   }
   section.card .tagline-info-btn[aria-expanded="true"] {
@@ -200,7 +200,7 @@ body {
     border-radius: var(--radius-sm);
     background: var(--panel-hover);
     color: var(--muted);
-    font-size: 0.88rem;
+    font-size: var(--fs-base);
     line-height: 1.55;
   }
   section.card .tagline-popover[hidden] {
@@ -217,7 +217,7 @@ body {
     margin-bottom: 18px;
   }
   .stat-value {
-    font-size: 1.2rem;
+    font-size: var(--fs-lg);
   }
 }
 
@@ -453,7 +453,7 @@ body {
   }
   .repertoire-table td {
     padding: 6px 4px;
-    font-size: 0.85rem;
+    font-size: var(--fs-base);
   }
 }
 
@@ -607,7 +607,7 @@ body {
   .review-buttons button {
     flex: 1 1 auto;
     min-height: 48px;
-    font-size: 1.15rem;
+    font-size: var(--fs-lg);
     border-radius: 10px;
     display: flex;
     align-items: center;

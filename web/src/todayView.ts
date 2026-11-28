@@ -25,7 +25,7 @@ export function renderToday(state: TodayState, streak: TodayStreak): string {
         <circle cx="22" cy="22" r="${radius}" fill="none" stroke="${complete ? "#4ade80" : "#e3a857"}" stroke-width="4"
           stroke-linecap="round" stroke-dasharray="${circum.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"
           transform="rotate(-90 22 22)" />
-        <text x="22" y="25.5" text-anchor="middle" fill="#edeff3" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800">${doneCount}/${state.items.length}</text>
+        <text x="22" y="25.5" text-anchor="middle" fill="#edeff3" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="800">${doneCount}/${state.items.length}</text>
       </svg>
     </div>`;
 

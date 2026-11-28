@@ -13,6 +13,14 @@
 import { installErrorOverlay } from "./errorOverlay";
 installErrorOverlay(); // first, before anything else can throw
 
+// IBM Plex, self-hosted (Fontsource, OFL): no font request leaves this site. web/DESIGN.md.
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-sans/latin-700.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-600.css";
 import "./style.css";
 import "./review.css"; // the review screen's board furniture, summary, move list, chart, drill
 import "./mobile.css"; // small-viewport pass — loaded after style.css so equal-specificity rules win

@@ -47,7 +47,7 @@
 }
 .studio-nav-heading {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 .studio-nav-toggle {
   display: flex;
@@ -94,7 +94,7 @@
   border-radius: var(--radius-sm);
   color: var(--text);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   font-weight: 600;
   line-height: 1.3;
   text-align: left;
@@ -138,11 +138,11 @@
   margin-bottom: 4px;
 }
 #studio-grid .shell-nav .sync-card-header h2 {
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 #studio-grid .shell-nav #sync-section .card-teaser {
   margin: 0 0 8px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   line-height: 1.4;
 }
 #studio-grid .shell-nav .sync-form-grid {
@@ -161,11 +161,11 @@
   min-width: 0;
   height: 40px;
   box-sizing: border-box;
-  font-size: 0.88rem;
+  font-size: var(--fs-base);
 }
 #studio-grid .shell-nav #sync-section .status-line {
   margin: 6px 0 0;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   line-height: 1.4;
 }
 #studio-grid .shell-nav #sync-section .status-line:empty {
@@ -200,7 +200,7 @@
   border: none;
   border-radius: var(--radius-sm);
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--fs-base);
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
@@ -254,7 +254,7 @@
 }
 #studio-grid .panel-page h2 {
   margin: 0 0 8px;
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
 }
 #studio-grid .sync-expand-toggle {
   display: none; /* the panel has its own fold button */
@@ -269,7 +269,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 10px 12px;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   line-height: 22px;
   background: var(--bg);
   color: var(--text);
@@ -575,7 +575,7 @@
 /* The eval number stays on one line inside the narrow bar. */
 #studio-grid .review-eval-label {
   white-space: nowrap;
-  font-size: 0.68rem;
+  font-size: var(--fs-xs);
   letter-spacing: -0.06em;
 }
 /* The move arrows stay in reach while the review scrolls. The bar is opaque

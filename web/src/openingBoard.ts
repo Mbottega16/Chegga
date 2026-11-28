@@ -65,10 +65,10 @@ function boardSquares(): string {
       const y = MARGIN + (8 - rank) * SQUARE;
       out += `<rect x="${x}" y="${y}" width="${SQUARE}" height="${SQUARE}" fill="${isLight ? SQUARE_LIGHT : SQUARE_DARK}" stroke="${SQUARE_BORDER}" stroke-width="1"/>`;
       if (rank === 1) {
-        out += `<text x="${x + SQUARE - 6}" y="${y + SQUARE - 6}" font-size="9" fill="#5c6478" font-family="monospace" text-anchor="end">${file}</text>`;
+        out += `<text x="${x + SQUARE - 6}" y="${y + SQUARE - 6}" font-size="9" fill="#5c6478" font-family="IBM Plex Mono, monospace" text-anchor="end">${file}</text>`;
       }
       if (fileIdx === 0) {
-        out += `<text x="${x + 6}" y="${y + 12}" font-size="9" fill="#5c6478" font-family="monospace">${rank}</text>`;
+        out += `<text x="${x + 6}" y="${y + 12}" font-size="9" fill="#5c6478" font-family="IBM Plex Mono, monospace">${rank}</text>`;
       }
     }
   }
