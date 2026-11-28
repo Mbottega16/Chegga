@@ -193,6 +193,9 @@ export function renderGameSummary(review: ReviewGame, summary: GameSummary): str
   if (!summary.white.graded && !summary.black.graded) return "";
   const first: Side = review.humanColor;
   const second: Side = first === "white" ? "black" : "white";
+  // Only one side graded (an unanalyzed opponent, say): one count column,
+  // not a column of dashes.
+  const solo: Side | null = summary[first].graded !== summary[second].graded ? (summary[first].graded ? first : second) : null;
   const rows = SUMMARY_TIERS.filter((t) => summary.white.tally[t] || summary.black.tally[t])
     .map((tier) => {
       const color = getClassColor(tier);
@@ -203,16 +206,18 @@ export function renderGameSummary(review: ReviewGame, summary: GameSummary): str
           ? `<button type="button" class="rs-count" data-review-jump="${side}:${tier}" aria-label="${esc(`${n} ${MOVE_QUALITY_TITLES[tier] ?? tier} by ${side === review.humanColor ? "you" : "your opponent"}: show the next one`)}">${n}</button>`
           : `<span class="rs-count rs-count-zero" aria-hidden="true">0</span>`;
       };
+      const label = `<span class="rs-tier"><span class="quality-pixel-badge" style="--badge-color:${color}"><span class="pixel-glyph">${getClassGlyph(tier)}</span></span>${esc(MOVE_QUALITY_TITLES[tier] ?? tier)}</span>`;
+      if (solo) return `<div class="rs-row" data-tier="${tier}">${label}${cell(solo)}</div>`;
       return `<div class="rs-row" data-tier="${tier}">
         ${cell(first)}
-        <span class="rs-tier"><span class="quality-pixel-badge" style="--badge-color:${color}"><span class="pixel-glyph">${getClassGlyph(tier)}</span></span>${esc(MOVE_QUALITY_TITLES[tier] ?? tier)}</span>
+        ${label}
         ${cell(second)}
       </div>`;
     })
     .join("");
   return `<section class="review-summary" aria-label="Game summary">
     <div class="rs-players">${renderSide(review, summary, first)}<span class="rs-vs" aria-hidden="true">vs</span>${renderSide(review, summary, second)}</div>
-    <div class="rs-tally" role="group" aria-label="Move quality, you and your opponent">${rows}</div>
+    <div class="rs-tally${solo ? " rs-solo" : ""}" role="group" aria-label="${solo ? "Move quality" : "Move quality, you and your opponent"}">${rows}</div>
   </section>`;
 }
 

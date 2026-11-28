@@ -51,7 +51,7 @@ test.describe("landing page smoke", () => {
     await expect(page.locator("#analyze-recent-form")).toHaveCount(0);
 
     const username = page.locator("#username");
-    await page.locator('.studio-nav-link[href="#sync-section"]').click(); // "Getting Connected." focuses the field
+    await page.locator('.studio-nav-link[href="#sync-section"]').click(); // "Get connected" focuses the field
     await expect(username).toBeFocused();
     await username.fill("MagnusCarlsen");
     await expect(page.locator("#sync-site")).toBeVisible();

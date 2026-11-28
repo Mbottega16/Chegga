@@ -165,3 +165,17 @@ export const iconArrowRight = svgIcon(
 export const iconChevron = svgIcon(
   `<polyline points="6 9 12 15 18 9"></polyline>`
 );
+
+// ---- Status & Reward Icons (replace emoji, web/DESIGN.md) ----
+export const iconAward = svgIcon(`<circle cx="12" cy="9" r="6"></circle><path d="M8.5 13.9 7 22l5-3 5 3-1.5-8.1"></path>`, "svg-icon", 22);
+export const iconClock = svgIcon(`<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>`);
+export const iconCrown = svgIcon(`<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"></path>`);
+export const iconBook = svgIcon(`<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M4 21a2 2 0 0 1 2-2h13"></path>`);
+export const iconPin = svgIcon(`<path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z"></path><circle cx="12" cy="10" r="2"></circle>`);
+export const iconEye = svgIcon(`<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle>`);
+export const iconBrain = svgIcon(`<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1z"></path><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"></path>`);
+export const iconBurst = svgIcon(`<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M19 5l-3.5 3.5M8.5 15.5 5 19"></path>`);
+export const iconSkull = svgIcon(`<path d="M12 3a8 8 0 0 0-5 14.2V20h10v-2.8A8 8 0 0 0 12 3z"></path><circle cx="9" cy="11" r="1.5"></circle><circle cx="15" cy="11" r="1.5"></circle><path d="M10 20v-2M14 20v-2"></path>`);
+export const iconCastle = svgIcon(`<path d="M5 21V9h2V5h2v2h2V5h2v2h2V5h2v4h2v12z"></path><path d="M10 21v-4a2 2 0 0 1 4 0v4"></path>`);
+export const iconTrap = svgIcon(`<path d="M3 17h18M5 17l2-9M19 17l-2-9M7 8h10"></path><path d="M9 8l1 4M15 8l-1 4"></path>`);
+export const iconRuler = svgIcon(`<path d="M3 17 17 3l4 4L7 21z"></path><path d="M7 13l2 2M10 10l2 2M13 7l2 2"></path>`);

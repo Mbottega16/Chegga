@@ -120,6 +120,12 @@ function setSideCollapsed(collapsed: boolean, save = true, animate = false): voi
 // --- Screens and tabs --------------------------------------------------------
 
 export function selectPanelTab(tab: PanelTab): void {
+  // Both tabs share one scroll box: a new tab opens at its top, not at the
+  // other tab's scroll position (a review opened from far down the game
+  // list used to open with its heading scrolled out of sight).
+  const body = document.querySelector<HTMLElement>(".side-panel-body");
+  const current = document.querySelector<HTMLElement>('.panel-tabs [role="tab"][aria-selected="true"]');
+  if (body && current && current.id !== `tab-${tab}`) body.scrollTop = 0;
   for (const button of document.querySelectorAll<HTMLButtonElement>('.panel-tabs [role="tab"]')) {
     const on = button.id === `tab-${tab}`;
     button.setAttribute("aria-selected", String(on));
@@ -241,7 +247,10 @@ export function setupStudioMenu(): void {
       if (!target) return;
       if (target instanceof HTMLDetailsElement) target.open = true;
       if (narrow.matches || shell()!.dataset.view !== "board") target.scrollIntoView({ block: "start" });
-      if (id === "sync-section") byId("username")?.focus();
+      if (id === "sync-section") {
+        target.removeAttribute("data-connected"); // bring the form back (main.ts showConnected)
+        byId("username")?.focus();
+      }
       flashTarget(target);
     });
   });

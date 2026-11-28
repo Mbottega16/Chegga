@@ -14,7 +14,8 @@
 .profile-quality-total,
 .sweet-spot-metric-val,
 .consist-val,
-.picker-count {
+.picker-count,
+.play-elo-value {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -51,4 +52,168 @@
    keyboard focus on controls still does. */
 [tabindex="-1"]:focus:not(:focus-visible) {
   outline: none;
+}
+
+/* ---- Sample-data banner: a quiet strip, not an outlined alert ---- */
+.demo-banner {
+  margin: 0;
+  padding: 8px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--panel);
+  font-size: var(--fs-base);
+}
+.demo-banner strong {
+  color: var(--text);
+}
+
+/* ---- The menu's account card: one line once an account is connected ---- */
+.sync-account-row {
+  display: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.sync-account-row strong {
+  color: var(--text);
+  font-weight: 600;
+}
+#sync-section[data-connected] .sync-account-row {
+  display: flex;
+}
+#sync-section[data-connected] .sync-card-header,
+#sync-section[data-connected] .card-teaser,
+#sync-section[data-connected] .sync-form-grid {
+  display: none;
+}
+.btn-link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* Status chatter in the menu reads as secondary text; errors stay red. */
+.shell-nav .status-line.status-ok,
+.shell-nav #sync-log:not(.status-error) {
+  color: var(--muted);
+}
+
+/* ---- Review panel: one surface. Group with spacing and dividers, not
+   boxes inside boxes. ---- */
+.review-summary {
+  margin: 0 0 12px;
+  padding: 4px 0 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+.rs-tally.rs-solo .rs-row {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+.rs-tally.rs-solo .rs-tier {
+  justify-content: flex-start;
+}
+.review-broadcast-banner {
+  margin: 12px 0;
+  padding: 0 0 0 12px;
+  background: transparent;
+  border: 0;
+  border-left: 2px solid var(--review-tier-color, var(--border-strong));
+  border-radius: 0;
+}
+.review-why,
+.review-broadcast-banner .review-why {
+  margin: 6px 0 0;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.turning-point-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+}
+.turning-point-card:hover,
+.turning-point-current {
+  border-color: var(--border-strong);
+  background: var(--panel-hover);
+}
+.tp-head {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.tp-why {
+  color: var(--muted);
+}
+
+/* The heatmap switch: a plain toggle, lit with the accent when on. */
+.heatmap-btn {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+.heatmap-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Chart labels: the small-label style, in the sans. */
+.eval-graph-header {
+  font-family: var(--font-sans);
+}
+.eval-graph-label {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* The only uppercase style: the small section label. */
+.review-heading,
+.recent-head h3,
+.studio-nav-heading-text {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* Text inputs read in the sans; the mono is for notation, not prose. */
+textarea,
+#import-input {
+  font-family: var(--font-sans);
+}
+
+/* ---- Achievement banners: bottom corner, one at a time ---- */
+#juice-banner-host {
+  top: auto;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+.juice-banner {
+  transition: transform 200ms ease-out;
+}
+.juice-banner-medal {
+  display: inline-flex;
+  color: var(--brand);
+}
+
+/* On a phone the board squares are too small for "✦ Excellent": show the
+   glyph only, so the badge stays inside its square. */
+@media (max-width: 480px) {
+  .play-quality-pixel-badge .pixel-label {
+    display: none;
+  }
 }

@@ -786,14 +786,14 @@ button.rs-count:focus-visible {
 #review-panel .heatmap-btn.icon-btn {
   width: 40px;
   margin: 0;
-  background: linear-gradient(135deg, rgba(251, 140, 0, 0.18), rgba(229, 57, 53, 0.18));
-  border-color: rgba(251, 140, 0, 0.6);
-  color: #fb8c00;
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 #review-panel .heatmap-btn.icon-btn[aria-pressed="true"] {
-  background: linear-gradient(135deg, #fb8c00, #e53935);
-  border-color: #fb8c00;
-  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Step bar: back, back, play in the middle, forward, forward. */

@@ -22,12 +22,12 @@ const openMenu = async (page: Page) => {
 const menuLink = (page: Page, name: string) => page.locator("#studio-nav-list").getByText(name, { exact: true });
 
 test.describe("menu and side panel", () => {
-  test("every menu entry shows its name, with Customize and Feedback after Getting Connected", async ({ page }) => {
+  test("every menu entry shows its name, with Customize and Feedback after Get connected", async ({ page }) => {
     await page.goto("/");
     await openMenu(page);
     const names = await page.locator("#studio-nav-list .nav-text").allTextContents();
     expect(names).toHaveLength(7);
-    expect(names.slice(3, 6)).toEqual(["Getting Connected.", "Customize", "Feedback"]);
+    expect(names.slice(3, 6)).toEqual(["Get connected", "Customize", "Feedback"]);
     for (const name of names) await expect(menuLink(page, name)).toBeVisible(); // not only on hover
     await expect(page.locator("#orientation-switcher")).toHaveCount(0);
   });
@@ -85,7 +85,7 @@ test.describe("menu and side panel", () => {
     await expect(page.locator(".shell-nav #sync-section")).toHaveCount(1);
     await expect(page.locator("#side-panel #sync-section")).toHaveCount(0);
     await openMenu(page);
-    await menuLink(page, "Getting Connected.").click();
+    await menuLink(page, "Get connected").click();
     await expect(page.locator("#sync-section")).toBeVisible();
     await expect(page.locator("#username")).toBeFocused();
   });

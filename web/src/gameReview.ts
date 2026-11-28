@@ -450,11 +450,18 @@ export interface StorylineMoment {
   scoreSwingCp: number;
 }
 
+/** The smallest change in winning chances (0-100 points) that counts as a
+ * turning point. Below it, the biggest move of a one-sided game (say 87% to
+ * 88%) would be called the turning point. */
+export const TURNING_POINT_MIN_SWING = 20;
+
 /** Extracts the 3-6 critical turning points and narrative moments across the game. */
 export function computeStorylineMoments(review: ReviewGame): StorylineMoment[] {
   if (!review.steps.length) return [];
   const moments: StorylineMoment[] = [];
+  const wins = positionWinChances(review);
   let maxSwing = 0;
+  let maxWinSwing = 0;
   let maxSwingIndex = -1;
 
   for (let i = 0; i < review.steps.length; i++) {
@@ -467,7 +474,11 @@ export function computeStorylineMoments(review: ReviewGame): StorylineMoment[] {
     const curCp = step.evalAfterCp ?? 0;
     const swing = Math.abs(curCp - prevCp);
 
-    if (swing > maxSwing && (loss >= 150 || Math.abs(curCp) >= 200)) {
+    // The turning point is the move that changed the winning chances most,
+    // and by at least TURNING_POINT_MIN_SWING points.
+    const winSwing = Math.abs(wins[i + 1] - wins[i]);
+    if (winSwing >= TURNING_POINT_MIN_SWING && winSwing > maxWinSwing) {
+      maxWinSwing = winSwing;
       maxSwing = swing;
       maxSwingIndex = i;
     }

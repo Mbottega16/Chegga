@@ -328,6 +328,15 @@ describe("computeStorylineMoments & renderTurningPoint", () => {
     expect(renderTurningPoint(r, 2)).not.toContain("turning-point-current");
   });
 
+  it("names no turning point in a one-sided game where no move moved the chances much", () => {
+    // A slow squeeze: past +2 (which once made any move a candidate), but no
+    // single move changes the chances by more than about 8 points.
+    const grades = GRADES.map((g, i) => ({ ...g, evalAfterCp: [40, 120, 200, 260, 300][i] }));
+    const r = buildReview(NAMED_PGN, grades, "white");
+    expect(computeStorylineMoments(r).some((m) => m.kind === "turning_point")).toBe(false);
+    expect(renderTurningPoint(r, 0)).toBe("");
+  });
+
   it("returns an empty string when no single move decided the game", () => {
     expect(renderTurningPoint(review, 2)).toBe(""); // no evals, so no swing
     const emptyReview = buildReview(PGN, [], "white");

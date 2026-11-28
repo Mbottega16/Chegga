@@ -442,7 +442,7 @@ app.innerHTML = `
               <span class="nav-icon">${iconStage}</span><span class="nav-text">Play vs. Bot</span>
             </a>
             <a href="#sync-section" class="studio-nav-link">
-              <span class="nav-icon">${iconConnect}</span><span class="nav-text">Getting Connected.</span>
+              <span class="nav-icon">${iconConnect}</span><span class="nav-text">Get connected</span>
             </a>
             <button type="button" class="studio-nav-link" data-dialog="customize-dialog" aria-haspopup="dialog">
               <span class="nav-icon">${iconTools}</span><span class="nav-text">Customize</span>
@@ -463,6 +463,7 @@ app.innerHTML = `
           </button>
         </div>
         <p class="card-teaser" data-card-teaser>Enter your Chess.com or Lichess username to load your recent games and track your progress.</p>
+        <p class="sync-account-row"><span>Connected as <strong id="sync-account-name"></strong></span> <button type="button" class="btn-link" id="sync-change-btn">Change</button></p>
         <form id="sync-form" class="sync-form-grid">
           <div class="sync-inputs-row">
             <label for="sync-site" class="sr-only">Where you play</label>
@@ -662,7 +663,7 @@ app.innerHTML = `
               </div>
             </div>
           <div class="studio-stage-footer-controls">
-            <h2>Play vs. Bot &amp; Game Review</h2>
+            <h2>Play the bot</h2>
             <div class="play-controls play-controls-primary">
               <label for="bot-elo">Bot</label>
               <input type="range" id="bot-elo" min="100" max="3000" step="10" value="800" />
@@ -3412,6 +3413,21 @@ usernameInput.addEventListener("focus", () => {
 });
 const syncBtn = document.querySelector<HTMLButtonElement>("#sync-btn")!;
 const syncLog = document.querySelector<HTMLParagraphElement>("#sync-log")!;
+const syncAccountName = document.querySelector<HTMLElement>("#sync-account-name")!;
+
+/** Once a real account is connected, the menu keeps one line for it
+ * ("Connected as …  Change") instead of the whole form. The menu entry and
+ * the Change button bring the form back (studioMenu.ts drops the flag). */
+function showConnected(name: string | null) {
+  const on = !!name && name !== DEMO_USERNAME;
+  syncSection.toggleAttribute("data-connected", on);
+  syncAccountName.textContent = on ? name : "";
+}
+document.querySelector<HTMLButtonElement>("#sync-change-btn")?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  showConnected(null);
+  usernameInput.focus();
+});
 
 let currentUsername: string | null = null;
 
@@ -3453,6 +3469,7 @@ async function runLichessSync(username: string) {
       currentUsername = username;
       try {
         localStorage.setItem(LAST_USERNAME_KEY, username);
+        showConnected(username);
       } catch {
         // best-effort only
       }
@@ -3520,6 +3537,7 @@ async function runSync(username: string, site: Site = currentSite) {
     currentUsername = username;
     try {
       localStorage.setItem(LAST_USERNAME_KEY, username);
+      showConnected(username);
     } catch {
       // best-effort only -- private browsing / blocked storage just means no auto-fill next time
     }
@@ -3657,6 +3675,7 @@ lichessHistoryBtn.addEventListener("click", async () => {
   currentSite = "lichess";
   try {
     localStorage.setItem(LAST_USERNAME_KEY, username);
+    showConnected(username);
   } catch {
     // best-effort only
   }
@@ -3803,6 +3822,7 @@ demoClearBtn.addEventListener("click", async () => {
   if (saved) {
     usernameInput.value = saved;
     currentUsername = saved;
+    showConnected(saved);
     try {
       await refreshProfile(); // show whatever's already analyzed immediately
     } catch (err: any) {
@@ -5892,6 +5912,7 @@ async function onTutorialDone(result: TutorialResult) {
   updateLichessHistoryVisibility();
   try {
     localStorage.setItem(LAST_USERNAME_KEY, result.username);
+    showConnected(result.username);
   } catch {
     // best-effort only
   }

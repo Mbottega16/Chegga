@@ -8,6 +8,8 @@
 // and degrades to something quiet (or nothing) rather than being
 // skipped in a way that breaks the calling code.
 
+import { iconAward } from "./icons";
+
 const EFFECTS_KEY = "chegga-web:effects-enabled";
 
 export function effectsEnabled(): boolean {
@@ -219,9 +221,25 @@ export function celebrate(origin?: HTMLElement | null): void {
 
 // --- achievement banner --------------------------------------------
 
+const bannerQueue: Array<[string, string]> = [];
+let bannerShowing = false;
+
 /** A slide-in banner, distinct from the plain status toast — for
- * achievement unlocks. Stacks if several fire at once. */
+ * achievement unlocks. One at a time, in the bottom corner, so it never
+ * covers a control; several unlocks at once wait their turn. */
 export function achievementBanner(title: string, subtitle: string): void {
+  bannerQueue.push([title, subtitle]);
+  if (!bannerShowing) showNextBanner();
+}
+
+function showNextBanner(): void {
+  const next = bannerQueue.shift();
+  if (!next) {
+    bannerShowing = false;
+    return;
+  }
+  bannerShowing = true;
+  const [title, subtitle] = next;
   let host = document.getElementById("juice-banner-host");
   if (!host) {
     host = document.createElement("div");
@@ -233,14 +251,17 @@ export function achievementBanner(title: string, subtitle: string): void {
   }
   const el = document.createElement("div");
   el.className = "juice-banner";
-  el.innerHTML = `<span class="juice-banner-medal">🏅</span><span class="juice-banner-text"><strong>${escapeHtml(
+  el.innerHTML = `<span class="juice-banner-medal">${iconAward}</span><span class="juice-banner-text"><strong>${escapeHtml(
     title,
   )}</strong><span>${escapeHtml(subtitle)}</span></span>`;
   host.appendChild(el);
   requestAnimationFrame(() => el.classList.add("juice-banner-in"));
   window.setTimeout(() => {
     el.classList.remove("juice-banner-in");
-    window.setTimeout(() => el.remove(), 400);
+    window.setTimeout(() => {
+      el.remove();
+      showNextBanner();
+    }, 400);
   }, 4200);
 }
 
