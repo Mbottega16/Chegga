@@ -14,6 +14,7 @@
 import { Chess, type Color, type PieceSymbol, type Square } from "chess.js";
 import { hangingPieces } from "./blunderTagger";
 import type { Puzzle } from "./puzzleTrainer";
+import { pawnsText } from "./labFormat";
 import type { ReviewStep } from "./gameReview";
 
 export interface ExplainInput {
@@ -213,7 +214,7 @@ export function explainMove(input: ExplainInput): string[] {
   if (tier === "excellent" || tier === "good") {
     out.push(
       bestDiffers
-        ? `A sound move. The engine's top choice was ${best}, but the difference is small${input.centipawnLoss ? ` (${input.centipawnLoss}cp)` : ""}.`
+        ? `A sound move. The engine's top choice was ${best}, but the difference is small${input.centipawnLoss ? `, ${pawnsText(input.centipawnLoss)}` : ""}.`
         : "A sound move, close to the engine's top choice.",
     );
     return out;

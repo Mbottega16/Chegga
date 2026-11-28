@@ -50,7 +50,8 @@ describe("explainMove", () => {
   it("names the better move for a close alternative", () => {
     const [line] = explainMove(input({ classification: "good", centipawnLoss: 35, bestMoveSan: "exd5" }));
     expect(line).toContain("exd5");
-    expect(line).toContain("35cp");
+    expect(line).toContain("0.35 pawns");
+    expect(line).not.toMatch(/\dcp\b/);
   });
 
   it("names a forced mate that was missed", () => {

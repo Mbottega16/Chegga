@@ -30,6 +30,7 @@ import { wireMiniBoardReplay } from "./miniBoardSvg";
 import { renderLabHub, renderLabToolbar, setupLabView, setLabDataState, setLabToolNote } from "./labView";
 import "./lab.css"; // the Studio Lab: tool list and one open tool
 import "./polish.css"; // loaded last: the 2026-11-27 polish pass (web/DESIGN.md)
+import { pawnsText } from "./labFormat";
 import {
   iconStage,
   iconConnect,
@@ -66,6 +67,8 @@ import {
   iconRadar,
   iconTarget,
   iconCheck,
+  iconAward,
+  iconLock,
 } from "./icons";
 import { setupStudioMenu, revealSection, selectPanelTab, showBoard } from "./studioMenu";
 import { saveBgSyncConfig, setupBackgroundSync } from "./backgroundSync";
@@ -5026,7 +5029,7 @@ function loadPuzzle() {
   puzzleBoard.reset(puzzle.sideToMove, puzzle.fenBefore);
   setStatus(
     puzzleStatus,
-    `${puzzle.difficulty.toUpperCase()} — find the best move for ${puzzle.sideToMove} (you lost ${puzzle.centipawnLoss}cp here in the real game).`,
+    `${puzzle.difficulty.toUpperCase()} — find the best move for ${puzzle.sideToMove} (you lost ${pawnsText(puzzle.centipawnLoss)} here in the real game).`,
   );
   puzzleProgressEl.textContent = "";
 }
@@ -5301,7 +5304,7 @@ function loadRedemption(row: RedemptionRow) {
   }
   redemptionBoard.reset(p.sideToMove, p.fenBefore);
   redemptionBoard.setLocked(false);
-  setStatus(redemptionStatus, `Your game vs ~${row.opponentRating}. You played ${p.playedSan} and lost ${p.centipawnLoss}cp. Find the engine's move for ${p.sideToMove}.`);
+  setStatus(redemptionStatus, `Your game vs ~${row.opponentRating}. You played ${p.playedSan} and lost ${pawnsText(p.centipawnLoss)}. Find the engine's move for ${p.sideToMove}.`);
   setStatus(redemptionProgressEl, "");
   renderRedemptionSection();
 }
@@ -5411,7 +5414,7 @@ function renderAchievementsSection() {
   const grid = ACHIEVEMENTS.map((a) => {
     const got = unlocked.has(a.id);
     return `<div class="achv${got ? " achv-got" : ""}" title="${a.description}">
-      <span class="achv-name">${got ? "🏅 " : "🔒 "}${a.label}</span>
+      <span class="achv-name">${got ? iconAward : iconLock} ${a.label}</span>
       <span class="achv-desc">${a.description}</span>
     </div>`;
   }).join("");

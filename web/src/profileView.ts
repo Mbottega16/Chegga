@@ -10,6 +10,7 @@
 import type { ProfileSummary } from "./profileService";
 import type { StrengthEstimate } from "./strengthEstimate";
 import { CLASSIFICATION_ORDER, getClassColor } from "./classificationColors";
+import { iconAlert } from "./icons";
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -74,7 +75,7 @@ export function renderProfile(
       const winPct = Math.round(o.winRate * 100);
       const winTone = winPct >= 55 ? "var(--good)" : winPct < 40 ? "var(--blunder)" : "var(--muted)";
       const leakBadge = o.isLeak
-        ? `<span class="opening-leak-badge" title="Win rate under 40% or high blunder frequency">⚠️ Leak</span>`
+        ? `<span class="opening-leak-badge" title="Win rate under 40% or high blunder frequency">${iconAlert} Leak</span>`
         : "";
       const cpLossStr = o.avgCentipawnLoss !== undefined ? `${o.avgCentipawnLoss} cp` : "-";
       return `
@@ -89,7 +90,7 @@ export function renderProfile(
           <td>${cpLossStr}</td>
           <td>
             <div class="opening-actions-group">
-              <button type="button" class="btn-quiet opening-practice-btn" data-practice-opening="${escapeHtml(o.openingName)}" title="Practice this opening against the bot">Practice ⚔️</button>
+              <button type="button" class="btn-quiet opening-practice-btn" data-practice-opening="${escapeHtml(o.openingName)}" title="Practice this opening against the bot">Practice</button>
               <button type="button" class="btn-quiet opening-review-jump" data-open-games-opening="${escapeHtml(o.openingName)}" title="Filter synced games to this opening">Review →</button>
             </div>
           </td>
@@ -310,18 +311,18 @@ function renderMirrorOfHabits(profile: ProfileSummary): string {
               <span class="leak-count">${l.count}× (${l.share}%)</span>
             </div>
           </div>
-          <button type="button" class="btn-quiet leak-train-btn" data-train-motif="${escapeHtml(l.motif)}" title="Train puzzles matching ${escapeHtml(l.label)}">Train This Leak ⚔️</button>
+          <button type="button" class="btn-quiet leak-train-btn" data-train-motif="${escapeHtml(l.motif)}" title="Train puzzles matching ${escapeHtml(l.label)}">Train this leak</button>
         </div>`;
     })
     .join("");
 
   const endangeredHtml = profile.mirrorOfHabits.mostEndangeredPiece
-    ? `<span class="habit-endangered-pill" title="Piece most often left vulnerable">🛡️ Most Endangered: <strong>${escapeHtml(profile.mirrorOfHabits.mostEndangeredPiece.piece)}</strong> (${profile.mirrorOfHabits.mostEndangeredPiece.count} blunders)</span>`
+    ? `<span class="habit-endangered-pill" title="Piece most often left vulnerable">Most endangered: <strong>${escapeHtml(profile.mirrorOfHabits.mostEndangeredPiece.piece)}</strong> (${profile.mirrorOfHabits.mostEndangeredPiece.count} blunders)</span>`
     : "";
 
   const tiltHtml =
     profile.tilt && profile.tilt.totalBlunders > 0
-      ? `<span class="habit-tilt-pill" title="Blunders immediately following another mistake">🌀 Error Spiral: <strong>${profile.tilt.clusterRate}%</strong> ${profile.tilt.postMistakeRushRate > 0 ? `(${profile.tilt.postMistakeRushRate}% rushed after error)` : ""}</span>`
+      ? `<span class="habit-tilt-pill" title="Blunders immediately following another mistake">Error spiral: <strong>${profile.tilt.clusterRate}%</strong> ${profile.tilt.postMistakeRushRate > 0 ? `(${profile.tilt.postMistakeRushRate}% rushed after error)` : ""}</span>`
       : "";
 
   return `

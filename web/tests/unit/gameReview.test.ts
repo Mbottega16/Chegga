@@ -164,7 +164,7 @@ describe("move labels and captions", () => {
   });
 
   it("names the tier and the loss for the reviewer's own move", () => {
-    expect(describeStep(review, 2)).toBe("2. Nf3 — Mistake, 160cp lost. Engine preferred Nc3.");
+    expect(describeStep(review, 2)).toBe("2. Nf3 — Mistake, lost 1.6 pawns. Engine preferred Nc3.");
   });
 
   it("drops the loss when a move gave nothing away", () => {

@@ -19,7 +19,8 @@ import {
 } from "./gameReview";
 import { formatCandidateEval, isShadedTier, type Candidate } from "./candidateMoves";
 import type { BlunderDna } from "./blunderTagger";
-import { iconZap } from "./icons";
+import { iconZap, iconBurst } from "./icons";
+import { pawnsText } from "./labFormat";
 
 function escapeAttr(text: string): string {
   return text.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]!);
@@ -219,7 +220,7 @@ export function renderCandidateList(
         .filter(Boolean)
         .join(" ");
       const label = REVIEW_QUALITY_LABELS[c.tier] ?? c.tier;
-      const title = `${c.san}: ${label}${c.gapCp > 0 ? `, ${c.gapCp}cp behind the best move` : ""}${played ? " — the move you played" : ""}`;
+      const title = `${c.san}: ${label}${c.gapCp > 0 ? `, ${pawnsText(c.gapCp)} behind the best move` : ""}${played ? " — the move you played" : ""}`;
       const glyph = getClassGlyph(c.tier);
       return `<button type="button" class="${classes}" data-candidate="${escapeAttr(c.uci)}" data-tier="${c.tier}" style="--chip-color:${color}" title="${escapeAttr(title)}" aria-label="${escapeAttr(title)}" aria-pressed="${c.uci === opts.previewUci ? "true" : "false"}"><span class="cand-pixel-glyph" style="background:${color}">${glyph}</span><span class="cand-san">${escapeAttr(c.san)}</span><span class="cand-eval">${escapeAttr(formatCandidateEval(c))}</span>${played ? `<span class="cand-tag cand-tag-played">played</span>` : ""}</button>`;
     })
@@ -238,7 +239,7 @@ export function renderBlunderDna(dna: BlunderDna): string {
     <div class="blunder-dna-capsule" role="region" aria-label="Blunder DNA breakdown">
       <span class="dna-pill dna-motif" title="Tactical pattern"><span class="dna-icon">${dna.motifIcon}</span> ${escapeAttr(dna.motifLabel)}</span>
       <span class="dna-pill dna-cause" title="Root cause"><span class="dna-icon">${dna.rootCauseIcon}</span> ${escapeAttr(dna.rootCauseLabel)}</span>
-      <span class="dna-pill dna-damage" title="Material or evaluation loss"><span class="dna-icon">💥</span> ${escapeAttr(dna.damageLabel)}</span>
+      <span class="dna-pill dna-damage" title="Material or evaluation loss"><span class="dna-icon">${iconBurst}</span> ${escapeAttr(dna.damageLabel)}</span>
     </div>`;
 }
 

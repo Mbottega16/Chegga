@@ -53,7 +53,7 @@ export const MOVE_QUALITY_GLYPHS: Record<string, string> = {
   mistake: "?",
   blunder: "??",
   miss: "✗",
-  book: "📖",
+  book: "📖", // design-lint: allow-emoji (CLAUDE.md rule 4 names this glyph)
 };
 
 /** Full titles for UI tooltips, summaries, and screen readers. */

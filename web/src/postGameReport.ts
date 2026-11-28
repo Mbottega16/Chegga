@@ -13,6 +13,7 @@ import { computeProfile } from "./profileService";
 import { accuracyFromCpLoss } from "./statsInsights";
 import type { GameRecord, MoveAnalysisRecord } from "./db";
 import type { ReviewGame, ReviewStep } from "./gameReview";
+import { pawnsText } from "./labFormat";
 
 export interface PostGameReport {
   accuracy: number;
@@ -85,7 +86,7 @@ export async function analyzeFinishedBotGame(
 
 export function renderPostGameReport(report: PostGameReport): string {
   const worst = report.worstMove
-    ? `<div class="insight-item">Your costliest move: <strong>${report.worstMove.san}</strong> (-${report.worstMove.centipawnLoss}cp, ${report.worstMove.classification}).</div>`
+    ? `<div class="insight-item">Your costliest move: <strong>${report.worstMove.san}</strong> (lost ${pawnsText(report.worstMove.centipawnLoss)}, ${report.worstMove.classification}).</div>`
     : "";
   return `
     <div class="stat-grid">
@@ -196,7 +197,7 @@ export function buildAnnotatedPgn(
     let note = "";
     if (cls === "blunder" || cls === "mistake" || cls === "inaccuracy") {
       const parts: string[] = [];
-      if (analysis.centipawnLoss) parts.push(`-${analysis.centipawnLoss}cp`);
+      if (analysis.centipawnLoss) parts.push(`lost ${pawnsText(analysis.centipawnLoss)}`);
       if (analysis.bestMoveSan) parts.push(`better was ${analysis.bestMoveSan}`);
       note = `${info?.title ?? cls}${parts.length ? ` (${parts.join(", ")})` : ""}`;
     } else if (cls === "brilliant") {
@@ -303,21 +304,21 @@ export function buildShareableSummary(
 
   const lines: string[] = [
     "♟️ Chegga Game Review",
-    `⚔️ ${white} vs ${black} [${rawResult}]`,
+    `${white} vs ${black} [${rawResult}]`,
   ];
   if (opening) {
-    lines.push(`📖 Opening: ${opening}`);
+    lines.push(`Opening: ${opening}`);
   }
   if (accuracy !== undefined) {
-    lines.push(`🎯 Accuracy: ${accuracy}%${avgCp !== undefined ? ` · Avg Loss: ${avgCp}cp` : ""}`);
+    lines.push(`Accuracy: ${accuracy}%${avgCp !== undefined ? ` · Average loss: ${pawnsText(avgCp)} a move` : ""}`);
   }
   if (tallyParts.length) {
-    lines.push(`📊 Moves: ${tallyParts.join(" · ")}`);
+    lines.push(`Moves: ${tallyParts.join(" · ")}`);
   }
   if (highlight) {
     const moveNotation = highlight.side === "black" ? `${highlight.moveNumber}...` : `${highlight.moveNumber}.`;
     const glyph = glyphs[highlight.classification ?? ""] ?? "";
-    lines.push(`🔥 Highlight: ${moveNotation} ${highlight.san} ${glyph}`.trim());
+    lines.push(`Highlight: ${moveNotation} ${highlight.san} ${glyph}`.trim());
   }
   lines.push("Analyzed 100% locally with Chegga: https://chegga-web.vercel.app");
 

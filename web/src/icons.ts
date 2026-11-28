@@ -179,3 +179,6 @@ export const iconSkull = svgIcon(`<path d="M12 3a8 8 0 0 0-5 14.2V20h10v-2.8A8 8
 export const iconCastle = svgIcon(`<path d="M5 21V9h2V5h2v2h2V5h2v2h2V5h2v4h2v12z"></path><path d="M10 21v-4a2 2 0 0 1 4 0v4"></path>`);
 export const iconTrap = svgIcon(`<path d="M3 17h18M5 17l2-9M19 17l-2-9M7 8h10"></path><path d="M9 8l1 4M15 8l-1 4"></path>`);
 export const iconRuler = svgIcon(`<path d="M3 17 17 3l4 4L7 21z"></path><path d="M7 13l2 2M10 10l2 2M13 7l2 2"></path>`);
+export const iconFork = svgIcon(`<path d="M12 21v-7M12 14 6 5M12 14l6-9"></path><path d="M6 5v4M6 5h4M18 5v4M18 5h-4"></path>`);
+export const iconSkewer = svgIcon(`<path d="M3 12h18"></path><circle cx="9" cy="12" r="2.5"></circle><circle cx="16" cy="12" r="2.5"></circle>`);
+export const iconLock = svgIcon(`<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path>`);

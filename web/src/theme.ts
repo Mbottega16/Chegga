@@ -34,11 +34,11 @@ export const ACCENT_OPTIONS: AccentOption[] = [
   { id: "sapphire", label: "Harbor blue", hex: "#6aa6c8", strongHex: "#8cbdd8", inkHex: "#0b0b0c", lightHex: "#2f5d78", lightStrongHex: "#234a60", lightInkHex: "#ffffff" },
 ];
 
-export const THEME_MODES: { id: ThemeMode; label: string; icon: string }[] = [
-  { id: "dark", label: "Dark", icon: "🌙" },
-  { id: "light", label: "Light", icon: "☀️" },
-  { id: "oled", label: "OLED", icon: "🖤" },
-  { id: "system", label: "Auto", icon: "⚙️" },
+export const THEME_MODES: { id: ThemeMode; label: string }[] = [
+  { id: "dark", label: "Dark" },
+  { id: "light", label: "Light" },
+  { id: "oled", label: "OLED" },
+  { id: "system", label: "Auto" },
 ];
 
 const STORAGE_MODE_KEY = "chegga:theme:mode";

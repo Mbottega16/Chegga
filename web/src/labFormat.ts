@@ -10,6 +10,16 @@ const oneDecimal = new Intl.NumberFormat(undefined, { minimumFractionDigits: 1, 
 const whole = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
 const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 0 });
 
+const upToTwoDecimals = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+
+/** The cost of a move in plain words: 16 -> "0.16 pawns", 240 -> "2.4 pawns",
+ * 100 -> "1.0 pawn". Never "16cp". */
+export function pawnsText(cp: number): string {
+  const v = Math.abs(cp) / 100;
+  const n = v < 1 ? upToTwoDecimals.format(v) : oneDecimal.format(v);
+  return `${n} ${v === 1 ? "pawn" : "pawns"}`;
+}
+
 /** 240 -> "2.4" (pawns). */
 export function pawns(cp: number): string {
   return oneDecimal.format(cp / 100);

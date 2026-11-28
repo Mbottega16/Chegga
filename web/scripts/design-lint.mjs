@@ -68,7 +68,8 @@ for (const f of css) {
 for (const f of ts) {
   read(f).forEach((line, i) => {
     if (GENERIC_MONO.test(line)) add("genericMono", f, i, line);
-    if (EMOJI.test(line) && !/^\s*(\/\/|\*)/.test(line)) add("emoji", f, i, line);
+    const allowed = /design-lint: allow-emoji/.test(line);
+    if (EMOJI.test(line) && !allowed && !/^\s*(\/\/|\*)/.test(line)) add("emoji", f, i, line);
   });
 }
 

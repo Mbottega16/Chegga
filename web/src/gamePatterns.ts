@@ -9,6 +9,7 @@
 // analyzed move data, since "mistake" is an engine judgment.
 
 import type { GameRecord, MoveAnalysisRecord } from "./db";
+import { iconAlert, iconBurst, iconCastle, iconCrown, iconFork, iconPin, iconRuler, iconSkewer, iconSkull, iconTarget, iconTrap } from "./icons";
 
 // --- 1. How games actually end ---
 
@@ -427,16 +428,16 @@ export interface MirrorOfHabits {
 }
 
 const MOTIF_INFO: Record<string, { label: string; icon: string }> = {
-  fork: { label: "Knight/Pawn Forks", icon: "⚔️" },
-  pin: { label: "Absolute Pins", icon: "📌" },
-  back_rank: { label: "Back-Rank Weaknesses", icon: "🏰" },
-  skewer: { label: "Skewers & X-Rays", icon: "🎯" },
-  trapped_piece: { label: "Trapped Pieces", icon: "🪤" },
-  hung_material: { label: "Hanging Pieces", icon: "💥" },
-  missed_capture: { label: "Missed Free Captures", icon: "🏹" },
-  missed_mate: { label: "Missed Checkmates", icon: "👑" },
-  allowed_mate: { label: "Walked into Mate", icon: "💀" },
-  positional: { label: "Positional Errors", icon: "📐" },
+  fork: { label: "Knight/Pawn Forks", icon: iconFork },
+  pin: { label: "Absolute Pins", icon: iconPin },
+  back_rank: { label: "Back-Rank Weaknesses", icon: iconCastle },
+  skewer: { label: "Skewers & X-Rays", icon: iconSkewer },
+  trapped_piece: { label: "Trapped Pieces", icon: iconTrap },
+  hung_material: { label: "Hanging Pieces", icon: iconBurst },
+  missed_capture: { label: "Missed Free Captures", icon: iconTarget },
+  missed_mate: { label: "Missed Checkmates", icon: iconCrown },
+  allowed_mate: { label: "Walked into Mate", icon: iconSkull },
+  positional: { label: "Positional Errors", icon: iconRuler },
 };
 
 export function computeMirrorOfHabits(moves: MoveAnalysisRecord[]): MirrorOfHabits {
@@ -461,7 +462,7 @@ export function computeMirrorOfHabits(moves: MoveAnalysisRecord[]): MirrorOfHabi
 
   const topLeaks: MotifLeak[] = Array.from(motifCounts.entries())
     .map(([motif, count]) => {
-      const info = MOTIF_INFO[motif] ?? { label: motif.replace(/_/g, " "), icon: "⚠️" };
+      const info = MOTIF_INFO[motif] ?? { label: motif.replace(/_/g, " "), icon: iconAlert };
       return {
         motif,
         label: info.label,
