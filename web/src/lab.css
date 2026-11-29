@@ -56,9 +56,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 10px;
+  border-top: 1px solid var(--border);
 }
 .lab-tile-item {
   display: flex;
@@ -72,39 +70,30 @@
   min-width: 0;
   min-height: 44px;
   box-sizing: border-box;
-  padding: 14px 16px;
+  padding: 10px 8px;
   color: var(--text);
   text-decoration: none;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-bottom: 1px solid var(--border);
   touch-action: manipulation;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .lab-tile:hover {
-  border-color: var(--accent);
   background: var(--panel-hover);
 }
 .lab-tile:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.lab-tile-icon {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-wash);
-  color: var(--accent);
-}
 .lab-tile-body {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
   min-width: 0;
+}
+.lab-tile-name,
+.lab-tile-blurb {
+  grid-column: 1;
 }
 .lab-tile-name {
   font-size: 1rem;
@@ -118,10 +107,12 @@
   color: var(--muted);
 }
 .lab-tile-status {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 4px;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--muted);
@@ -572,5 +563,12 @@ button.motif-row[aria-pressed="true"] {
   .motif-example-board .mini-board-svg {
     width: 80px;
     height: 80px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lab-tile-status {
+    grid-column: 1;
+    grid-row: auto;
   }
 }

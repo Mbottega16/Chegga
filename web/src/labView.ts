@@ -35,7 +35,6 @@ function tileHtml(t: LabTool): string {
     <li class="lab-tile-item">
       <a class="lab-tile" href="#open=${t.cardId}" data-tool="${t.id}" data-card="${t.cardId}"
         aria-labelledby="lab-tile-name-${t.id}" aria-describedby="lab-tile-blurb-${t.id} lab-tile-status-${t.id}">
-        <span class="lab-tile-icon" aria-hidden="true">${svgIcon(t.icon, "lab-tile-svg", 22)}</span>
         <span class="lab-tile-body">
           <span class="lab-tile-name" id="lab-tile-name-${t.id}">${esc(t.name)}</span>
           <span class="lab-tile-blurb" id="lab-tile-blurb-${t.id}">${esc(t.blurb)}</span>

@@ -221,7 +221,7 @@ export function celebrate(origin?: HTMLElement | null): void {
 // --- achievement banner --------------------------------------------
 
 /** A slide-in banner, distinct from the plain status toast — for
- * achievement unlocks. Stacks if several fire at once. */
+ * achievement unlocks. A newer one replaces the last. */
 export function achievementBanner(title: string, subtitle: string): void {
   let host = document.getElementById("juice-banner-host");
   if (!host) {
@@ -237,7 +237,7 @@ export function achievementBanner(title: string, subtitle: string): void {
   el.innerHTML = `<span class="juice-banner-medal">${iconCheck}</span><span class="juice-banner-text"><strong>${escapeHtml(
     title,
   )}</strong><span>${escapeHtml(subtitle)}</span></span>`;
-  host.appendChild(el);
+  host.replaceChildren(el); // one at a time
   requestAnimationFrame(() => el.classList.add("juice-banner-in"));
   window.setTimeout(() => {
     el.classList.remove("juice-banner-in");
