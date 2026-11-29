@@ -5,7 +5,8 @@
     "build": "npm --prefix web run build",
     "test": "npm --prefix web run test",
     "test:smoke": "npm --prefix web run test:smoke",
-    "pre-push": "npm test && npm run build",
-    "verify": "npm test && npm run build"
+    "lint:design": "npm --prefix web run lint:design",
+    "pre-push": "npm test && npm run build && npm run lint:design",
+    "verify": "npm test && npm run build && npm run lint:design"
   }
 }

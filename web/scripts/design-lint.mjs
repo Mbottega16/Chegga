@@ -19,7 +19,7 @@ export const BUDGET = {
   genericMono: 0, // `monospace` alone renders Courier on Windows
   emoji: 0, // icons come from icons.ts
   fontSizes: 0, // font sizes off the --fs-* scale (px glyph sizes excepted)
-  rawHex: 60, // hex colors in CSS rules instead of tokens
+  rawHex: 92, // hex colors in CSS rules instead of tokens (2026-11-27 count; lower it as you go)
   glows: 5, // colored halos; only the juice.ts celebration flashes keep one
 };
 

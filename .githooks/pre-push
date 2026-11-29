@@ -74,6 +74,16 @@ if [ $BUILD_EXIT -ne 0 ]; then
   exit 1
 fi
 
+echo ""
+echo "--> Step 3: Running the design lint (npm run lint:design)..."
+npm run lint:design
+LINT_EXIT=$?
+if [ $LINT_EXIT -ne 0 ]; then
+  echo ""
+  echo "pre-push: BLOCKED - The design lint is over budget (web/DESIGN.md). Push aborted."
+  exit 1
+fi
+
 if [ "$CHEGGA_RUN_SMOKE" = "1" ] || [ "$CHEGGA_SMOKE" = "1" ]; then
   echo ""
   echo "--> Optional Step: Running Playwright desktop smoke tests..."
