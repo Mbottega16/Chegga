@@ -1,5 +1,5 @@
 // Chegga Web Service Worker (PWA, Offline Cache & Closed-App Background Game Sync)
-const CACHE_NAME = "chegga-cache-v2";
+const CACHE_NAME = "chegga-cache-v3";
 const BG_SYNC_TAG = "chegga-background-sync";
 const BG_SYNC_IDB_KEY = "__bg_sync_config__";
 const PRECACHE_ASSETS = [

@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#12151b"/>
-  <g>
-    <rect x="12" y="12" width="10" height="10" fill="#e3a857"/>
-    <rect x="32" y="12" width="10" height="10" fill="#e3a857"/>
-    <rect x="22" y="22" width="10" height="10" fill="#e3a857"/>
-    <rect x="42" y="22" width="10" height="10" fill="#e3a857"/>
-    <rect x="12" y="32" width="10" height="10" fill="#e3a857"/>
-    <rect x="32" y="32" width="10" height="10" fill="#e3a857"/>
-    <rect x="22" y="42" width="10" height="10" fill="#e3a857"/>
-    <rect x="42" y="42" width="10" height="10" fill="#e3a857"/>
-  </g>
-  <rect x="12" y="12" width="40" height="40" fill="none" stroke="#f0be73" stroke-width="2"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2416"/><stop offset="1" stop-color="#0b0e08"/></linearGradient><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter><linearGradient id="pane" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset="1" stop-color="#fff" stop-opacity=".07"/></linearGradient><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient></defs><rect width="512" height="512" rx="114" fill="url(#bg)"/><g filter="url(#soft)"><circle cx="140" cy="360" r="130" fill="#4ade80" opacity=".75"/><circle cx="380" cy="150" r="110" fill="#22d3ee" opacity=".65"/></g><rect x="76" y="76" width="360" height="360" rx="96" fill="url(#pane)" stroke="url(#rim)" stroke-width="5"/><path d="M190 392H356V360C340 345 335 320 340 290C355 210 320 140 245 128L236 100L208 134L186 124L188 160C158 185 130 230 122 262C130 292 158 298 180 280C210 285 235 270 255 250C260 295 205 305 206 360L190 360Z" fill="#f8fafc" /><circle cx="212" cy="190" r="12" fill="#14170f" /><path d="M112 150C130 108 168 92 230 92H300C220 108 150 128 112 150Z" fill="#fff" opacity=".28"/></svg>
