@@ -48,14 +48,14 @@ function lineChart(summary: BlunderRateSummary): string {
   const targetY = y(summary.targetPer100).toFixed(1);
 
   const labels = pts
-    .map((p, i) => (i === 0 || i === pts.length - 1 ? `<text x="${x(i).toFixed(1)}" y="${CHART_H - 8}" font-size="10" fill="${c.axisText}" font-family="monospace" text-anchor="${i === 0 ? "start" : "end"}">${p.month}</text>` : ""))
+    .map((p, i) => (i === 0 || i === pts.length - 1 ? `<text x="${x(i).toFixed(1)}" y="${CHART_H - 8}" font-size="10" fill="${c.axisText}" font-family="IBM Plex Mono, monospace" text-anchor="${i === 0 ? "start" : "end"}">${p.month}</text>` : ""))
     .join("");
 
   return `
     <svg viewBox="0 0 ${CHART_W} ${CHART_H}" width="100%" style="max-width:${CHART_W}px" role="img" aria-label="${chartAltText(summary)}">
       <line x1="${PAD}" y1="${CHART_H - PAD}" x2="${CHART_W - PAD}" y2="${CHART_H - PAD}" stroke="#232833" stroke-width="1"/>
       <line x1="${PAD}" y1="${targetY}" x2="${CHART_W - PAD}" y2="${targetY}" stroke="${c.target}" stroke-width="1" stroke-dasharray="4 3"/>
-      <text x="${CHART_W - PAD}" y="${Number(targetY) - 4}" font-size="10" fill="${c.target}" font-family="monospace" text-anchor="end">target ${summary.targetPer100}</text>
+      <text x="${CHART_W - PAD}" y="${Number(targetY) - 4}" font-size="10" fill="${c.target}" font-family="IBM Plex Mono, monospace" text-anchor="end">target ${summary.targetPer100}</text>
       <path d="${oversightPath}" fill="none" stroke="${c.oversight}" stroke-width="1.5" stroke-dasharray="3 2" stroke-linecap="round"/>
       <path d="${blunderPath}" fill="none" stroke="${c.blunder}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       ${labels}

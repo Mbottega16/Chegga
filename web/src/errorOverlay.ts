@@ -22,7 +22,7 @@ function ensureOverlay(): HTMLDivElement {
     "z-index:99999",
     "background:#3a0d0d",
     "color:#ffd7d7",
-    "font-family:monospace",
+    "font-family:'IBM Plex Mono',monospace",
     "font-size:12px",
     "white-space:pre-wrap",
     "word-break:break-word",

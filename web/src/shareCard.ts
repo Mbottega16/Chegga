@@ -188,15 +188,15 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
 
   // 1. Header: Logo & Branding
   ctx.save();
-  ctx.font = "900 24px 'JetBrains Mono', 'Segoe UI', system-ui, sans-serif";
+  ctx.font = "900 24px 'IBM Plex Mono', 'IBM Plex Sans', system-ui, sans-serif";
   ctx.fillStyle = "#22d3ee";
   ctx.fillText("CHEGGA", 48, 64);
 
-  ctx.font = "700 13px 'JetBrains Mono', monospace";
+  ctx.font = "700 13px 'IBM Plex Mono', monospace";
   ctx.fillStyle = "#94a3b8";
   ctx.fillText("BROADCAST REVIEW", 168, 62);
 
-  ctx.font = "500 13px 'Segoe UI', system-ui, sans-serif";
+  ctx.font = "500 13px 'IBM Plex Sans', system-ui, sans-serif";
   ctx.fillStyle = "#64748b";
   ctx.textAlign = "right";
   ctx.fillText("chegga-web.vercel.app  •  Client-Side Stockfish 18", width - 48, 62);
@@ -215,21 +215,21 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   const blackText = data.black + (data.blackRating ? ` (${data.blackRating})` : "");
 
   ctx.save();
-  ctx.font = "800 28px 'Segoe UI', system-ui, sans-serif";
+  ctx.font = "800 28px 'IBM Plex Sans', system-ui, sans-serif";
   ctx.fillStyle = "#f8fafc";
   ctx.fillText(whiteText, 48, 128);
 
   const whiteWidth = ctx.measureText(whiteText).width;
-  ctx.font = "700 18px 'JetBrains Mono', monospace";
+  ctx.font = "700 18px 'IBM Plex Mono', monospace";
   ctx.fillStyle = "#f59e0b";
   ctx.fillText("VS", 48 + whiteWidth + 18, 126);
 
-  ctx.font = "800 28px 'Segoe UI', system-ui, sans-serif";
+  ctx.font = "800 28px 'IBM Plex Sans', system-ui, sans-serif";
   ctx.fillStyle = "#f8fafc";
   ctx.fillText(blackText, 48 + whiteWidth + 58, 128);
 
   // Result Badge
-  ctx.font = "800 20px 'JetBrains Mono', monospace";
+  ctx.font = "800 20px 'IBM Plex Mono', monospace";
   ctx.textAlign = "right";
   ctx.fillStyle = "#38bdf8";
   ctx.fillText(data.result, width - 48, 128);
@@ -237,7 +237,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   // Opening line
   if (data.opening) {
     ctx.textAlign = "left";
-    ctx.font = "500 15px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "500 15px 'IBM Plex Sans', system-ui, sans-serif";
     ctx.fillStyle = "#94a3b8";
     ctx.fillText(`📖 ${data.opening}`, 48, 158);
   }
@@ -258,17 +258,17 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   ctx.stroke();
 
   // Accuracy Header
-  ctx.font = "700 13px 'JetBrains Mono', monospace";
+  ctx.font = "700 13px 'IBM Plex Mono', monospace";
   ctx.fillStyle = "#94a3b8";
   ctx.fillText("ACCURACY SCORE", leftX + 24, leftY + 36);
 
   // Accuracy Big Number
-  ctx.font = "900 68px 'JetBrains Mono', sans-serif";
+  ctx.font = "900 68px 'IBM Plex Mono', sans-serif";
   ctx.fillStyle = "#22d3ee";
   ctx.fillText(`${data.accuracy}%`, leftX + 24, leftY + 104);
 
   // Avg loss subtext
-  ctx.font = "600 14px 'Segoe UI', system-ui, sans-serif";
+  ctx.font = "600 14px 'IBM Plex Sans', system-ui, sans-serif";
   ctx.fillStyle = "#64748b";
   ctx.fillText(`Avg Centipawn Loss: ${data.avgCentipawnLoss} cp  •  ${data.totalMoves} moves`, leftX + 24, leftY + 132);
 
@@ -280,7 +280,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   ctx.stroke();
 
   // Move Quality Grid/List
-  ctx.font = "700 13px 'JetBrains Mono', monospace";
+  ctx.font = "700 13px 'IBM Plex Mono', monospace";
   ctx.fillStyle = "#94a3b8";
   ctx.fillText("MOVE QUALITY BREAKDOWN", leftX + 24, leftY + 178);
 
@@ -291,19 +291,19 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
     roundRect(ctx, leftX + 24, tallyY - 14, 28, 20, 4);
     ctx.fill();
 
-    ctx.font = "900 12px 'JetBrains Mono', monospace";
+    ctx.font = "900 12px 'IBM Plex Mono', monospace";
     ctx.fillStyle = "#000000";
     ctx.textAlign = "center";
     ctx.fillText(item.glyph, leftX + 38, tallyY);
 
     // Label
-    ctx.font = "600 14px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "600 14px 'IBM Plex Sans', system-ui, sans-serif";
     ctx.fillStyle = "#f1f5f9";
     ctx.textAlign = "left";
     ctx.fillText(item.label, leftX + 64, tallyY);
 
     // Count
-    ctx.font = "800 14px 'JetBrains Mono', monospace";
+    ctx.font = "800 14px 'IBM Plex Mono', monospace";
     ctx.fillStyle = item.color;
     ctx.textAlign = "right";
     ctx.fillText(`${item.count}`, leftX + leftW - 24, tallyY);
@@ -328,11 +328,11 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   ctx.stroke();
 
   // Curve Header
-  ctx.font = "700 13px 'JetBrains Mono', monospace";
+  ctx.font = "700 13px 'IBM Plex Mono', monospace";
   ctx.fillStyle = "#94a3b8";
   ctx.fillText("EVALUATION FLOW", rightX + 24, rightY + 36);
 
-  ctx.font = "600 12px 'Segoe UI', system-ui, sans-serif";
+  ctx.font = "600 12px 'IBM Plex Sans', system-ui, sans-serif";
   ctx.fillStyle = "#38bdf8";
   ctx.textAlign = "right";
   ctx.fillText("▲ White Advantage  •  ▼ Black Advantage", rightX + rightW - 24, rightY + 36);
@@ -414,25 +414,25 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   if (data.highlightMoment) {
     const hm = data.highlightMoment;
     // Badge
-    ctx.font = "800 12px 'JetBrains Mono', monospace";
+    ctx.font = "800 12px 'IBM Plex Mono', monospace";
     ctx.fillStyle = hm.color;
     ctx.fillText(`⚡ ${hm.badge.toUpperCase()}`, rightX + 24, turnY + 34);
 
     // Move Notation
-    ctx.font = "900 22px 'JetBrains Mono', monospace";
+    ctx.font = "900 22px 'IBM Plex Mono', monospace";
     ctx.fillStyle = "#ffffff";
     ctx.fillText(hm.moveNotation, rightX + 24, turnY + 70);
 
     // Headline
-    ctx.font = "600 15px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "600 15px 'IBM Plex Sans', system-ui, sans-serif";
     ctx.fillStyle = "#cbd5e1";
     ctx.fillText(hm.headline, rightX + 24, turnY + 104);
   } else {
-    ctx.font = "700 13px 'JetBrains Mono', monospace";
+    ctx.font = "700 13px 'IBM Plex Mono', monospace";
     ctx.fillStyle = "#94a3b8";
     ctx.fillText("KEY MOMENTS", rightX + 24, turnY + 34);
 
-    ctx.font = "500 15px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "500 15px 'IBM Plex Sans', system-ui, sans-serif";
     ctx.fillStyle = "#64748b";
     ctx.fillText("Even game throughout with balanced accuracy from both players.", rightX + 24, turnY + 74);
   }
@@ -440,7 +440,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
 
   // 6. Footer tag
   ctx.save();
-  ctx.font = "500 12px 'JetBrains Mono', monospace";
+  ctx.font = "500 12px 'IBM Plex Mono', monospace";
   ctx.fillStyle = "#475569";
   ctx.textAlign = "center";
   ctx.fillText("Chegga Web Studio  •  Free, Private, Open Source Chess Intelligence", width / 2, height - 28);

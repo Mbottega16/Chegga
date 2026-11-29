@@ -48,19 +48,12 @@
       content="Play a real Stockfish opponent in your browser — every move graded and celebrated instantly. No account needed. Connect your Chess.com username for the deeper view."
     />
     <meta name="twitter:image" content="https://chegga-web.vercel.app/og-image.png" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
     <style>
       #splash {
         position: fixed; inset: 0; z-index: 3000; overflow: hidden;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         background: radial-gradient(circle at 50% 42%, #182237 0%, #0a0c10 68%);
-        color: #f4f6fb; font-family: "Space Grotesk", system-ui, sans-serif;
+        color: #f4f6fb; font-family: "IBM Plex Sans", system-ui, sans-serif;
         transition: opacity 0.45s ease;
       }
       #splash.sp-done { opacity: 0; pointer-events: none; }
@@ -116,7 +109,7 @@
         animation: sp-spin 0.8s linear infinite, sp-rise 0.35s ease-out 1.4s both;
       }
       .sp-message {
-        margin: 16px 24px 0; font: 500 0.9rem/1.5 Inter, system-ui, sans-serif; color: #9aa6bd; text-align: center;
+        margin: 16px 24px 0; font: 500 0.9rem/1.5 'IBM Plex Sans', system-ui, sans-serif; color: #9aa6bd; text-align: center;
         animation: sp-rise 0.35s ease-out 1.5s both;
       }
       .sp-continue .sp-band, .sp-continue .sp-ghost { display: none; }

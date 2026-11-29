@@ -166,8 +166,8 @@ export function renderProfile(
         <svg viewBox="0 0 80 80" width="84" height="84" class="profile-donut-svg" aria-hidden="true" focusable="false">
           <circle cx="40" cy="40" r="${radius}" fill="none" stroke="#1b2230" stroke-width="10"/>
           ${donutSegments}
-          <text x="40" y="39" text-anchor="middle" fill="#edeff3" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800">${goodRate}%</text>
-          <text x="40" y="50" text-anchor="middle" fill="#9aa4b6" font-family="Inter, sans-serif" font-size="7.5" font-weight="600">SOLID+</text>
+          <text x="40" y="39" text-anchor="middle" fill="#edeff3" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="800">${goodRate}%</text>
+          <text x="40" y="50" text-anchor="middle" fill="#9aa4b6" font-family="IBM Plex Sans, sans-serif" font-size="7.5" font-weight="600">SOLID+</text>
         </svg>
       </div>
       <div class="profile-quality-bar-col">
