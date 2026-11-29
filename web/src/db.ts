@@ -551,7 +551,8 @@ export async function exportAllData(db: IDBDatabase): Promise<ExportedData> {
     exportedAt: Date.now(),
     games,
     moveAnalysis,
-    syncState,
+    // Not a sync record: the background-sync setting (backgroundSync.ts).
+    syncState: syncState.filter((row) => row.username !== "__bg_sync_config__"),
     skillSnapshots,
     rivalSnapshots,
     savedPuzzles,

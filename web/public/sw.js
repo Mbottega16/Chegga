@@ -1,5 +1,5 @@
 // Chegga Web Service Worker (PWA, Offline Cache & Closed-App Background Game Sync)
-const CACHE_NAME = "chegga-cache-v3";
+const CACHE_NAME = "chegga-cache-v4";
 const BG_SYNC_TAG = "chegga-background-sync";
 const BG_SYNC_IDB_KEY = "__bg_sync_config__";
 const PRECACHE_ASSETS = [
@@ -67,20 +67,29 @@ self.addEventListener("fetch", (event) => {
 
 // --- Closed-App & Background Game Sync (IndexedDB + Chess.com / Lichess API) ---
 
+// No version number: the app owns the schema (db.ts). Asking for an older
+// version than the one on disk throws, so open whatever is there.
 function openCheggaDb() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open("chegga-web", 4);
+    const req = indexedDB.open("chegga-web");
+    // Only fires if the database does not exist yet. Abort, so the worker
+    // never creates an empty one ahead of the app.
+    req.onupgradeneeded = () => req.transaction.abort();
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
 
+// syncState has a two-part key, [username, yearMonth].
 function readSyncConfigFromDb(db) {
   return new Promise((resolve) => {
     try {
       const tx = db.transaction("syncState", "readonly");
-      const req = tx.objectStore("syncState").get(BG_SYNC_IDB_KEY);
-      req.onsuccess = () => resolve(req.result || null);
+      const req = tx.objectStore("syncState").get([BG_SYNC_IDB_KEY, "config"]);
+      req.onsuccess = () => {
+        const row = req.result;
+        resolve(row ? { username: row.account, site: row.site } : null);
+      };
       req.onerror = () => resolve(null);
     } catch {
       resolve(null);
@@ -93,8 +102,9 @@ function saveSyncConfigToDb(db, username, site) {
     try {
       const tx = db.transaction("syncState", "readwrite");
       tx.objectStore("syncState").put({
-        key: BG_SYNC_IDB_KEY,
-        username,
+        username: BG_SYNC_IDB_KEY,
+        yearMonth: "config",
+        account: username,
         site,
         lastSyncedAt: Date.now(),
         status: "complete",
