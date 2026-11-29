@@ -306,8 +306,8 @@ describe("computeStorylineMoments & renderTurningPoint", () => {
   });
 
   it("shows no card when the biggest swing barely moves the winning chances", () => {
-    // Already winning by a mile: a large swing in centipawns, a tiny one in chances.
-    const grades = EVAL_GRADES.map((g, i) => ({ ...g, evalAfterCp: i < 3 ? 900 : 1300 }));
+    // Already ahead: the biggest swing in the game moves the chances only a few points.
+    const grades = EVAL_GRADES.map((g, i) => ({ ...g, evalAfterCp: i < 3 ? 190 : 300 }));
     const r = buildReview(NAMED_PGN, grades, "white");
     expect(computeStorylineMoments(r).some((m) => m.kind === "turning_point")).toBe(true);
     expect(renderTurningPoint(r, 3)).toBe("");
