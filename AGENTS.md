@@ -120,16 +120,16 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-11-27 to 11-29, PC, Claude):** the anti-slop polish pass, on branch `polish-pc-2026-11-29`. **Not pushed, not live.**
+- **Last Worked On (2026-11-27 to 11-29, PC, Claude):** the anti-slop polish pass, plus the Mac's background-sync fix. The owner said "pc build plus the sync fix, and push it live" (2026-11-29).
   - IBM Plex self-hosted, 7-step type scale, neutral black chrome, ink accent, no emoji or glows, flat review panel, Studio Lab as grouped lists, costs in pawns, turning point only on a 20-point swing, design lint in `verify` and pre-push.
   - Accents: emerald, ruby, amethyst and cyan are gone, and the new storage key puts every visitor on ink.
   - Fixed on the way, both caused by this pass: "Connected as X" showed before a sync succeeded (`2dc5acc`), and achievement banners covered the review's step buttons.
-- **Current State:** Vitest 460/460; build and lint clean. Playwright, one worker: desktop + phone 119 passed, 5 skipped (full run, before the last banner/light-theme/placeholder edits); after them 77 passed on the affected specs, and WebKit 33 passed (smoke, lab, studio-layout, lichess). axe contrast: 0 failures on review and lab, in dark, light and OLED. With 2 workers on the PC the engine tests time out from low memory.
-  - **Local `main` on the PC is 5 commits ahead of origin with part of this pass. Pushing it deploys. Do not push it without the owner's yes.**
-  - **Two builds exist.** `origin/polish-2026-11-29` (Mac) was built from the same plan. It has Plex and the `sw.js` fix, but still the navy and gold palette. This branch has the black palette but not the `sw.js` fix.
+- **Current State:** Vitest 461/461; build and lint clean. Playwright, one worker: the full desktop + phone run passed (119, 5 skipped) before the last small edits; on the final build 83 passed (smoke, lichess, studio-layout, review-picker, tutorial). WebKit 33 passed on four specs, before the sync fix. axe contrast: 0 failures on review and lab, in dark, light and OLED. With 2 workers on the PC the engine tests time out from low memory.
+  - `sw.js` now opens whatever IndexedDB version the app made (`f75b563`, from the Mac's `05d89a9`); its cache is `chegga-cache-v4`. Closed-app sync has a unit test; it is not yet proven on a real device.
+  - `origin/polish-2026-11-29` (Mac) is superseded. Do not merge it: it still has the navy and gold palette.
   - On a phone the achievement banner still covers a list for 4 seconds (taps pass through).
 - **Next Up:**
-  1. Owner: pick the build (recommended: this branch plus the Mac's `sw.js` fix `05d89a9`), then say yes or no to going live.
-  2. Phone check, with the vault's `plans/chegga-phone-checklist-2026-11-29.md`.
+  1. Owner: look at the live site; say if the look is right.
+  2. Real-phone check, with the vault's `plans/chegga-phone-checklist-2026-11-29.md` (not done before going live).
   3. Owner: merge the accounts backend or not?
   4. `REQUIREMENTS.md` work, in the order `PLAN.md` sets.
