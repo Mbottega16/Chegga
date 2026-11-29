@@ -48,11 +48,6 @@
   to { opacity: 1; transform: none; }
 }
 
-/* Headings that take focus after a jump (lab tools, tabs) show no ring;
-   keyboard focus on controls still does. */
-[tabindex="-1"]:focus:not(:focus-visible) {
-  outline: none;
-}
 
 /* ---- Sample-data banner: a quiet strip, not an outlined alert ---- */
 .demo-banner {
@@ -216,4 +211,10 @@ textarea,
   .play-quality-pixel-badge .pixel-label {
     display: none;
   }
+}
+
+/* A heading that takes focus after a jump is not a control: no ring, even
+   when the browser treats the jump as keyboard focus. */
+:is(h1, h2, h3)[tabindex="-1"]:focus {
+  outline: none;
 }
