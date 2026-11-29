@@ -305,6 +305,14 @@ describe("computeStorylineMoments & renderTurningPoint", () => {
     expect(html.match(/data-review-index/g)).toHaveLength(1);
   });
 
+  it("shows no card when the biggest swing barely moves the winning chances", () => {
+    // Already winning by a mile: a large swing in centipawns, a tiny one in chances.
+    const grades = EVAL_GRADES.map((g, i) => ({ ...g, evalAfterCp: i < 3 ? 900 : 1300 }));
+    const r = buildReview(NAMED_PGN, grades, "white");
+    expect(computeStorylineMoments(r).some((m) => m.kind === "turning_point")).toBe(true);
+    expect(renderTurningPoint(r, 3)).toBe("");
+  });
+
   it("explains the turning point in plain words, from the reviewer's side", () => {
     const asWhite = turningPointSentences(buildReview(NAMED_PGN, EVAL_GRADES, "white"), 3);
     expect(asWhite[0]).toBe("Ben's Nc6 walked into a fork.");

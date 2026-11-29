@@ -314,6 +314,9 @@ export function turningPointSentences(review: ReviewGame, index: number): string
   return out;
 }
 
+/** Percentage points of winning chance a move must swing to be called the turning point. */
+const TURNING_POINT_MIN_SWING = 15;
+
 const shouldNameBetterMove = (tier?: string) => tier === "inaccuracy" || tier === "mistake" || tier === "blunder" || tier === "miss";
 
 /** The game's one decisive moment, as a card that jumps to it on a click:
@@ -322,6 +325,9 @@ const shouldNameBetterMove = (tier?: string) => tier === "inaccuracy" || tier ==
 export function renderTurningPoint(review: ReviewGame, currentIndex: number): string {
   const moment = computeStorylineMoments(review).find((m) => m.kind === "turning_point");
   if (!moment) return "";
+  // A "turning point" that barely moved the winning chances is not one.
+  const wins = positionWinChances(review);
+  if (Math.abs(wins[moment.index + 1] - wins[moment.index]) < TURNING_POINT_MIN_SWING) return "";
   const moveStr = `${moment.moveNumber}${moment.side === "white" ? "." : "…"} ${moment.san}`;
   const tier = review.steps[moment.index]?.tier ?? moment.classification;
   const color = tier ? getClassColor(tier) : "var(--accent)";

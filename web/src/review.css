@@ -867,7 +867,6 @@ button.rs-count:focus-visible {
   padding: 10px 12px;
   box-sizing: border-box;
   border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--tp-color);
   border-radius: var(--radius-sm);
   background: var(--panel-hover);
   color: var(--text);
