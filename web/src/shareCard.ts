@@ -239,7 +239,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
     ctx.textAlign = "left";
     ctx.font = "500 15px 'IBM Plex Sans', system-ui, sans-serif";
     ctx.fillStyle = "#94a3b8";
-    ctx.fillText(`📖 ${data.opening}`, 48, 158);
+    ctx.fillText(`Opening: ${data.opening}`, 48, 158);
   }
   ctx.restore();
 
@@ -416,7 +416,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
     // Badge
     ctx.font = "800 12px 'IBM Plex Mono', monospace";
     ctx.fillStyle = hm.color;
-    ctx.fillText(`⚡ ${hm.badge.toUpperCase()}`, rightX + 24, turnY + 34);
+    ctx.fillText(hm.badge.toUpperCase(), rightX + 24, turnY + 34);
 
     // Move Notation
     ctx.font = "900 22px 'IBM Plex Mono', monospace";

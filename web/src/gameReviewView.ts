@@ -19,7 +19,7 @@ import {
 } from "./gameReview";
 import { formatCandidateEval, isShadedTier, type Candidate } from "./candidateMoves";
 import type { BlunderDna } from "./blunderTagger";
-import { iconZap } from "./icons";
+import { iconAlert, iconZap } from "./icons";
 
 function escapeAttr(text: string): string {
   return text.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]!);
@@ -238,7 +238,7 @@ export function renderBlunderDna(dna: BlunderDna): string {
     <div class="blunder-dna-capsule" role="region" aria-label="Blunder DNA breakdown">
       <span class="dna-pill dna-motif" title="Tactical pattern"><span class="dna-icon">${dna.motifIcon}</span> ${escapeAttr(dna.motifLabel)}</span>
       <span class="dna-pill dna-cause" title="Root cause"><span class="dna-icon">${dna.rootCauseIcon}</span> ${escapeAttr(dna.rootCauseLabel)}</span>
-      <span class="dna-pill dna-damage" title="Material or evaluation loss"><span class="dna-icon">💥</span> ${escapeAttr(dna.damageLabel)}</span>
+      <span class="dna-pill dna-damage" title="Material or evaluation loss"><span class="dna-icon">${iconAlert}</span> ${escapeAttr(dna.damageLabel)}</span>
     </div>`;
 }
 

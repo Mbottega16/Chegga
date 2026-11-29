@@ -1,3 +1,4 @@
+import { iconCheck } from "./icons";
 // Chegga Web — "juice": the visual feedback that makes finishing a thing
 // feel like finishing a thing. Confetti, floating +N text, element
 // bump/shake/flash, number count-up, and an achievement banner.
@@ -233,7 +234,7 @@ export function achievementBanner(title: string, subtitle: string): void {
   }
   const el = document.createElement("div");
   el.className = "juice-banner";
-  el.innerHTML = `<span class="juice-banner-medal">🏅</span><span class="juice-banner-text"><strong>${escapeHtml(
+  el.innerHTML = `<span class="juice-banner-medal">${iconCheck}</span><span class="juice-banner-text"><strong>${escapeHtml(
     title,
   )}</strong><span>${escapeHtml(subtitle)}</span></span>`;
   host.appendChild(el);

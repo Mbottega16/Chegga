@@ -49,7 +49,7 @@ export function describeSpacedBox(box = 1): string {
     case 4:
       return "Box 4 (2w)";
     case 5:
-      return "Mastered 🏆";
+      return "Mastered";
     default:
       return `Box ${box}`;
   }

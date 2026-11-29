@@ -109,7 +109,7 @@ describe("describeSpacedBox", () => {
       "Box 2 (3d)",
       "Box 3 (1w)",
       "Box 4 (2w)",
-      "Mastered 🏆",
+      "Mastered",
     ]);
   });
 

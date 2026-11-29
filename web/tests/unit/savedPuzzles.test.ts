@@ -183,6 +183,6 @@ describe("spaced repetition mastery system", () => {
     const record: SavedPuzzleRecord = { ...p, username: "test", savedAt: now, box: 5 };
     const advanced = advanceSpacedRepetition(record, true, now);
     expect(advanced.box).toBe(5);
-    expect(describeSpacedBox(5)).toBe("Mastered 🏆");
+    expect(describeSpacedBox(5)).toBe("Mastered");
   });
 });

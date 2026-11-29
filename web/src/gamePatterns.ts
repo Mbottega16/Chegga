@@ -1,3 +1,4 @@
+import { iconAlert, iconBookmark, iconSummary, iconTarget, iconZap } from "./icons";
 // Chegga Web — game-pattern insights from data already synced
 //
 // Everything here runs over the raw GameRecord list — every synced game,
@@ -427,16 +428,16 @@ export interface MirrorOfHabits {
 }
 
 const MOTIF_INFO: Record<string, { label: string; icon: string }> = {
-  fork: { label: "Knight/Pawn Forks", icon: "⚔️" },
-  pin: { label: "Absolute Pins", icon: "📌" },
-  back_rank: { label: "Back-Rank Weaknesses", icon: "🏰" },
-  skewer: { label: "Skewers & X-Rays", icon: "🎯" },
-  trapped_piece: { label: "Trapped Pieces", icon: "🪤" },
-  hung_material: { label: "Hanging Pieces", icon: "💥" },
-  missed_capture: { label: "Missed Free Captures", icon: "🏹" },
-  missed_mate: { label: "Missed Checkmates", icon: "👑" },
-  allowed_mate: { label: "Walked into Mate", icon: "💀" },
-  positional: { label: "Positional Errors", icon: "📐" },
+  fork: { label: "Knight/Pawn Forks", icon: iconZap },
+  pin: { label: "Absolute Pins", icon: iconBookmark },
+  back_rank: { label: "Back-Rank Weaknesses", icon: iconAlert },
+  skewer: { label: "Skewers & X-Rays", icon: iconTarget },
+  trapped_piece: { label: "Trapped Pieces", icon: iconAlert },
+  hung_material: { label: "Hanging Pieces", icon: iconAlert },
+  missed_capture: { label: "Missed Free Captures", icon: iconTarget },
+  missed_mate: { label: "Missed Checkmates", icon: iconAlert },
+  allowed_mate: { label: "Walked into Mate", icon: iconAlert },
+  positional: { label: "Positional Errors", icon: iconSummary },
 };
 
 export function computeMirrorOfHabits(moves: MoveAnalysisRecord[]): MirrorOfHabits {
@@ -461,7 +462,7 @@ export function computeMirrorOfHabits(moves: MoveAnalysisRecord[]): MirrorOfHabi
 
   const topLeaks: MotifLeak[] = Array.from(motifCounts.entries())
     .map(([motif, count]) => {
-      const info = MOTIF_INFO[motif] ?? { label: motif.replace(/_/g, " "), icon: "⚠️" };
+      const info = MOTIF_INFO[motif] ?? { label: motif.replace(/_/g, " "), icon: iconAlert };
       return {
         motif,
         label: info.label,

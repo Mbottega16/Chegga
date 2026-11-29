@@ -457,7 +457,7 @@ app.innerHTML = `
               <span class="nav-icon">${iconStage}</span><span class="nav-text">Play vs. Bot</span>
             </a>
             <a href="#sync-section" class="studio-nav-link">
-              <span class="nav-icon">${iconConnect}</span><span class="nav-text">Getting Connected.</span>
+              <span class="nav-icon">${iconConnect}</span><span class="nav-text">Getting Connected</span>
             </a>
             <button type="button" class="studio-nav-link" data-dialog="customize-dialog" aria-haspopup="dialog">
               <span class="nav-icon">${iconTools}</span><span class="nav-text">Customize</span>
@@ -5406,7 +5406,7 @@ function renderAchievementsSection() {
   const grid = ACHIEVEMENTS.map((a) => {
     const got = unlocked.has(a.id);
     return `<div class="achv${got ? " achv-got" : ""}" title="${a.description}">
-      <span class="achv-name">${got ? "🏅 " : "🔒 "}${a.label}</span>
+      <span class="achv-name">${got ? "✓ " : ""}${a.label}</span>
       <span class="achv-desc">${a.description}</span>
     </div>`;
   }).join("");

@@ -74,7 +74,7 @@ export function renderProfile(
       const winPct = Math.round(o.winRate * 100);
       const winTone = winPct >= 55 ? "var(--good)" : winPct < 40 ? "var(--blunder)" : "var(--muted)";
       const leakBadge = o.isLeak
-        ? `<span class="opening-leak-badge" title="Win rate under 40% or high blunder frequency">⚠️ Leak</span>`
+        ? `<span class="opening-leak-badge" title="Win rate under 40% or high blunder frequency">Leak</span>`
         : "";
       const cpLossStr = o.avgCentipawnLoss !== undefined ? `${o.avgCentipawnLoss} cp` : "-";
       return `
@@ -316,12 +316,12 @@ function renderMirrorOfHabits(profile: ProfileSummary): string {
     .join("");
 
   const endangeredHtml = profile.mirrorOfHabits.mostEndangeredPiece
-    ? `<span class="habit-endangered-pill" title="Piece most often left vulnerable">🛡️ Most Endangered: <strong>${escapeHtml(profile.mirrorOfHabits.mostEndangeredPiece.piece)}</strong> (${profile.mirrorOfHabits.mostEndangeredPiece.count} blunders)</span>`
+    ? `<span class="habit-endangered-pill" title="Piece most often left vulnerable">Most Endangered: <strong>${escapeHtml(profile.mirrorOfHabits.mostEndangeredPiece.piece)}</strong> (${profile.mirrorOfHabits.mostEndangeredPiece.count} blunders)</span>`
     : "";
 
   const tiltHtml =
     profile.tilt && profile.tilt.totalBlunders > 0
-      ? `<span class="habit-tilt-pill" title="Blunders immediately following another mistake">🌀 Error Spiral: <strong>${profile.tilt.clusterRate}%</strong> ${profile.tilt.postMistakeRushRate > 0 ? `(${profile.tilt.postMistakeRushRate}% rushed after error)` : ""}</span>`
+      ? `<span class="habit-tilt-pill" title="Blunders immediately following another mistake">Error Spiral: <strong>${profile.tilt.clusterRate}%</strong> ${profile.tilt.postMistakeRushRate > 0 ? `(${profile.tilt.postMistakeRushRate}% rushed after error)` : ""}</span>`
       : "";
 
   return `

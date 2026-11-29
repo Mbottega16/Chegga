@@ -113,6 +113,9 @@ export function betterMoveArrowFitsAfterBoard(step: ReviewStep): boolean {
   return from !== step.from && from !== step.to;
 }
 
+/** A centipawn loss in plain words: 16 -> "0.16 pawns". */
+const pawns = (cp: number) => `${(cp / 100).toFixed(2)} pawns`;
+
 /** A step worth turning into a puzzle: the reviewer's own move that lost
  * something, where the engine had a different move in mind. */
 export function canPracticeStep(step: ReviewStep): boolean {
@@ -393,7 +396,7 @@ export function describeStep(review: ReviewGame, index: number): string {
     parts.push("— your move (not graded).");
   } else if (tier === "miss") {
     const loss = step.centipawnLoss ?? 0;
-    parts.push(`— Miss, ${loss}cp lost. Your opponent's last move handed you a chance, and this let it go.`);
+    parts.push(`— Miss, lost ${pawns(loss)}. Your opponent's last move handed you a chance, and this let it go.`);
     if (step.bestMoveSan && step.bestMoveSan !== step.san) parts.push(`${step.bestMoveSan} would have kept it.`);
   } else {
     const label = REVIEW_QUALITY_LABELS[tier] ?? tier;
@@ -403,12 +406,12 @@ export function describeStep(review: ReviewGame, index: number): string {
     // exactly what the tier already means. Every other tier shows the cost.
     // "Best!" also already ends in punctuation, so it gets no second mark.
     const showLoss = loss > 0 && step.classification !== "best";
-    const tail = showLoss ? `, ${loss}cp lost.` : label.endsWith("!") ? "" : ".";
+    const tail = showLoss ? `, lost ${pawns(loss)}.` : label.endsWith("!") ? "" : ".";
     parts.push(`— ${label}${tail}`);
     if (shouldShowBetterMove(step)) parts.push(`Engine preferred ${step.bestMoveSan}.`);
   }
   if (step.clockAlert === "panic" && step.clockRemainingSec !== undefined) {
-    parts.push(`⏱️ Panic: only ${Math.round(step.clockRemainingSec)}s left!`);
+    parts.push(`Panic: only ${Math.round(step.clockRemainingSec)}s left!`);
   } else if (step.clockAlert === "rush" && step.timeSpentSec !== undefined) {
     parts.push(`Rushed: played in ${step.timeSpentSec}s.`);
   } else if (step.timeSpentSec !== undefined) {
@@ -537,7 +540,7 @@ export function computeStorylineMoments(review: ReviewGame): StorylineMoment[] {
     const existing = moments.find((m) => m.index === maxSwingIndex);
     if (existing) {
       existing.kind = "turning_point";
-      existing.badge = "⚡";
+      existing.badge = "Turning point";
       existing.headline = `Turning Point (${existing.headline})`;
     } else {
       const step = review.steps[maxSwingIndex];
@@ -550,7 +553,7 @@ export function computeStorylineMoments(review: ReviewGame): StorylineMoment[] {
         san: step.san,
         classification: step.classification,
         kind: "turning_point",
-        badge: "⚡",
+        badge: "Turning point",
         headline: `Turning Point (${(maxSwing / 100).toFixed(1)} pawns)`,
         scoreSwingCp: maxSwing,
       });

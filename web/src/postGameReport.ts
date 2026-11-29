@@ -302,22 +302,22 @@ export function buildShareableSummary(
     humanSteps.find((s) => s.classification === "best");
 
   const lines: string[] = [
-    "♟️ Chegga Game Review",
-    `⚔️ ${white} vs ${black} [${rawResult}]`,
+    "Chegga Game Review",
+    `${white} vs ${black} [${rawResult}]`,
   ];
   if (opening) {
-    lines.push(`📖 Opening: ${opening}`);
+    lines.push(`Opening: ${opening}`);
   }
   if (accuracy !== undefined) {
-    lines.push(`🎯 Accuracy: ${accuracy}%${avgCp !== undefined ? ` · Avg Loss: ${avgCp}cp` : ""}`);
+    lines.push(`Accuracy: ${accuracy}%${avgCp !== undefined ? ` · Avg Loss: ${avgCp}cp` : ""}`);
   }
   if (tallyParts.length) {
-    lines.push(`📊 Moves: ${tallyParts.join(" · ")}`);
+    lines.push(`Moves: ${tallyParts.join(" · ")}`);
   }
   if (highlight) {
     const moveNotation = highlight.side === "black" ? `${highlight.moveNumber}...` : `${highlight.moveNumber}.`;
     const glyph = glyphs[highlight.classification ?? ""] ?? "";
-    lines.push(`🔥 Highlight: ${moveNotation} ${highlight.san} ${glyph}`.trim());
+    lines.push(`Highlight: ${moveNotation} ${highlight.san} ${glyph}`.trim());
   }
   lines.push("Analyzed 100% locally with Chegga: https://chegga-web.vercel.app");
 

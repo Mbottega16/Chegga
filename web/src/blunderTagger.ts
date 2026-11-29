@@ -1,3 +1,4 @@
+import { iconAlert, iconBookmark, iconRadar, iconSummary, iconTarget, iconZap } from "./icons";
 // Chegga Web — WHY a mistake/blunder happened (Phase 2 & Tactical DNA)
 //
 // Identifies tactical motifs (forks, pins, skewers, back-rank threats,
@@ -125,7 +126,7 @@ export function checkBackRank(boardAfter: Chess, moverColor: Color): TacticalDet
           return {
             motif: BACK_RANK,
             motifLabel: "Back-Rank Weakness",
-            motifIcon: "🏰",
+            motifIcon: iconAlert,
             attackerSquare: cell.square,
             attackerPiece: cell.type,
             victimSquare: kingSquare,
@@ -143,7 +144,7 @@ export function checkBackRank(boardAfter: Chess, moverColor: Color): TacticalDet
       return {
         motif: BACK_RANK,
         motifLabel: "Back-Rank Weakness",
-        motifIcon: "🏰",
+        motifIcon: iconAlert,
         attackerSquare: m.from,
         attackerPiece: m.piece,
         victimSquare: kingSquare,
@@ -196,7 +197,7 @@ export function checkPin(boardAfter: Chess, moverColor: Color): TacticalDetail |
               return {
                 motif: PIN,
                 motifLabel: `Pinned ${PIECE_NAMES[pinnedPiece.type] ?? "Piece"}`,
-                motifIcon: "📌",
+                motifIcon: iconBookmark,
                 attackerSquare: sq,
                 attackerPiece: piece.type,
                 victimSquare: pinnedPiece.square,
@@ -243,7 +244,7 @@ export function checkFork(boardAfter: Chess, moverColor: Color): TacticalDetail 
         return {
           motif: FORK,
           motifLabel: motifName,
-          motifIcon: "⚔️",
+          motifIcon: iconZap,
           attackerSquare: move.to,
           attackerPiece: move.piece,
           victimSquare: targets[0].square,
@@ -295,7 +296,7 @@ export function checkSkewer(boardAfter: Chess, moverColor: Color): TacticalDetai
                 return {
                   motif: SKEWER,
                   motifLabel: `Skewer on ${PIECE_NAMES[firstPiece.type]}`,
-                  motifIcon: "🎯",
+                  motifIcon: iconTarget,
                   attackerSquare: cell.square,
                   attackerPiece: cell.type,
                   victimSquare: firstPiece.square,
@@ -418,7 +419,7 @@ export function extractBlunderDna(input: BlunderDnaInput): BlunderDna | null {
 
   let motif = POSITIONAL;
   let motifLabel = "Positional Mistake";
-  let motifIcon = "📐";
+  let motifIcon = iconSummary;
   let attackerSquare: Square | undefined;
   let attackerPiece: PieceSymbol | undefined;
   let victimSquare: Square | undefined;
@@ -433,11 +434,11 @@ export function extractBlunderDna(input: BlunderDnaInput): BlunderDna | null {
   if (bestBeforeMoverMate !== undefined && bestBeforeMoverMate > 0) {
     motif = MISSED_MATE;
     motifLabel = "Missed Mate";
-    motifIcon = "👑";
+    motifIcon = iconAlert;
   } else if (afterMoverMate !== undefined && afterMoverMate < 0) {
     motif = ALLOWED_MATE;
     motifLabel = "Allowed Mate";
-    motifIcon = "💀";
+    motifIcon = iconAlert;
   } else {
     const backRank = checkBackRank(board, moverColor);
     const fork = checkFork(board, moverColor);
@@ -485,13 +486,13 @@ export function extractBlunderDna(input: BlunderDnaInput): BlunderDna | null {
       if (hung.length > 0) {
         motif = HUNG_MATERIAL;
         motifLabel = `Hanging ${PIECE_NAMES[hung[0].type] ?? "Piece"}`;
-        motifIcon = "💥";
+        motifIcon = iconAlert;
         victimSquare = hung[0].square;
         victimPiece = hung[0].type;
       } else if (input.bestMoveSan?.includes("x") && !input.san.includes("x")) {
         motif = MISSED_CAPTURE;
         motifLabel = "Missed Free Capture";
-        motifIcon = "🎯";
+        motifIcon = iconTarget;
       }
     }
   }
@@ -499,25 +500,25 @@ export function extractBlunderDna(input: BlunderDnaInput): BlunderDna | null {
   // Root cause determination
   let rootCause = "tactical_blindspot";
   let rootCauseLabel = "Tactical Blindspot";
-  let rootCauseIcon = "🧠";
+  let rootCauseIcon = iconRadar;
 
   if (input.clockAlert === "panic" || (input.clockRemainingSec !== undefined && input.clockRemainingSec <= 10)) {
     rootCause = "clock_panic";
     const rem = input.clockRemainingSec !== undefined ? Math.round(input.clockRemainingSec) : 10;
     rootCauseLabel = `Clock Panic (${rem}s left)`;
-    rootCauseIcon = "⏱️";
+    rootCauseIcon = iconAlert;
   } else if (input.clockAlert === "rush" || (input.timeSpentSec !== undefined && input.timeSpentSec <= 2.5)) {
     rootCause = "time_rush";
     const t = input.timeSpentSec !== undefined ? input.timeSpentSec.toFixed(1) : "1.5";
     rootCauseLabel = `Time Rush (${t}s)`;
-    rootCauseIcon = "⚡";
+    rootCauseIcon = iconZap;
   } else if (victimSquare) {
     const playedCol = "abcdefgh".indexOf(input.uci[0]);
     const victimCol = "abcdefgh".indexOf(victimSquare[0]);
     if ((playedCol <= 2 && victimCol >= 5) || (playedCol >= 5 && victimCol <= 2)) {
       rootCause = "tunnel_vision";
       rootCauseLabel = "Tunnel Vision";
-      rootCauseIcon = "👁️";
+      rootCauseIcon = iconRadar;
     }
   }
 
