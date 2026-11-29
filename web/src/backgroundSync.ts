@@ -61,8 +61,10 @@ export async function saveBgSyncConfig(username: string, site: Site): Promise<vo
     await new Promise<void>((resolve) => {
       const tx = db.transaction("syncState", "readwrite");
       tx.objectStore("syncState").put({
-        key: BG_SYNC_IDB_KEY,
-        username: clean,
+        // syncState's key is [username, yearMonth]; sw.js reads this row.
+        username: BG_SYNC_IDB_KEY,
+        yearMonth: "config",
+        account: clean,
         site,
         lastSyncedAt: Date.now(),
         status: "complete",
