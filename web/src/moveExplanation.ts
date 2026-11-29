@@ -213,7 +213,7 @@ export function explainMove(input: ExplainInput): string[] {
   if (tier === "excellent" || tier === "good") {
     out.push(
       bestDiffers
-        ? `A sound move. The engine's top choice was ${best}, but the difference is small${input.centipawnLoss ? ` (${input.centipawnLoss}cp)` : ""}.`
+        ? `A sound move. The engine's top choice was ${best}, but the difference is small${input.centipawnLoss ? ` (${(input.centipawnLoss / 100).toFixed(2)} pawns)` : ""}.`
         : "A sound move, close to the engine's top choice.",
     );
     return out;

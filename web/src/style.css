@@ -2577,7 +2577,7 @@ input[type="range"] {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: linear-gradient(135deg, var(--panel), rgba(227, 168, 87, 0.16));
+  background: var(--panel);
   border: 1px solid var(--accent);
   border-radius: var(--radius-md);
   padding: 12px 18px;
