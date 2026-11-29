@@ -38,6 +38,10 @@ A client-side-only Chess.com & Lichess game analyzer and tactical trainer. Stock
   soon" are tools again, plus Tactical motifs, Blunder DNA, Time trouble and two cards that
   had no tile (Game patterns, Redeem a loss). No `data-coming-soon` gate remains. The lab shows
   one tool at a time at its own address (`#open=<card id>`); the review stays the front page.
+- **The look (owner, 2026-11-27: "black and Plex"):** an analysis instrument. Neutral black
+  chrome, one **ink** accent (Gold and Harbor blue are the alternatives in Customize), color only
+  where it means something, **IBM Plex Sans + Mono** self-hosted. The system and its budgets:
+  `web/DESIGN.md`; `npm run lint:design` enforces them.
 - **Tests before every push** is wired via tracked `.githooks/pre-push` and `.git/hooks/pre-push` (`npm test` + `npm run build`). Escape hatch: `git push --no-verify` or `CHEGGA_SKIP_PRE_PUSH=1`.
 
 ## How it's built
@@ -46,6 +50,7 @@ Chegga was consolidated on 2026-08-28 so that `web/` is the entire product. On 2
 
 | File / Group | Responsibility |
 |---|---|
+| `DESIGN.md`, `polish.css`, `scripts/design-lint.mjs`, `scripts/shots.mjs` | The design system (tokens, type scale, rules), the polish pass's rules (loaded last), the lint that keeps the counts down, and before/after screenshots at 390 / 1366 / 1920 px. |
 | `main.ts`, `heroArt.ts` | Broadcast Studio `1360px` split-stage shell, SVG hero tactical showcase (`heroArt.ts`), reactive `--stage-aura` board lighting, `⚙ Settings` popover drawer, and sticky mode dock. |
 | `labTools.ts`, `labView.ts`, `lab.css` | The Studio Lab: the tool list (19 tools in four groups, one entry per card: name = the card's `<h2>`, what it needs), and one open tool at a time. `studioMenu.ts`'s `showViewFor()` sets the lab's `data-tool`; every route into a tool passes through it. Tiles are links (`#open=<card id>`), so Back closes a tool. |
 | `tacticalMotifs.ts`, `blunderDnaProfile.ts`, `clockLeaks.ts` (+ `*View.ts`, `labFormat.ts`) | The three lab tools that read stored analysis: mistakes sorted by tactic (with Lichess themes to train each), where mistakes cluster (piece, phase, score, clock), and how the clock changes move quality (bands, time spent, games lost on time). Plain counting, no engine calls. |
@@ -73,6 +78,8 @@ cd web
 npm test               # Vitest unit suite (447 tests) — MUST pass before any commit
 npm run build          # TypeScript typecheck (tsc) + Vite production build
 npm run test:smoke     # Playwright E2E smoke suite (review picker, tutorial, sync, mobile)
+npm run lint:design    # design budgets (fonts, emoji, type scale, glows, raw colors) — in pre-push
+npm run shots -- <url> <dir> [--webkit]   # headless screenshots of the main screens
 npm run pre-push       # Full pre-push gate (npm test && npm run build) — runs automatically on git push
 npm run dev            # Standard Vite dev server
 npm run dev:vscode     # Safe preview server for VS Code Simple Browser (no HMR webview bug)
@@ -97,28 +104,32 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 1. **VS Code Simple Browser HMR Trap:** Vite HMR causes "dead buttons" when previewing inside VS Code's Simple Browser webview. Always use `npm run dev:vscode` (static build + preview) for Simple Browser, or test in a real browser / Playwright.
 2. **Zero Server / Zero LLM Spend:** Everything runs client-side. The Anthropic coaching service is mocked/parked by decision (`ANTHROPIC_API_KEY` unset). Move explanations must stay deterministic and rule-based in `moveExplanation.ts`.
 3. **Privacy Pitch vs. Third-Party Widgets:** Chegga's core pitch is "nothing leaves your device." Featurebase and Tally feedback embeds live only in the optional feedback card. Opponent pictures are the one image the app loads from another site: Chess.com's own image server, sent with no referrer, looked up one at a time and cached for a week (`opponentAvatars.ts`). Lichess has no pictures.
-4. **Accessibility & Colorblind Safety:** Every move classification must pair color from `classificationColors.ts` with its distinct glyph badge (`!!`, `!`, `✦`, `✓`, `?!`, `?`, `??`, `📖`), and board changes must preserve 64-square ARIA labels and keyboard navigation.
-5. **Lazy-Load Heavy Assets:** Both Stockfish WASM and `curated-puzzles.json` (16.2 MB) must remain lazy-loaded on first use so initial page load stays ~76 KB gzipped.
-6. **Three different heatmaps — don't conflate them:** the play-vs-bot **square control**
+4. **Design (web/DESIGN.md):** tokens only for color; sizes from `--fs-*`; no emoji as icons
+   (SVG from `icons.ts`); no glows, gradients or cards inside cards; no font from another host.
+   The lint fails the push when a budget is exceeded. Budgets only go down.
+5. **Accessibility & Colorblind Safety:** Every move classification must pair color from `classificationColors.ts` with its distinct glyph badge (`!!`, `!`, `✦`, `✓`, `?!`, `?`, `??`, `📖`), and board changes must preserve 64-square ARIA labels and keyboard navigation.
+6. **Lazy-Load Heavy Assets:** Both Stockfish WASM and `curated-puzzles.json` (16.2 MB) must remain lazy-loaded on first use so initial page load stays ~76 KB gzipped.
+7. **Three different heatmaps — don't conflate them:** the play-vs-bot **square control**
    heatmap (attacked squares), the **move-by-move heatmap** card (a cross-game view), and the
    review's **candidate-move** heatmap (MultiPV per position).
-7. **WebKit is ~250x slower at IndexedDB writes** than Chromium (~16 ms per `put`), and
+8. **WebKit is ~250x slower at IndexedDB writes** than Chromium (~16 ms per `put`), and
    batching does not help. A Safari user importing a big backup pays that per record.
-8. **This repo is public:** keep private business notes in the owner's vault, not here.
+9. **This repo is public:** keep private business notes in the owner's vault, not here.
 
 ## Session Handoff (Last Worked On · Current State · Next Up)
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-11-27, PC, Claude):** every "Coming soon" feature launched as the **Studio Lab** (`426a8f8`…`8cbee72`), then the owner's "merge everything" (`ad6545a`…`9801eb3`).
-  - Studio Lab (`#lab-section`): 19 tools in four groups, one at a time at its own address (`#open=<card id>`), with a "needs data" note. New: **Tactical motifs**, **Blunder DNA**, **Time trouble**.
-  - Merged two held crew branches: 429 backoff with jitter (`backoff.ts`; its fetch call broke every Chess.com request in browsers, fixed in `1550cb4`), and the coaching voice guide as `docs/coaching-voice.md`.
-  - Not merged: `feature/accounts-sync-2026-11-23` (dormant magic-link endpoints on Neon + Resend; waits for the owner's yes) and 9 old branches that main supersedes or that would break it (`git branch -a --no-merged main`).
-- **Current State:** Vitest 457/457; build clean. Before the merges, full Playwright: 175 passed, 2 WebKit failed (a memory flake; `lichess-history.spec.ts:72`, which fails on the old build too). After them: desktop smoke, lichess-history, tutorial, review-picker and lab pass; phone tutorial + smoke 23/23. WebKit not re-checked (pages crashed at 0.9 GB free RAM).
-  - **Known defect (unchanged):** `web/public/sw.js` opens IndexedDB at version 4 (`db.ts` is 5), and its config key does not fit `syncState`. Closed-app background sync cannot work.
+- **Last Worked On (2026-11-27 to 11-29, PC, Claude):** the anti-slop polish pass, on branch `polish-pc-2026-11-29`. **Not pushed, not live.**
+  - IBM Plex self-hosted, 7-step type scale, neutral black chrome, ink accent, no emoji or glows, flat review panel, Studio Lab as grouped lists, costs in pawns, turning point only on a 20-point swing, design lint in `verify` and pre-push.
+  - Accents: emerald, ruby, amethyst and cyan are gone, and the new storage key puts every visitor on ink.
+  - Fixed on the way, both caused by this pass: "Connected as X" showed before a sync succeeded (`2dc5acc`), and achievement banners covered the review's step buttons.
+- **Current State:** Vitest 460/460; build and lint clean. Playwright, one worker: desktop + phone 119 passed, 5 skipped (full run, before the last banner/light-theme/placeholder edits); after them 77 passed on the affected specs, and WebKit 33 passed (smoke, lab, studio-layout, lichess). axe contrast: 0 failures on review and lab, in dark, light and OLED. With 2 workers on the PC the engine tests time out from low memory.
+  - **Local `main` on the PC is 5 commits ahead of origin with part of this pass. Pushing it deploys. Do not push it without the owner's yes.**
+  - **Two builds exist.** `origin/polish-2026-11-29` (Mac) was built from the same plan. It has Plex and the `sw.js` fix, but still the navy and gold palette. This branch has the black palette but not the `sw.js` fix.
+  - On a phone the achievement banner still covers a list for 4 seconds (taps pass through).
 - **Next Up:**
-  1. Owner playtest of the Studio Lab on real games (`npm run dev:playtest`, port 5175). Owner: merge the accounts backend or not?
-  2. Re-run WebKit e2e on a quiet machine; fix `lichess-history.spec.ts:72`'s budget.
-  3. Fix the `sw.js` IndexedDB version and config storage.
-  4. Real-phone check: heatmap, 3D pinch-zoom, eval-curve scrubbing, large-account sync on Safari.
-  5. `REQUIREMENTS.md` work, in the order `PLAN.md` sets (Player model: PARTIAL, this browser only).
+  1. Owner: pick the build (recommended: this branch plus the Mac's `sw.js` fix `05d89a9`), then say yes or no to going live.
+  2. Phone check, with the vault's `plans/chegga-phone-checklist-2026-11-29.md`.
+  3. Owner: merge the accounts backend or not?
+  4. `REQUIREMENTS.md` work, in the order `PLAN.md` sets.

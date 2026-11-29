@@ -19,6 +19,13 @@ This repo is public, so private planning notes stay in the owner's vault, not he
 
 ---
 
+## 2026-11-27 — Studio Lab launched; "merge everything"
+*PC · Claude · commits `426a8f8`…`8cbee72`, `ad6545a`…`9801eb3`*
+- **Changed:** every "Coming soon" feature launched as the **Studio Lab** (`#lab-section`): 19 tools in four groups, one at a time at its own address (`#open=<card id>`), with a "needs data" note. New: **Tactical motifs**, **Blunder DNA**, **Time trouble**. Merged two held crew branches: 429 backoff with jitter (`backoff.ts`; its fetch call broke every Chess.com request in browsers, fixed in `1550cb4`), and the coaching voice guide as `docs/coaching-voice.md`.
+- **Why:** owner: "begin working on all the coming soon features", then "merge everything".
+- **Verified:** Vitest 457/457; build clean. Before the merges, full Playwright: 175 passed, 2 WebKit failed (a memory flake; `lichess-history.spec.ts:72`, which fails on the old build too). After them: desktop smoke, lichess-history, tutorial, review-picker and lab pass; phone tutorial + smoke 23/23. WebKit not re-checked (pages crashed at 0.9 GB free RAM).
+- **Left open:** not merged: `feature/accounts-sync-2026-11-23` (dormant magic-link endpoints on Neon + Resend; waits for the owner's yes) and 9 old branches that main supersedes or that would break it. `web/public/sw.js` opens IndexedDB at version 4 (`db.ts` is 5), so closed-app background sync cannot work.
+
 ## 2026-11-26 — Opponents' profile pictures in the Last 10 games list
 *PC · Claude · commit `929ade0`*
 - **Changed:** `opponentAvatars.ts` looks each Chess.com opponent up with `GET /pub/player/{name}` (`ChessComClient.getPlayer`): one at a time, never during a game download. Every answer, "no picture" included, is cached for a week in localStorage (`chegga-web:opponent-avatars`); a rate limit or network error stops lookups until the next visit. Only https links on `chesscomfiles.com` reach an `<img>`, checked again when the cache is read back; images load with no referrer. Lichess players, the sample games and players with no picture show initials. `PickerCard.site` now says where a game was played.

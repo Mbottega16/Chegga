@@ -36,8 +36,8 @@ _Written Nov 23, 2026 by Michael (owner) via Rin. This file is the working brief
 - [ ] Designated place(s) on the site for ads and sponsor placements. None exist today.
 - [ ] Keep placements tasteful and out of the training flow.
 
-### 7. Color design and palette — REOPENED
-- [ ] A polished color design/palette. A light-theme / anti-slop pass was done in Nov 2026, but the owner does not feel it looks good yet — treat this as open work, not done.
+### 7. Color design and palette — BUILT, WAITING ON THE OWNER'S LOOK
+- [ ] A polished color design/palette. A light-theme / anti-slop pass was done in Nov 2026, but the owner did not feel it looked good. On 2026-11-27 the owner chose "black and Plex", and a full pass was built: neutral black chrome, one ink accent, IBM Plex self-hosted, a 7-step type scale, no emoji or glows, a flatter review panel and a list-style Studio Lab (`web/DESIGN.md`, `npm run lint:design`). Done when the owner says it looks right.
 
 ### 8. Merch — NOT STARTED
 - [ ] A place on the site for merch (link-out to a store is acceptable as a first step).
