@@ -192,13 +192,35 @@ textarea,
   font-family: var(--font-sans);
 }
 
-/* ---- Achievement banners: bottom corner, one at a time ---- */
+/* ---- Achievement banners: one at a time, clear of the controls. On a wide
+   screen that is the top of the board column (the bottom right holds the
+   review's step buttons); on a phone, the bottom (the top holds Sync and the
+   theme button). ---- */
 #juice-banner-host {
-  top: auto;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  top: 10px;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.juice-banner,
+.juice-banner-in {
+  transform: none;
 }
 .juice-banner {
-  transition: transform 200ms ease-out;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.juice-banner-in {
+  opacity: 1;
+}
+@media (max-width: 600px) {
+  #juice-banner-host {
+    top: auto;
+    right: 12px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    transform: none;
+  }
 }
 .juice-banner-medal {
   display: inline-flex;

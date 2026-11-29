@@ -147,11 +147,6 @@
   color: var(--text);
 }
 
-[data-theme="light"] .review-broadcast-banner {
-  background: color-mix(in srgb, var(--review-tier-color, var(--accent)) 10%, var(--panel));
-  border-color: color-mix(in srgb, var(--review-tier-color, var(--accent)) 30%, var(--border));
-}
-
 [data-theme="light"] .eval-zero-line {
   stroke: var(--border-strong);
 }

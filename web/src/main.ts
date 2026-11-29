@@ -475,7 +475,7 @@ app.innerHTML = `
               <option value="lichess">Lichess</option>
             </select>
             <label for="username" class="sr-only">Chess.com or Lichess username</label>
-            <input id="username" type="text" placeholder="Username (e.g. MichaelBottega)" autocomplete="off" required />
+            <input id="username" type="text" placeholder="Your username" autocomplete="off" required />
           </div>
           <button type="submit" id="sync-btn" class="sr-only">Sync games</button>
         </form>

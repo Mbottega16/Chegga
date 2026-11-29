@@ -225,8 +225,8 @@ const bannerQueue: Array<[string, string]> = [];
 let bannerShowing = false;
 
 /** A slide-in banner, distinct from the plain status toast — for
- * achievement unlocks. One at a time, in the bottom corner, so it never
- * covers a control; several unlocks at once wait their turn. */
+ * achievement unlocks. One at a time, placed clear of the controls
+ * (polish.css); several unlocks at once wait their turn. */
 export function achievementBanner(title: string, subtitle: string): void {
   bannerQueue.push([title, subtitle]);
   if (!bannerShowing) showNextBanner();
