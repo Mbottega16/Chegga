@@ -3418,9 +3418,10 @@ const syncBtn = document.querySelector<HTMLButtonElement>("#sync-btn")!;
 const syncLog = document.querySelector<HTMLParagraphElement>("#sync-log")!;
 const syncAccountName = document.querySelector<HTMLElement>("#sync-account-name")!;
 
-/** Once a real account is connected, the menu keeps one line for it
- * ("Connected as …  Change") instead of the whole form. The menu entry and
- * the Change button bring the form back (studioMenu.ts drops the flag). */
+/** Once a real account has synced, the menu keeps one line for it
+ * ("Connected as …  Change") instead of the whole form. Call it only after a
+ * sync succeeded: a mistyped name must never read as connected. The menu entry
+ * and the Change button bring the form back (studioMenu.ts drops the flag). */
 function showConnected(name: string | null) {
   const on = !!name && name !== DEMO_USERNAME;
   syncSection.toggleAttribute("data-connected", on);
@@ -3472,7 +3473,6 @@ async function runLichessSync(username: string) {
       currentUsername = username;
       try {
         localStorage.setItem(LAST_USERNAME_KEY, username);
-        showConnected(username);
       } catch {
         // best-effort only
       }
@@ -3494,6 +3494,7 @@ async function runLichessSync(username: string) {
       }
       await refreshProfile();
       setHeaderSyncStatus("done");
+      showConnected(username);
       if (isFirstEverSync) await runAnalyzeFirstThenBackground(QUICK_SYNC_ANALYZE_COUNT);
     } catch (err) {
       db.close();
@@ -3540,7 +3541,6 @@ async function runSync(username: string, site: Site = currentSite) {
     currentUsername = username;
     try {
       localStorage.setItem(LAST_USERNAME_KEY, username);
-      showConnected(username);
     } catch {
       // best-effort only -- private browsing / blocked storage just means no auto-fill next time
     }
@@ -3562,6 +3562,7 @@ async function runSync(username: string, site: Site = currentSite) {
       }
       await refreshProfile();
       setHeaderSyncStatus("done");
+      showConnected(username);
       // The actual "don't make them click twice to see anything" fix --
       // runs the same analysis path Analyze-recent's button does, just
       // triggered automatically instead of waiting for a second click.
@@ -3581,6 +3582,7 @@ async function runSync(username: string, site: Site = currentSite) {
       );
       await refreshProfile();
       setHeaderSyncStatus("done");
+      showConnected(username);
     }
   } catch (err: any) {
     setHeaderSyncStatus("error");
@@ -3678,7 +3680,6 @@ lichessHistoryBtn.addEventListener("click", async () => {
   currentSite = "lichess";
   try {
     localStorage.setItem(LAST_USERNAME_KEY, username);
-    showConnected(username);
   } catch {
     // best-effort only
   }
@@ -3708,6 +3709,7 @@ lichessHistoryBtn.addEventListener("click", async () => {
       setStatus(syncLog, `Lichess has no games for "${username}" yet.`);
     } else {
       setStatus(syncLog, `${result.gamesAdded} new games synced. Full history is up to date.`, "ok");
+      showConnected(username);
     }
   } catch (err: any) {
     setStatus(syncLog, `Full sync stopped partway: ${err.message ?? err}. What's already synced is saved — click "Get my full history" again to resume.`, "error");
@@ -3825,8 +3827,11 @@ demoClearBtn.addEventListener("click", async () => {
   if (saved) {
     usernameInput.value = saved;
     currentUsername = saved;
-    showConnected(saved);
     try {
+      const db = await openDb();
+      const syncedBefore = (await countSyncStatesForUsername(db, saved)) > 0;
+      db.close();
+      if (syncedBefore) showConnected(saved);
       await refreshProfile(); // show whatever's already analyzed immediately
     } catch (err: any) {
       // Real bug caught live: refreshProfile's openDb() call can fail (a
@@ -5915,7 +5920,6 @@ async function onTutorialDone(result: TutorialResult) {
   updateLichessHistoryVisibility();
   try {
     localStorage.setItem(LAST_USERNAME_KEY, result.username);
-    showConnected(result.username);
   } catch {
     // best-effort only
   }
@@ -5923,6 +5927,7 @@ async function onTutorialDone(result: TutorialResult) {
   writeHashState({ u: result.username, s: result.site });
 
   if (result.sync) {
+    showConnected(result.username);
     const added = result.sync.gamesAdded;
     const siteName = SITE_NAMES[result.site];
     setStatus(

@@ -212,13 +212,13 @@ test.describe("opening weakness -> action", () => {
     await expect(page.locator("#review-panel")).toBeVisible({ timeout: 15_000 });
     await expect(page.locator("#review-caption")).toContainText("3. Nc3");
     await expect(page.locator("#review-caption")).toContainText("Blunder");
-    await expect(page.locator("#review-caption")).toContainText("250cp lost");
+    await expect(page.locator("#review-caption")).toContainText("lost 2.5 pawns");
     // Not the middlegame move seeded with the bigger (but out-of-scope)
     // loss -- that one is White's 6th move and cost 999cp. Matching on the
     // bare SAN "Nf3" would be wrong here: ply 5's own caption names Nf3 as
     // the move the engine preferred.
     await expect(page.locator("#review-caption")).not.toContainText("6. Nf3");
-    await expect(page.locator("#review-caption")).not.toContainText("999cp");
+    await expect(page.locator("#review-caption")).not.toContainText("10.0 pawns");
 
     expect(problems, problems.join("\n")).toEqual([]);
   });

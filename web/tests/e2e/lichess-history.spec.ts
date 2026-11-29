@@ -125,6 +125,12 @@ test.describe("Lichess full history", () => {
     // Full history stores only -- it never starts analysis.
     expect(finalText).not.toContain("Analyzing");
 
+    // Connected now: the form gives way to one line, and Change brings it back.
+    await expect(page.locator("#sync-account-name")).toHaveText(USERNAME);
+    await expect(page.locator("#sync-form")).toBeHidden();
+    await page.locator("#sync-change-btn").click();
+    await expect(page.locator("#sync-form")).toBeVisible();
+
     // Switching back to Chess.com hides the control again.
     await page.locator("#sync-site").selectOption("chesscom");
     await expect(control).toBeHidden();
@@ -158,5 +164,20 @@ test.describe("Lichess full history", () => {
     await expect(page.locator("#sync-log")).toContainText('no account named "nobody_here"', { timeout: 10_000 });
     // The control is usable again, not stuck disabled.
     await expect(page.locator("#lichess-history-btn")).toBeVisible();
+
+    // A name that does not exist is never shown as connected, by either route
+    // or after a reload (the failed name is remembered for the form).
+    const expectNotConnected = async () => {
+      await expect(page.locator("#sync-form")).toBeVisible();
+      await expect(page.locator(".sync-account-row")).toBeHidden();
+    };
+    await expectNotConnected();
+    await page.locator("#username").press("Enter");
+    await expect(page.locator("#sync-log")).toHaveClass(/status-error/, { timeout: 10_000 });
+    await expectNotConnected();
+    await page.reload();
+    await expect(page.locator("#splash")).toHaveCount(0);
+    await openConnectForm(page);
+    await expectNotConnected();
   });
 });
