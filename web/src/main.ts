@@ -69,6 +69,7 @@ import {
   iconCheck,
   iconAward,
   iconLock,
+  iconClose,
 } from "./icons";
 import { setupStudioMenu, revealSection, selectPanelTab, showBoard } from "./studioMenu";
 import { saveBgSyncConfig, setupBackgroundSync } from "./backgroundSync";
@@ -357,7 +358,7 @@ app.innerHTML = `
     <dialog class="studio-dialog" id="customize-dialog" aria-labelledby="customize-title">
       <div class="studio-dialog-head">
         <h2 id="customize-title">Customize</h2>
-        <form method="dialog"><button class="studio-dialog-close" aria-label="Close">✕</button></form>
+        <form method="dialog"><button class="studio-dialog-close" aria-label="Close">${iconClose}</button></form>
       </div>
       <div class="play-controls">
                     <label class="play-checkbox-label"><input type="checkbox" id="bot-sound-enabled" checked /> Sound</label>
@@ -398,7 +399,7 @@ app.innerHTML = `
     <dialog class="studio-dialog" id="feedback-dialog" aria-labelledby="feedback-title">
       <div class="studio-dialog-head">
         <h2 id="feedback-title">Feedback</h2>
-        <form method="dialog"><button class="studio-dialog-close" aria-label="Close">✕</button></form>
+        <form method="dialog"><button class="studio-dialog-close" aria-label="Close">${iconClose}</button></form>
       </div>
       <div id="tally-embed"></div>
     </dialog>
@@ -460,12 +461,12 @@ app.innerHTML = `
         </nav>
       <section class="card studio-sync-card" id="sync-section" data-tier="primary" data-non-collapsible="true">
         <div class="sync-card-header">
-          <h2>Get connected.</h2>
+          <h2>Get connected</h2>
           <button type="button" class="sync-expand-toggle" id="sync-expand-toggle" title="Collapse connection panel" aria-label="Expand or collapse connection panel">
-            <span class="sync-toggle-icon">✕</span>
+            <span class="sync-toggle-icon">${iconClose}</span>
           </button>
         </div>
-        <p class="card-teaser" data-card-teaser>Enter your Chess.com or Lichess username to load your recent games and track your progress.</p>
+        <p class="card-teaser" data-card-teaser>See where your games turned. Enter your Chess.com or Lichess username to load your recent ones.</p>
         <p class="sync-account-row"><span>Connected as <strong id="sync-account-name"></strong></span> <button type="button" class="btn-link" id="sync-change-btn">Change</button></p>
         <form id="sync-form" class="sync-form-grid">
           <div class="sync-inputs-row">
@@ -600,7 +601,7 @@ app.innerHTML = `
                 <div id="review-shortcuts-help" class="review-shortcuts-help" style="display:none">
                   <div class="shortcuts-header">
                     <strong>${iconKeyboard} Review Keyboard Shortcuts</strong>
-                    <button type="button" id="review-shortcuts-close" class="btn-ghost" aria-label="Close shortcuts help">✕</button>
+                    <button type="button" id="review-shortcuts-close" class="btn-ghost" aria-label="Close shortcuts help">${iconClose}</button>
                   </div>
                   <div class="shortcuts-grid">
                     <div><kbd>←</kbd> / <kbd>→</kbd></div><div>Previous / Next move</div>
@@ -1021,7 +1022,7 @@ app.innerHTML = `
               <button type="submit" id="analyze-btn">Analyze</button>
             </form>
             <pre id="analyze-log" class="log">paste a PGN and click Analyze.</pre>
-            <h3 style="margin-top:14px">Engine &amp; Storage Logs</h3>
+            <h3 style="margin-top:12px">Engine &amp; Storage Logs</h3>
             <pre id="engine-log" class="log">starting…</pre>
             <pre id="db-log" class="log">opening…</pre>
           </div>
@@ -1051,7 +1052,7 @@ app.innerHTML = `
       <div class="play-fullscreen-side">
         <div class="play-fullscreen-side-header">
           <span class="play-fullscreen-title">Play vs. bot — 3D</span>
-          <button type="button" id="fullscreen-exit-btn" class="fullscreen-exit-btn" aria-label="Exit full-screen 3D view">✕</button>
+          <button type="button" id="fullscreen-exit-btn" class="fullscreen-exit-btn" aria-label="Exit full-screen 3D view">${iconClose}</button>
         </div>
         <div class="play-fullscreen-controls">
           <button type="button" id="fullscreen-new-game-btn">New game</button>
@@ -3378,14 +3379,14 @@ export function setSyncExpanded(expanded: boolean) {
     syncSection.dataset.expanded = "true";
     delete syncSection.dataset.collapsed;
     if (syncExpandToggle) {
-      syncExpandToggle.innerHTML = '<span class="sync-toggle-icon">✕</span>';
+      syncExpandToggle.innerHTML = `<span class="sync-toggle-icon">${iconClose}</span>`;
       syncExpandToggle.title = "Collapse panel";
       syncExpandToggle.setAttribute("aria-label", "Collapse connection panel");
     }
   } else {
     delete syncSection.dataset.expanded;
     if (syncExpandToggle) {
-      syncExpandToggle.innerHTML = '<span class="sync-toggle-icon">✕</span>';
+      syncExpandToggle.innerHTML = `<span class="sync-toggle-icon">${iconClose}</span>`;
       syncExpandToggle.title = "Expand or collapse panel";
       syncExpandToggle.setAttribute("aria-label", "Expand or collapse connection panel");
     }

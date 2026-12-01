@@ -22,7 +22,7 @@
   display: block;
   position: static;
   margin: 0;
-  padding: 2px 4px 10px;
+  padding: 2px 4px 8px;
   border: none;
   background: none;
 }
@@ -39,8 +39,8 @@
   padding: 0;
   border: none;
   background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
+
+
 }
 .studio-nav-header {
   margin: 0 0 4px;
@@ -55,7 +55,7 @@
   justify-content: space-between;
   width: 100%;
   min-height: 36px;
-  padding: 0 10px;
+  padding: 0 8px;
   background: transparent;
   border: none;
   color: var(--muted);
@@ -84,10 +84,10 @@
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   box-sizing: border-box;
   background: transparent;
   border: none;
@@ -121,18 +121,18 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-top: 10px;
+  padding-top: 8px;
 }
 
 /* ---- Get connected: a compact form inside the menu ---- */
 #studio-grid .shell-nav #sync-section {
   margin: 8px 0 0;
-  padding: 12px 6px 4px;
+  padding: 12px 4px 4px;
   border: none;
   border-top: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
-  box-shadow: none;
+
 }
 #studio-grid .shell-nav .sync-card-header {
   margin-bottom: 4px;
@@ -146,13 +146,13 @@
   line-height: 1.4;
 }
 #studio-grid .shell-nav .sync-form-grid {
-  gap: 6px;
+  gap: 4px;
   margin-bottom: 4px;
 }
 #studio-grid .shell-nav .sync-inputs-row {
   flex-direction: column;
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: 4px;
 }
 #studio-grid .shell-nav .sync-inputs-row select,
 #studio-grid .shell-nav .sync-inputs-row input {
@@ -164,7 +164,7 @@
   font-size: var(--fs-base);
 }
 #studio-grid .shell-nav #sync-section .status-line {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-size: var(--fs-xs);
   line-height: 1.4;
 }
@@ -195,7 +195,7 @@
 .panel-tabs [role="tab"] {
   flex: 1;
   min-height: 38px;
-  padding: 6px 8px;
+  padding: 4px 8px;
   background: transparent;
   border: none;
   border-radius: var(--radius-sm);
@@ -246,11 +246,11 @@
 #studio-grid .panel-page .studio-picker-card,
 #studio-grid .panel-page .studio-import-card {
   margin: 0;
-  padding: 10px 0;
+  padding: 8px 0;
   border: none;
   border-radius: 0;
   background: transparent;
-  box-shadow: none;
+
 }
 #studio-grid .panel-page h2 {
   margin: 0 0 8px;
@@ -268,7 +268,7 @@
   min-height: 44px;
   box-sizing: border-box;
   margin: 0;
-  padding: 10px 12px;
+  padding: 8px 12px;
   font-size: var(--fs-base);
   line-height: 22px;
   background: var(--bg);
@@ -295,13 +295,13 @@
 }
 #studio-grid .recent-row {
   min-height: 40px;
-  padding: 4px 10px;
+  padding: 4px 8px;
 }
 /* Previously played games: a small board beside the details, not above them. */
 #studio-grid #picker-section .picker-card-top {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 }
 #studio-grid #picker-section .picker-mini-board-wrap {
@@ -321,7 +321,7 @@
 #studio-grid .studio-stage-footer-controls {
   order: -1;
   margin: 0;
-  padding: 10px 0;
+  padding: 8px 0;
   border: none;
   border-bottom: 1px solid var(--border);
 }
@@ -349,14 +349,14 @@
 .today-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 10px 20px;
+  gap: 8px 20px;
 }
 .today-item {
   border: none;
   border-bottom: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
-  padding: 10px 4px;
+  padding: 8px 4px;
   gap: 12px;
 }
 
@@ -368,7 +368,7 @@
   display: block;
   border: none;
   background: transparent;
-  box-shadow: none;
+
 }
 #studio-grid #play-section .play-layout {
   display: block;
@@ -464,7 +464,7 @@
      would split into two columns); when the menu and the connect form do
      not both fit, the whole sidebar scrolls instead. */
   #studio-grid > .shell-nav {
-    padding: 10px 8px;
+    padding: 8px 8px;
     gap: 0;
     overflow-x: hidden;
     overflow-y: auto;
@@ -495,7 +495,7 @@
   /* Folded: a slim strip with the button to open it again. The two sides
      fold the same way, so the board stays centered between them. */
   #studio-grid.menu-collapsed .shell-nav {
-    padding: 10px 6px;
+    padding: 8px 4px;
     align-items: center;
   }
   #studio-grid.menu-collapsed .shell-nav .brand,
@@ -527,7 +527,7 @@
   #studio-grid.side-collapsed .side-panel-bar {
     flex-direction: column;
     border-bottom: none;
-    padding: 10px 6px;
+    padding: 8px 4px;
   }
   #studio-grid.side-collapsed .side-panel-chevron {
     transform: rotate(90deg);
@@ -587,8 +587,8 @@
     bottom: -16px;
     z-index: 5;
     margin: 8px -12px 0;
-    padding: 10px 12px;
-    background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+    padding: 8px 12px;
+    background: var(--bg);
     border-top: 1px solid var(--border);
   }
 }

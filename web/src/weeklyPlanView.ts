@@ -34,7 +34,7 @@ export function renderWeeklyPlan(plan: WeeklyPlan, doneIds: Set<string>): string
     .join("");
 
   return `
-    <p class="tagline" style="margin-bottom:6px">Week ${esc(plan.isoWeek)} — resets every Monday. ${focusLine}</p>
-    <p class="status-line" style="margin-bottom:14px"><strong>${doneCount}/${plan.totalTasks}</strong> done this week</p>
+    <p class="tagline" style="margin-bottom:4px">Week ${esc(plan.isoWeek)} — resets every Monday. ${focusLine}</p>
+    <p class="status-line" style="margin-bottom:12px"><strong>${doneCount}/${plan.totalTasks}</strong> done this week</p>
     <div class="plan-days">${days}</div>`;
 }

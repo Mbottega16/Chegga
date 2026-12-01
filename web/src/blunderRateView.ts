@@ -80,7 +80,7 @@ export function renderBlunderRate(summary: BlunderRateSummary): string {
       <div class="brh-stat"><span class="brh-num">${summary.oversightsPer100}</span><span class="brh-cap">one-move oversights / 100</span></div>
       <div class="brh-stat"><span class="brh-num">${summary.targetPer100}</span><span class="brh-cap">≈ expert reference</span></div>
     </div>
-    <p class="tagline" style="margin:10px 0 16px">
+    <p class="tagline" style="margin:8px 0 16px">
       This is the number to drive down first — one-move oversights are the biggest rating leak below 2000.
       ${trendText}
     </p>

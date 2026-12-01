@@ -43,9 +43,9 @@ test.describe("landing page smoke", () => {
     const toggle = page.locator("#studio-nav-toggle");
     if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
     await expect(page.locator(".shell-nav #sync-section")).toBeVisible();
-    await expect(page.locator("#sync-section h2")).toHaveText("Get connected.");
+    await expect(page.locator("#sync-section h2")).toHaveText("Get connected");
     await expect(page.locator("#sync-section .card-teaser")).toHaveText(
-      "Enter your Chess.com or Lichess username to load your recent games and track your progress.",
+      "See where your games turned. Enter your Chess.com or Lichess username to load your recent ones.",
     );
     await expect(page.locator("#demo-load-btn")).toHaveCount(0);
     await expect(page.locator("#analyze-recent-form")).toHaveCount(0);

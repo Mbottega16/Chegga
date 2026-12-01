@@ -62,7 +62,7 @@ export function renderRoadToTarget(road: RoadToTarget): string {
   return `
     ${header}
     <div class="road-factors">${rows}</div>
-    <p class="status-line" style="margin-top:14px">
+    <p class="status-line" style="margin-top:12px">
       These factors account for roughly <strong>+${road.explainedPoints}</strong> of your ${road.gap}-point gap in a
       simple linear model (it explains ~14% of rating variance overall — treat the numbers as a rough ranking of where
       to spend effort, not a promise). The rest is calculation, preparation, and consistency the model can't see.

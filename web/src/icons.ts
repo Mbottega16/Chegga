@@ -153,6 +153,8 @@ export const iconTarget = svgIcon(
   `<circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle>`
 );
 
+export const iconClose = svgIcon(`<path d="M6 6l12 12M18 6L6 18"></path>`);
+
 export const iconCheck = svgIcon(
   `<polyline points="20 6 9 17 4 12"></polyline>`
 );

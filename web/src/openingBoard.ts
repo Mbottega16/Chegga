@@ -172,7 +172,7 @@ export function renderOpeningBoard(
       <div class="opening-legend-row">
         <div class="opening-legend">
           <span class="opening-legend-label">rare</span>
-          <span class="opening-legend-ramp"></span>
+          <span class="opening-legend-ramp"><i></i><i></i><i></i><i></i></span>
           <span class="opening-legend-label">common</span>
         </div>
         <div class="opening-legend opening-legend-quality">${qualityLegend}</div>

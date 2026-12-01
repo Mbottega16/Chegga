@@ -37,7 +37,7 @@ export function renderConsistency(c: ConsistencySummary): string {
   const recs = c.recommendations.map((r) => `<li>${esc(r)}</li>`).join("");
 
   return `
-    <p class="tagline" style="margin-bottom:14px">
+    <p class="tagline" style="margin-bottom:12px">
       Baseline win rate: <strong>${pct(c.baselineWinRate)}</strong>. Bars above/below that line show where your
       results actually hold up or fall apart.
     </p>

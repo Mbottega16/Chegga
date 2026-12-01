@@ -46,7 +46,7 @@ export function renderThrownGames(games: ThrownGame[]): string {
     .join("");
 
   return `
-    <p class="tagline" style="margin-bottom:14px">
+    <p class="tagline" style="margin-bottom:12px">
       ${games.length} game${games.length === 1 ? "" : "s"} where you stood clearly winning and it slipped
       (${losses} became losses). Peak = the best evaluation you reached, in pawns, from your side. Replay each from the
       slip move: "Review the slip" opens the engine-checked review here, and "open" goes to the game on its site.

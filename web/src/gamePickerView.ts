@@ -7,6 +7,7 @@
 // from the network or the viewer (usernames, opening names, saved moves)
 // are escaped.
 
+import { iconClose } from "./icons";
 import type { PickerCard, PickerFilter } from "./gamePicker";
 import type { SavedPuzzleRecord } from "./db";
 import { describeSavedPuzzle, isDueForReview, describeSpacedBox } from "./savedPuzzles";
@@ -153,7 +154,7 @@ export function renderSavedPositions(saved: SavedPuzzleRecord[], solvedIds: Set<
         </div>
         <div class="saved-actions">
           <button type="button" class="btn-quiet saved-try-btn" data-saved-try="${esc(p.id)}">Try it</button>
-          <button type="button" class="btn-quiet saved-remove-btn" data-saved-remove="${esc(p.id)}" aria-label="Remove this saved position">✕</button>
+          <button type="button" class="btn-quiet saved-remove-btn" data-saved-remove="${esc(p.id)}" aria-label="Remove this saved position">${iconClose}</button>
         </div>
       </li>`;
     })

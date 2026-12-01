@@ -3,6 +3,16 @@
    new visual rules here or in the sheet that owns the component, never as a
    new one-off override file. */
 
+/* Elevation: the only drop shadow in the app, and only on layers that float
+   above the page. Every other box-shadow is a state ring or underline. */
+.studio-dialog,
+#chegga-toast,
+.juice-banner,
+.review-shortcuts-help,
+#review-panel [data-tip]::after {
+  box-shadow: var(--shadow-2);
+}
+
 /* The wordmark is the one place the brand gold appears in the chrome. */
 .brand-wordmark {
   color: var(--brand);
@@ -27,7 +37,7 @@
 .move-pixel-pill {
   border: 0;
   border-radius: var(--radius-sm);
-  box-shadow: none;
+
   image-rendering: auto;
   font-family: var(--font-mono);
   font-weight: 600;
@@ -40,7 +50,7 @@
 .play-quality-ring,
 .play-quality-ring-brilliant {
   border: 2px solid var(--quality-color);
-  box-shadow: none;
+
   image-rendering: auto;
 }
 @keyframes polish-badge-in {
@@ -129,7 +139,7 @@
 }
 .review-why,
 .review-broadcast-banner .review-why {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   padding: 0;
   background: transparent;
   color: var(--muted);
@@ -205,6 +215,12 @@ textarea,
 .juice-banner,
 .juice-banner-in {
   transform: none;
+}
+/* With the sample-data strip showing, the banner starts below it. */
+@media (min-width: 601px) {
+  body:has(#demo-banner:not([style*="display: none"])) #juice-banner-host {
+    top: 64px;
+  }
 }
 .juice-banner {
   opacity: 0;

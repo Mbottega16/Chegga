@@ -240,8 +240,8 @@ function renderSweetSpot(profile: ProfileSummary): string {
       const barHeight = Math.max(8, Math.round((b.accuracyRate / 100) * 58));
       const strokeColor = isSweet ? "var(--accent)" : "var(--border-strong)";
       const fillColor = isSweet
-        ? "linear-gradient(180deg, var(--accent) 0%, rgba(229, 160, 48, 0.45) 100%)"
-        : "linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 100%)";
+        ? "var(--accent)"
+        : "var(--border-strong)";
       const icon = paceIcons[b.label] || paceIcons["5–15s"];
 
       return `
