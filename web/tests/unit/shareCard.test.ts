@@ -125,7 +125,16 @@ describe("buildShareCardData", () => {
     drawShareCard(mockCtx, data, 1200, 675);
     const copy = written.join("\n");
     expect(gradients).toBe(0);
-    expect(colors.join(" ")).not.toMatch(/#22d3ee|#38bdf8|#a855f7|#ec4899|34, 211, 238/i);
+    // an allowlist, so any new color has to be chosen on purpose: the card's
+    // graphite, text, hairline and gold, the two evaluation washes, and the
+    // move-grade colors
+    const allowed = new Set([
+      "#0b0b0c", "#ededed", "#a3a3a8", "#2c2c2f", "#e3a857", "#000000",
+      "rgba(237, 237, 237, 0.16)", "rgba(242, 85, 90, 0.2)",
+      ...data.tallies.map((t) => t.color),
+      ...(data.highlightMoment ? [data.highlightMoment.color] : []),
+    ]);
+    expect(colors.filter((c) => !allowed.has(c))).toEqual([]);
     expect(copy).toContain("Game review");
     expect(copy).toMatch(/Average loss [\d.]+ pawns? a move/);
     expect(copy).not.toMatch(/BROADCAST|Centipawn|Open Source Chess Intelligence/i);
