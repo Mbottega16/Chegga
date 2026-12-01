@@ -53,7 +53,7 @@
   right: 0;
   bottom: 0;
   background: #f1f1ee;
-  transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: none; /* the bar follows review stepping: no tween */
 }
 .review-eval-bar[data-orientation="black"] .review-eval-fill {
   bottom: auto;

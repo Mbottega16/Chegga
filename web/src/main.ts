@@ -163,11 +163,8 @@ import { PIECE_SET_OPTIONS, getPieceSet, setPieceSet } from "./pieceSet";
 import {
   confetti,
   celebrate,
-  bump,
-  shake,
-  flash,
   floatText,
-  countUp,
+  scrollMotion,
   achievementBanner,
   effectsEnabled,
   setEffectsEnabled,
@@ -1092,7 +1089,7 @@ showEmptyStates(); // seed data-dependent cards for a visitor with no synced acc
 setupLabView({
   onOpen: (tool) => window.setTimeout(() => onLabToolOpen(tool.cardId), 0),
   onConnect: () => {
-    revealSection("sync-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    revealSection("sync-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
     window.setTimeout(() => document.getElementById("username")?.focus(), 400);
   },
   onTryDemo: () => void triggerDemoLoad(),
@@ -1113,7 +1110,7 @@ document.getElementById("hero-analyze-btn")?.addEventListener("click", () => {
     void runSync(targetUser, chosenSite);
     return;
   }
-  revealSection("sync-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  revealSection("sync-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
   window.setTimeout(() => document.getElementById("username")?.focus(), 400);
 });
 // Post-game report's "connect your real games" link -- delegated on the
@@ -1122,7 +1119,7 @@ document.getElementById("hero-analyze-btn")?.addEventListener("click", () => {
 document.getElementById("post-game-report")?.addEventListener("click", (e) => {
   if (!(e.target as HTMLElement).closest("#post-game-connect-link")) return;
   e.preventDefault();
-  revealSection("sync-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  revealSection("sync-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
   window.setTimeout(() => document.getElementById("username")?.focus(), 400);
 });
 wireTaxonomyBrowser(document.querySelector<HTMLElement>("#pk-taxonomy-root")!, (_code, themes, nodeName) => {
@@ -1153,7 +1150,7 @@ if (initialHash.open) {
   const target = document.getElementById(initialHash.open);
   if (target) {
     expandCard(initialHash.open);
-    target.scrollIntoView({ block: "start", behavior: "smooth" });
+    target.scrollIntoView({ block: "start", behavior: scrollMotion() });
   }
 }
 // Track which card the viewer last opened, so a bookmark reopens it.
@@ -1408,15 +1405,6 @@ const MOVE_QUALITY_LABELS: Record<string, string> = {
   book: "Book",
 };
 
-/** The celebration a brilliancy gets wherever one shows up: the cyan flash
- * + confetti right on the square, the same pair playBoard.ts's
- * celebrateBrilliantTints() fires when the heatmap reveals one. */
-function celebrateBrilliantSquare(square: Square) {
-  const el = playBoardWrap.querySelector<HTMLElement>(`[data-square="${square}"]`);
-  flash(el, "brilliant");
-  confetti(el ?? playBoardWrap, 0.7);
-}
-
 /** Classifies the human move that just landed on `toSquare` (centipawn
  * loss vs. the pre-move best line, same math as engineAnalysis.ts's
  * classify()) and flashes the result on whichever boards are live. A move
@@ -1462,15 +1450,10 @@ function applyMoveQualityJuice(
   });
   board3dInstance?.flashSquareQuality(toSquare, color);
   if (fromSquare) board3dInstance?.showMoveTrail(fromSquare, toSquare, color, classification);
-  if (classification === "brilliant") {
-    celebrateBrilliantSquare(toSquare);
-    playBrilliantSound();
-  } else if (classification === "best") {
-    confetti(playBoardWrap, 0.35);
-  } else if (classification === "blunder") {
-    shake(playBoardWrap);
-    playBlunderSound();
-  }
+  // Moves are the most frequent action there is: sound and the grade on the
+  // square, nothing that moves.
+  if (classification === "brilliant") playBrilliantSound();
+  else if (classification === "blunder") playBlunderSound();
 }
 
 /** Live analysis: eval bar + best-move arrow + top candidate lines,
@@ -1867,16 +1850,12 @@ function showReviewStep(index: number) {
       });
       board3dInstance?.flashSquareQuality(step.to, color);
       board3dInstance?.showMoveTrail(step.from, step.to, color, classification);
-      // Only on the way forward -- stepping back over a move shouldn't re-fire juice.
+      // Sound only on the way forward. Review stepping never animates.
       if (movingForward && step.isHuman) {
         if (classification === "brilliant") {
-          celebrateBrilliantSquare(step.to);
           playBrilliantSound();
           playedMoveAudio = true;
-        } else if (classification === "best") {
-          confetti(playBoardWrap, 0.3);
         } else if (classification === "blunder") {
-          shake(playBoardWrap);
           playBlunderSound();
           playedMoveAudio = true;
         }
@@ -2018,7 +1997,7 @@ function openReviewForPgn(
   reviewOpening = openingName;
   reviewRecords = moves;
   enterReview(buildReview(pgn, moves, reviewerColor, gameId));
-  playBoardWrap.scrollIntoView({ behavior: "smooth", block: "center" });
+  playBoardWrap.scrollIntoView({ behavior: scrollMotion(), block: "center" });
 }
 
 /** Leaves review mode. The board is handed back to whatever the caller is
@@ -2585,7 +2564,7 @@ function startTry(p: Puzzle) {
   // The bars beside the board follow the position being tried, when it
   // comes from the open review (the position before that move).
   if (review && (review.gameId ?? "bot") === p.gameId) renderBoardFurniture(review, p.ply - 2);
-  playBoardWrap.scrollIntoView({ behavior: "smooth", block: "center" });
+  playBoardWrap.scrollIntoView({ behavior: scrollMotion(), block: "center" });
 }
 
 function endTry() {
@@ -2625,17 +2604,13 @@ function onTryMove(uci: string, san: string) {
 
   recordAttempt(lcUser(), p.id, correct);
   if (correct) {
-    flash(playBoardWrap, "good");
     playSuccessSound();
-    confetti(playBoardWrap, 0.7);
     if (!tryRewarded) {
       tryRewarded = true;
       bumpToday(lcUser(), "review");
       renderTodaySection();
     }
   } else {
-    shake(playBoardWrap);
-    flash(playBoardWrap, "bad");
     playFailSound();
   }
   refreshAchievements();
@@ -2959,7 +2934,7 @@ async function startOpeningPractice(openingName: string) {
   const isBotTurn = board.getFen().split(" ")[1] === (botColor === "white" ? "w" : "b");
   setStatus(playStatus, isBotTurn ? "Opening loaded — bot is thinking…" : "Opening loaded — your move!");
 
-  playBoardWrap.scrollIntoView({ behavior: "smooth", block: "center" });
+  playBoardWrap.scrollIntoView({ behavior: scrollMotion(), block: "center" });
 
   await updateAnalysisPanel(board);
   updateHeatmap(board);
@@ -2974,7 +2949,7 @@ function jumpToGamesInOpening(openingName: string) {
   pickerOpeningFilter = openingName;
   expandCard("picker-section");
   renderPicker();
-  pickerSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  pickerSection.scrollIntoView({ behavior: scrollMotion(), block: "start" });
 }
 
 function updatePicker(games: GameRecord[]) {
@@ -3055,7 +3030,7 @@ pickerSection.addEventListener("click", (e) => {
   const navBtn = target.closest<HTMLElement>("[data-picker-nav]");
   if (navBtn) {
     const track = document.getElementById("picker-track");
-    track?.scrollBy({ left: parseInt(navBtn.dataset.pickerNav!, 10) * track.clientWidth * 0.8, behavior: "smooth" });
+    track?.scrollBy({ left: parseInt(navBtn.dataset.pickerNav!, 10) * track.clientWidth * 0.8, behavior: scrollMotion() });
     return;
   }
   const card = target.closest<HTMLButtonElement>("[data-game-id]");
@@ -4326,18 +4301,18 @@ focusOutput.addEventListener("click", (e) => {
     updatePuzzleFocusIndicator();
     expandCard("puzzle-section");
     loadPuzzle();
-    puzzleSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    puzzleSection.scrollIntoView({ behavior: scrollMotion(), block: "start" });
   } else if (action.kind === "vision") {
     expandCard("vision-section");
-    visionSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    visionSection.scrollIntoView({ behavior: scrollMotion(), block: "start" });
   } else if (action.kind === "drill") {
     expandCard("practice-section");
     drillSelect.value = action.drillId;
     drillLoadBtn.click();
-    drillSelect.closest("section.card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    drillSelect.closest("section.card")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
   } else if (action.kind === "openings") {
     expandCard("opening-section");
-    openingSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    openingSection.scrollIntoView({ behavior: scrollMotion(), block: "start" });
   }
 });
 
@@ -4417,34 +4392,34 @@ function jumpToGrowthAction(action: { kind: string; phase?: "opening" | "middleg
   switch (action.kind) {
     case "openings":
       expandCard("opening-section");
-      openingSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      openingSection.scrollIntoView({ behavior: scrollMotion(), block: "start" });
       break;
     case "puzzle":
       puzzleFocusFilter = action.phase ? { phase: action.phase } : null;
       updatePuzzleFocusIndicator();
       expandCard("puzzle-section");
       loadPuzzle();
-      puzzleSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      puzzleSection.scrollIntoView({ behavior: scrollMotion(), block: "start" });
       break;
     case "themed":
       expandCard("lichess-puzzle-section");
-      document.querySelector("#lichess-puzzle-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelector("#lichess-puzzle-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
       break;
     case "drill":
       expandCard("practice-section");
-      drillSelect.closest("section.card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      drillSelect.closest("section.card")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
       break;
     case "vision":
       expandCard("vision-section");
-      visionSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      visionSection.scrollIntoView({ behavior: scrollMotion(), block: "start" });
       break;
     case "play":
       expandCard("play-section");
-      document.querySelector("#play-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelector("#play-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
       break;
     case "redemption":
       expandCard("redemption-section");
-      document.querySelector("#redemption-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelector("#redemption-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
       break;
   }
 }
@@ -4952,7 +4927,7 @@ document.addEventListener("click", (e) => {
   updatePuzzleFocusIndicator();
   expandCard("puzzle-section");
   loadPuzzle();
-  puzzleSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  puzzleSection.scrollIntoView({ behavior: scrollMotion(), block: "start" });
 });
 
 function updatePuzzleStreakDisplay() {
@@ -5031,14 +5006,10 @@ function loadPuzzle() {
         correct ? "ok" : "error",
       );
       if (correct) {
-        flash(puzzleBoardWrap, "good");
         playSuccessSound();
-        confetti(puzzleBoardWrap, 0.8);
         bumpToday(lcUser(), "review");
         renderTodaySection();
       } else {
-        shake(puzzleBoardWrap);
-        flash(puzzleBoardWrap, "bad");
         playFailSound();
       }
       refreshAchievements();
@@ -5067,7 +5038,6 @@ const lichessStatus = document.querySelector<HTMLParagraphElement>("#lichess-sta
 const lichessProgressEl = document.querySelector<HTMLParagraphElement>("#lichess-progress")!;
 const lichessFocusIndicator = document.querySelector<HTMLParagraphElement>("#lichess-focus-indicator")!;
 const lichessRatingReadout = document.querySelector<HTMLParagraphElement>("#lichess-rating-readout")!;
-const lcBoardWrapEl = document.querySelector<HTMLElement>("#lichess-board-wrap")!;
 const lichessLoadBar = createProgressBar(document.querySelector<HTMLElement>("#lichess-load-progress")!);
 let lcCombo = 0; // consecutive themed-puzzle solves, for escalating juice
 
@@ -5114,18 +5084,13 @@ function parseRatingBand(): [number, number] {
   return [lo, hi];
 }
 
-function updateLichessRatingReadout(animateFrom?: number) {
+function updateLichessRatingReadout() {
   const st = getRating(lcUser());
   const spark = ratingSparkline(st.history);
   lichessRatingReadout.innerHTML =
     st.solved === 0
       ? `Puzzle rating: <strong id="lichess-rating-num">${st.rating}</strong> (unrated — solve a few to calibrate)`
       : `Puzzle rating: <strong id="lichess-rating-num">${st.rating}</strong> &nbsp;${spark} &nbsp;<span class="status-line">${st.solved} solved</span>`;
-  const numEl = document.getElementById("lichess-rating-num");
-  if (animateFrom !== undefined && numEl) {
-    countUp(numEl, animateFrom, st.rating);
-    bump(numEl);
-  }
 }
 
 function updateLichessFocusIndicator() {
@@ -5226,15 +5191,11 @@ function onLichessMove(uci: string) {
     lcDone = true;
     lcBoard.setLocked(true);
     recordAttempt(lcUser(), `lichess:${lcPuzzle.id}`, false);
-    const before = getRating(lcUser()).rating;
     const st = applyResult(lcUser(), lcPuzzle.rating, false);
     lcCombo = 0;
     updateLichessStreakDisplay();
-    updateLichessRatingReadout(before);
-    shake(lcBoardWrapEl);
-    flash(lcBoardWrapEl, "bad");
+    updateLichessRatingReadout();
     playFailSound();
-    floatText(lichessRatingReadout, `${st.rating - before}`, "bad");
     const wantSan = sanForLine(lcPuzzle.fen, moves.slice(0, lcSolIdx), expected);
     setStatus(lichessProgressEl, `${wantSan} was the move. Puzzle rating ${st.rating}.${describeThemes(lcPuzzle.themes) ? ` (${describeThemes(lcPuzzle.themes)})` : ""}`, "error");
     onThemedPuzzleResolved(false);
@@ -5246,20 +5207,11 @@ function onLichessMove(uci: string) {
     lcDone = true;
     lcBoard.setLocked(true);
     recordAttempt(lcUser(), `lichess:${lcPuzzle.id}`, true);
-    const before = getRating(lcUser()).rating;
     const st = applyResult(lcUser(), lcPuzzle.rating, true);
     lcCombo += 1;
     updateLichessStreakDisplay();
-    updateLichessRatingReadout(before);
-    flash(lcBoardWrapEl, "good");
+    updateLichessRatingReadout();
     playSuccessSound();
-    const delta = st.rating - before;
-    floatText(lichessRatingReadout, delta >= 0 ? `+${delta}` : `${delta}`, "good");
-    const comboPower = lcCombo >= 10 ? 2 : lcCombo >= 5 ? 1.5 : lcCombo >= 3 ? 1.1 : 0.8;
-    confetti(lcBoardWrapEl, comboPower);
-    if (lcCombo === 3 || lcCombo === 5 || lcCombo === 10) {
-      floatText(lcBoardWrapEl, `${lcCombo} in a row!`, "gold");
-    }
     setStatus(lichessProgressEl, `Solved. Puzzle rating ${st.rating}.${lcCombo >= 2 ? ` ${lcCombo} in a row.` : ""}${describeThemes(lcPuzzle.themes) ? ` (${describeThemes(lcPuzzle.themes)})` : ""}`, "ok");
     onThemedPuzzleResolved(true);
     return;
@@ -5278,7 +5230,7 @@ function practiceLichessThemes(themes: string[], label: string) {
   lcFocusThemes = themes;
   updateLichessFocusIndicator();
   expandCard("lichess-puzzle-section");
-  document.getElementById("lichess-puzzle-section")?.scrollIntoView({ block: "start", behavior: "smooth" });
+  document.getElementById("lichess-puzzle-section")?.scrollIntoView({ block: "start", behavior: scrollMotion() });
   setStatus(lichessStatus, `Practicing: ${label}`);
   void loadLichessPuzzle();
 }
@@ -5336,8 +5288,6 @@ async function onRedemptionMove(uci: string) {
   if (!redemptionFirstMoveDone) {
     if (uci !== p.bestMoveUci) {
       redemptionBoard.setLocked(true);
-      shake(redemptionWrapEl);
-      flash(redemptionWrapEl, "bad");
       playFailSound();
       setStatus(redemptionProgressEl, `Not the move. The engine played ${p.bestMoveSan}. Load it again to retry.`, "error");
       return;
@@ -5354,9 +5304,7 @@ async function onRedemptionMove(uci: string) {
     if (wasNew) {
       celebrate(redemptionWrapEl);
       playLevelUpSound();
-      floatText(redemptionWrapEl, "Redeemed!", "gold");
     } else {
-      flash(redemptionWrapEl, "good");
       playSuccessSound();
     }
     setStatus(redemptionProgressEl, `Redeemed with ${p.bestMoveSan}. Now play it out against the bot.`, "ok");
@@ -5577,7 +5525,7 @@ todayOutput.addEventListener("click", (e) => {
   const target = e.target as HTMLElement;
   if (target.id === "today-keep-going") {
     expandCard("lichess-puzzle-section");
-    document.getElementById("lichess-puzzle-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("lichess-puzzle-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
     return;
   }
   const btn = target.closest<HTMLButtonElement>(".today-start-btn[data-today-kind]");
@@ -5592,15 +5540,15 @@ todayOutput.addEventListener("click", (e) => {
       updateLichessFocusIndicator();
     }
     expandCard("lichess-puzzle-section");
-    document.getElementById("lichess-puzzle-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("lichess-puzzle-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
     void loadLichessPuzzle();
   } else if (kind === "review") {
     expandCard("puzzle-section");
-    document.getElementById("puzzle-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("puzzle-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
     loadPuzzle();
   } else if (kind === "redemption") {
     expandCard("redemption-section");
-    document.getElementById("redemption-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("redemption-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
     const next = redemptionRows.find((r) => !r.redeemed);
     if (next) loadRedemption(next);
   }
@@ -5687,7 +5635,7 @@ drillLoadBtn.addEventListener("click", async () => {
   expandCard("play-section");
   selectPanelTab("analysis");
   setStatus(playStatus, `${drill.objective} Your move.`, "ok");
-  playBoardWrap.scrollIntoView({ behavior: "smooth", block: "center" });
+  playBoardWrap.scrollIntoView({ behavior: scrollMotion(), block: "center" });
   await maybePlayBotMove(playBoard);
 });
 

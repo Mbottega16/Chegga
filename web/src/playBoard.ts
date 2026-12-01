@@ -20,7 +20,7 @@
 
 import { Chess, type Square } from "chess.js";
 import { playPieceHtml, pieceImgUrl, PIECE_GLYPH } from "./pieceSet";
-import { effectsEnabled, flash, confetti } from "./juice";
+import { effectsEnabled } from "./juice";
 import { splitTrail, trailFadeStops } from "./trailGeometry";
 import { getClassGlyph, MOVE_QUALITY_TITLES } from "./classificationColors";
 
@@ -67,7 +67,7 @@ export interface BoardArrow {
 /** A translucent color wash on one square -- the candidate-move heatmap.
  * `opacity` is 0-1; `color` is any CSS color. `tier`, when it's
  * "brilliant", gets an extra persistent shimmer + a one-time confetti
- * burst on reveal (see render()/celebrateBrilliantTints()) -- optional
+ * burst on reveal (see render()) -- optional
  * because not every caller (the tutorial's own hand-built preview tints)
  * has a real tier to give it. */
 export interface SquareTint {
@@ -779,7 +779,7 @@ export class PlayBoard {
                tabindex="${isFocused ? 0 : -1}"
                style="background:${bg}">
             ${tint ? `<span class="play-heatmap-tint" style="background:${tint}"></span>` : ""}
-            ${candidate ? `<span class="play-heatmap-tint play-candidate-tint${isBrilliant ? " play-candidate-tint-brilliant" : ""}${this.animateTintsOnce ? " play-candidate-tint-in" : ""}" style="background:${candidate.color};opacity:${candidate.opacity};--tint-opacity:${candidate.opacity}${this.animateTintsOnce ? `;animation-delay:${(this.tintOrder.get(square) ?? 0) * 110}ms` : ""}"></span>` : ""}
+            ${candidate ? `<span class="play-heatmap-tint play-candidate-tint${isBrilliant ? " play-candidate-tint-brilliant" : ""}${this.animateTintsOnce ? " play-candidate-tint-in" : ""}" style="background:${candidate.color};opacity:${candidate.opacity};--tint-opacity:${candidate.opacity}${this.animateTintsOnce ? `;animation-delay:${Math.min((this.tintOrder.get(square) ?? 0) * 30, 90)}ms` : ""}"></span>` : ""}
             ${pieceHtml}
             ${dot}
             ${quality ? `<span class="play-quality-ring${quality.hold ? " play-quality-hold" : ""}${quality.tier === "brilliant" ? " play-quality-ring-brilliant" : ""}" style="--quality-color:${quality.color}"></span>` : ""}
@@ -829,7 +829,6 @@ export class PlayBoard {
     }
 
     this.applyHeatFocus(); // a re-render must not drop the lifted piece
-    if (this.animateTintsOnce) this.celebrateBrilliantTints();
     this.animateTintsOnce = false;
     this.animateArrowsOnce = false;
     this.animateTrailsOnce = false;
@@ -1205,22 +1204,6 @@ export class PlayBoard {
         <!-- Origin pulsing dot -->
         <circle cx="${from.x}" cy="${from.y}" r="1.4" fill="${color}" opacity="0.8" class="play-flow-origin"/>
       </svg>`;
-  }
-
-  /** The heatmap's "unveil" moment: any brilliant candidate gets a confetti
-   * burst + a cyan flash right on its square, on top of the plain fade-in
-   * every shaded tile gets. Only fires on a genuine reveal (setCandidateTints
-   * called with `animate: true`), not a re-render from an unrelated click --
-   * confetti() and flash() already respect the effects-off / reduced-motion
-   * preferences themselves. */
-  private celebrateBrilliantTints(): void {
-    for (const [square, tint] of this.candidateTints) {
-      if (tint.tier !== "brilliant") continue;
-      const el = this.container.querySelector<HTMLElement>(`[data-square="${square}"]`);
-      if (!el) continue;
-      flash(el, "brilliant");
-      confetti(el, 0.7);
-    }
   }
 
   /** The move heatmap: a glowing arrow per candidate, from the piece to where

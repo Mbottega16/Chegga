@@ -21,7 +21,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Chess } from "chess.js";
-import { effectsEnabled } from "./juice";
 
 const SQUARE = 1; // world units per board square
 const BOARD_HALF = SQUARE * 4;
@@ -184,10 +183,7 @@ const TRAIL_TIER_ORDER: Record<string, number> = { good: 0, excellent: 1, best: 
 // the 2D board makes with its two stroke-dasharray values.
 const TRAIL_DASH_DENSITY: Record<string, number> = { good: 2.2, excellent: 2.6, best: 3, brilliant: 3.6 };
 const TRAIL_DASH_ON: Record<string, number> = { good: 0.46, excellent: 0.46, best: 0.46, brilliant: 0.58 };
-const TRAIL_FLOW_PER_SECOND = 1; // one dash cycle a second, like the 2D flow animation
-const BRILLIANT_PULSE_SECONDS = 1.8; // the 2D shimmer's cadence
-const BRILLIANT_EMISSIVE_MIN = 0.25;
-const BRILLIANT_EMISSIVE_MAX = 0.7;
+const BRILLIANT_EMISSIVE = 0.5;
 
 // A flowing dash needs the fragment's distance along the ribbon, which a
 // plane's own U coordinate already is -- so the flow is a shader on a
@@ -214,14 +210,6 @@ void main() {
   gl_FragColor = vec4(uColor, uOpacity * alpha);
 }`;
 
-/** Motion is a preference, information isn't: with effects off or
- * reduced-motion set, the trails and the brilliant glow still draw -- they
- * just hold still, exactly what the 2D board's `animation: none` rule
- * does under the same conditions. */
-function motionAllowed(): boolean {
-  if (!effectsEnabled()) return false;
-  return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-}
 
 function squareCenter(square: string): { x: number; z: number } {
   return squarePos(square.charCodeAt(0) - 97, parseInt(square[1], 10) - 1);
@@ -242,12 +230,9 @@ export class Board3D {
   // The animated slice of the overlay, kept separately so one frame can
   // drive them without walking the scene graph. Both are also in
   // overlayMaterials, so disposal stays in one place.
-  private brilliantTintMaterials: THREE.MeshStandardMaterial[] = [];
-  private trailMaterials: THREE.ShaderMaterial[] = [];
   // This scene renders on demand, not on a permanent loop -- so the
   // overlay's animation owns the only frame loop there is, and it exists
   // only while there is something animated to draw.
-  private overlayAnimationId: number | null = null;
   private squareMeshes: THREE.Mesh[] = [];
   private squareGeometry!: THREE.BufferGeometry;
   private baseMesh!: THREE.Mesh;
@@ -432,7 +417,6 @@ export class Board3D {
     this.disposeOverlays();
     this.addTrail({ from, to, color, tier });
     this.render();
-    this.startOverlayAnimation();
   }
 
   /** Replaces the review overlay: color washes on squares, flat arrows, and
@@ -447,16 +431,14 @@ export class Board3D {
     tintGeometry.rotateX(-Math.PI / 2);
     this.overlayGeometries.push(tintGeometry);
     for (const t of tints) {
-      // A brilliant tile glows on its own instead of sitting flat: an
-      // emissive standard material, pulsed by the frame loop below, is the
-      // 3D reading of the 2D shimmer. Every other tier stays an unlit
-      // wash, which is all it needs to be.
+      // A brilliant tile glows a little on its own (emissive); every other
+      // tier stays an unlit wash, which is all it needs to be.
       const brilliant = t.tier === "brilliant";
       const material = brilliant
         ? new THREE.MeshStandardMaterial({
             color: new THREE.Color(t.color),
             emissive: new THREE.Color(t.color),
-            emissiveIntensity: BRILLIANT_EMISSIVE_MAX,
+            emissiveIntensity: BRILLIANT_EMISSIVE,
             roughness: 0.4,
             transparent: true,
             opacity: t.opacity,
@@ -469,7 +451,6 @@ export class Board3D {
             depthWrite: false,
           });
       this.overlayMaterials.push(material);
-      if (brilliant) this.brilliantTintMaterials.push(material as THREE.MeshStandardMaterial);
       const mesh = new THREE.Mesh(tintGeometry, material);
       const { x, z } = squareCenter(t.square);
       mesh.position.set(x, 0.012, z);
@@ -480,7 +461,6 @@ export class Board3D {
     for (const t of trails) this.addTrail(t);
     for (const a of arrows) this.addArrow(a);
     this.render();
-    this.startOverlayAnimation();
   }
 
   /** One flowing dashed ribbon from a candidate's origin to its
@@ -517,7 +497,6 @@ export class Board3D {
       },
     });
     this.overlayMaterials.push(material);
-    this.trailMaterials.push(material);
 
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set((from.x + to.x) / 2, 0.014, (from.z + to.z) / 2);
@@ -529,37 +508,6 @@ export class Board3D {
     this.overlayGroup.add(mesh);
   }
 
-  /** The overlay's frame loop: pulses every brilliant tile and advances
-   * every trail's dash flow. Runs only while an overlay with something
-   * animated is on the board, and skips the draw while the 3D view is
-   * hidden (the instance outlives the closed full-screen overlay). */
-  private startOverlayAnimation(): void {
-    if (this.overlayAnimationId !== null) return;
-    if (!this.brilliantTintMaterials.length && !this.trailMaterials.length) return;
-    if (!motionAllowed()) return; // the static overlay just drawn is the finished picture
-
-    const start = performance.now();
-    const tick = (now: number) => {
-      this.overlayAnimationId = requestAnimationFrame(tick);
-      if (this.container.clientWidth === 0) return; // 3D view closed -- keep the loop cheap, don't draw
-      const elapsed = (now - start) / 1000;
-      const pulse = 0.5 + 0.5 * Math.sin((elapsed / BRILLIANT_PULSE_SECONDS) * Math.PI * 2);
-      for (const mat of this.brilliantTintMaterials) {
-        mat.emissiveIntensity = BRILLIANT_EMISSIVE_MIN + (BRILLIANT_EMISSIVE_MAX - BRILLIANT_EMISSIVE_MIN) * pulse;
-      }
-      for (const mat of this.trailMaterials) {
-        mat.uniforms.uTime.value = elapsed * TRAIL_FLOW_PER_SECOND;
-      }
-      this.render();
-    };
-    this.overlayAnimationId = requestAnimationFrame(tick);
-  }
-
-  private stopOverlayAnimation(): void {
-    if (this.overlayAnimationId === null) return;
-    cancelAnimationFrame(this.overlayAnimationId);
-    this.overlayAnimationId = null;
-  }
 
   clearOverlays(): void {
     this.disposeOverlays();
@@ -607,14 +555,11 @@ export class Board3D {
   }
 
   private disposeOverlays(): void {
-    this.stopOverlayAnimation();
     this.overlayGroup.clear();
     this.overlayGeometries.forEach((g) => g.dispose());
     this.overlayMaterials.forEach((m) => m.dispose());
     this.overlayGeometries = [];
     this.overlayMaterials = [];
-    this.brilliantTintMaterials = [];
-    this.trailMaterials = [];
   }
 
   /** Moves the canvas into a different container (e.g. the small inline

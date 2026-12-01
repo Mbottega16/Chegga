@@ -48,6 +48,13 @@
 
   /* The teal for a brilliant move (classificationColors.ts uses the same). */
   --brilliant: #82d1ed;
+  /* Motion (web/DESIGN.md): everything lands under 300ms, eased in and out,
+     and nothing moves on move entry, board taps or review stepping. */
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 260ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
 
   /* Three elevation levels; nothing else casts a shadow. */
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
@@ -1233,19 +1240,10 @@ td {
   filter: blur(1.5px);
 }
 .hm-strong .hm-glow {
-  animation: hm-pulse 1.5s ease-in-out var(--hm-delay) infinite;
-}
+  }
+/* The moving dashes are gone: the arrowhead already shows direction. */
 .hm-flow {
-  stroke: #fff;
-  opacity: 0.85;
-  stroke-dasharray: 0.8 5.2;
-  animation: hm-flow 0.8s linear var(--hm-delay) infinite;
-}
-.hm-inaccuracy .hm-flow,
-.hm-mistake .hm-flow,
-.hm-blunder .hm-flow {
-  animation-duration: 1.6s;
-  opacity: 0.55;
+  display: none;
 }
 .hm-move path.hm-played-edge {
   stroke: #fff;
@@ -1262,9 +1260,7 @@ td {
   fill: none;
   stroke: var(--hm);
   stroke-width: 0.7;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: hm-ring 1.5s ease-out var(--hm-delay) infinite;
+  opacity: 0.6;
 }
 .hm-badge circle {
   fill: var(--hm);
@@ -1311,36 +1307,6 @@ td {
 .hm-focus .hm-glow {
   opacity: 0.45;
 }
-.play-trail-layer-in {
-  animation: hm-in 0.45s ease-out both;
-}
-@keyframes hm-flow {
-  to { stroke-dashoffset: -6; }
-}
-@keyframes hm-pulse {
-  0%, 100% { opacity: 0.18; }
-  50% { opacity: 0.55; }
-}
-@keyframes hm-ring {
-  from { transform: scale(0.55); opacity: 1; }
-  to { transform: scale(1.18); opacity: 0; }
-}
-@keyframes hm-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .play-trail-layer-in,
-  .hm-glow,
-  .hm-flow,
-  .hm-ring {
-    animation: none !important;
-  }
-  .hm-ring {
-    display: none;
-  }
-}
-
 .heatmap-btn {
   width: 100%;
   margin-bottom: 8px;
@@ -1585,7 +1551,6 @@ input[type="range"] {
 .eval-graph-current-dot {
   pointer-events: none;
   filter: none;
-  animation: today-dot-pop 0.3s ease;
 }
 
 .review-strip {
@@ -1603,7 +1568,6 @@ input[type="range"] {
   border-radius: 0;
   background: var(--chip-color);
   cursor: pointer;
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease;
   position: relative;
   overflow: visible;
 }
@@ -1629,12 +1593,7 @@ input[type="range"] {
 }
 .review-chip-current {
   box-shadow: 0 0 0 2px #ffffff !important;
-  animation: pixel-chip-glow 1.1s ease-in-out infinite alternate;
   z-index: 6;
-}
-@keyframes pixel-chip-glow {
-  0% { filter: brightness(1) drop-shadow(0 0 2px var(--chip-color)); }
-  100% { filter: brightness(1.35); }
 }
 .chip-pixel-glyph {
   display: block;
@@ -1659,15 +1618,10 @@ input[type="range"] {
 .chip-clock-dot.clock-panic {
   background: var(--bad);
 
-  animation: pulse-panic 1s ease-in-out infinite alternate;
-}
+  }
 .chip-clock-dot.clock-rush {
   background: #f59e0b;
 
-}
-@keyframes pulse-panic {
-  0% { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(1.4); opacity: 1; }
 }
 .review-caption {
   font-size: var(--fs-base);
@@ -2440,23 +2394,6 @@ input[type="range"] {
 
 /* ================= Juice (juice.ts) ================= */
 
-@keyframes juice-bump-anim {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.18); }
-  100% { transform: scale(1); }
-}
-.juice-bump { animation: juice-bump-anim 0.4s ease; display: inline-block; }
-
-@keyframes juice-shake-anim {
-  0%, 100% { transform: translateX(0); }
-  15% { transform: translateX(-8px); }
-  30% { transform: translateX(7px); }
-  45% { transform: translateX(-6px); }
-  60% { transform: translateX(4px); }
-  75% { transform: translateX(-2px); }
-}
-.juice-shake { animation: juice-shake-anim 0.45s ease; }
-
 /* A flat ring that fades: feedback without a glow. */
 @keyframes juice-ring-out {
   from { outline-color: var(--flash); }
@@ -2483,16 +2420,15 @@ input[type="range"] {
   font-size: var(--fs-lg);
   pointer-events: none;
   z-index: 1210;
-  animation: juice-float-anim 1.1s ease-out forwards;
+  animation: juice-float-anim var(--dur) var(--ease-out) both;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 .juice-float-good { color: #4ade80; }
 .juice-float-bad { color: #f2555a; }
 .juice-float-gold { color: var(--accent-strong); }
 @keyframes juice-float-anim {
-  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
-  15% { opacity: 1; transform: translate(-50%, -4px) scale(1.1); }
-  100% { opacity: 0; transform: translate(-50%, -46px) scale(1); }
+  from { opacity: 0; transform: translate(-50%, 0); }
+  to { opacity: 1; transform: translate(-50%, -20px); }
 }
 
 #juice-banner-host {
@@ -2515,7 +2451,7 @@ input[type="range"] {
   padding: 12px 16px;
 
   transform: translateX(130%);
-  transition: transform 0.4s cubic-bezier(0.2, 1.3, 0.4, 1);
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 .juice-banner-in { transform: translateX(0); }
 .juice-banner-medal { font-size: var(--fs-2xl); }
@@ -2529,7 +2465,7 @@ input[type="range"] {
   60% { transform: scale(1.35); }
   100% { transform: scale(1); }
 }
-.today-dot-on { animation: today-dot-pop 0.32s ease; }
+.today-dot-on { animation: today-dot-pop var(--dur) var(--ease); }
 .today-item-done .today-item-label { text-decoration: line-through; text-decoration-color: var(--muted); }
 
 /* Live move-quality flash (playBoard.ts's showMoveQuality, board3d.ts's
@@ -2548,13 +2484,7 @@ input[type="range"] {
   border: 2px solid var(--quality-color);
 
   image-rendering: pixelated;
-  animation: play-quality-ring-anim 1.1s ease-out forwards;
-}
-@keyframes play-quality-ring-anim {
-  0% { opacity: 0; transform: scale(0.92); }
-  15% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; }
-}
+  }
 .play-quality-pixel-badge {
   position: absolute;
   top: 3px;
@@ -2575,7 +2505,6 @@ input[type="range"] {
   pointer-events: none;
   z-index: 8;
   image-rendering: pixelated;
-  animation: pixel-badge-pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 .play-quality-pixel-badge .pixel-glyph {
   font-weight: 900;
@@ -2586,39 +2515,8 @@ input[type="range"] {
   font-size: var(--fs-xs);
   letter-spacing: -0.2px;
 }
-.play-quality-pixel-badge-brilliant {
-
-  animation: pixel-badge-pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
-             pixel-badge-shimmer 1.4s ease-in-out infinite alternate;
-}
-@keyframes pixel-badge-pop {
-  0% { opacity: 0; transform: scale(0.3) translateY(4px); }
-  65% { opacity: 1; transform: scale(1.18) translateY(-2px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-@keyframes pixel-badge-shimmer {
-  0% { filter: brightness(1); }
-  100% { filter: brightness(1.25); }
-}
-
-/* Held marker (showMoveQuality's ms = 0): the game review parks the grade
-   on the square for as long as the viewer stays on that move, so it
-   animates in and then stays instead of fading out. */
-.play-quality-ring.play-quality-hold {
-  animation: play-quality-hold-in 0.3s ease-out forwards;
-}
-.play-quality-pixel-badge.play-quality-hold {
-  animation: pixel-badge-hold-in 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-@keyframes play-quality-hold-in {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
-}
-@keyframes pixel-badge-hold-in {
-  0% { opacity: 0; transform: scale(0.3) translateY(4px); }
-  75% { opacity: 1; transform: scale(1.15) translateY(-1px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
+/* showMoveQuality(ms = 0) holds the grade while the viewer stays on a move;
+   a timed grade is simply removed when its time is up. */
 
 /* Flowing Move Trail (playBoard.ts's renderMoveFlow) -- glowing dashed ribbon */
 .play-flow-layer {
@@ -2632,24 +2530,7 @@ input[type="range"] {
 }
 .play-flow-line {
   stroke-dasharray: 4, 3;
-  animation: play-flow-dash 0.75s linear infinite;
-  transition: opacity 0.3s ease;
 }
-@keyframes play-flow-dash {
-  from { stroke-dashoffset: 21; }
-  to { stroke-dashoffset: 0; }
-}
-.play-flow-brilliant {
-  animation: play-flow-dash 0.5s linear infinite;
-}
-.play-flow-origin {
-  animation: play-flow-dot-pulse 1s ease-in-out infinite alternate;
-}
-@keyframes play-flow-dot-pulse {
-  0% { transform: scale(0.8); opacity: 0.6; }
-  100% { transform: scale(1.3); opacity: 1; }
-}
-
 /* Pixel piece rendering -- ensure pixel art pieces scale crisply without blur */
 .piece-img[src*="pixel"] {
   image-rendering: pixelated;
@@ -2682,7 +2563,6 @@ section.card[data-tier="primary"] { transition: box-shadow 0.2s ease, transform 
 section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .juice-bump, .juice-shake,
   .juice-flash-good, .juice-flash-bad, .juice-flash-gold,
   .play-quality-ring, .play-quality-label, .play-quality-pixel-badge,
   .play-quality-ring.play-quality-hold, .play-quality-label.play-quality-hold, .play-quality-pixel-badge.play-quality-hold { animation: none; opacity: 1; transform: none; }
@@ -2703,8 +2583,7 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
   user-select: none;
   -webkit-user-drag: none;
   filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
-  transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1);
-}
+  }
 .play-square:hover .piece-img {
   transform: scale(1.03);
 }
@@ -2776,17 +2655,12 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
   padding: 16px;
   overflow: hidden;
 }
-.empty-state-skeleton > * { animation: sk-pulse 1.8s ease-in-out infinite; }
-@keyframes sk-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.85; } }
-@media (prefers-reduced-motion: reduce) {
-  .empty-state-skeleton > * { animation: none; opacity: 0.6; }
-}
+.empty-state-skeleton > * { opacity: 0.6; }
 
 .sk-line { height: 12px; border-radius: var(--radius-sm); background: var(--border-strong); margin: 8px 0; }
 .sk-lead { height: 34px; width: 40%; margin-bottom: 16px; }
 .sk-w45 { width: 45%; } .sk-w55 { width: 55%; } .sk-w70 { width: 70%; }
 .sk-w80 { width: 80%; } .sk-w90 { width: 90%; }
-.sk-lines .sk-line, .sk-rows .sk-row { animation: inherit; }
 
 .sk-bars { display: flex; align-items: flex-end; gap: 8px; height: 70px; margin: 4px 0 12px; }
 .sk-bar { flex: 1; background: var(--border-strong); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
@@ -3537,7 +3411,7 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
   height: 100%;
   background: var(--accent);
   border-radius: var(--radius-sm);
-  animation: tutorial-progress-slide 1.4s ease-in-out infinite;
+  animation: tutorial-progress-slide 1.4s ease-in-out infinite; /* design-lint: allow-loop (a real progress bar) */
 }
 @keyframes tutorial-progress-slide {
   0% { transform: translateX(-100%); }
@@ -3552,39 +3426,18 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
 /* The heatmap "turning on": tints fade and grow in one after another, then
    the arrow. One-shot classes set by playBoard.ts. */
 .play-candidate-tint-in {
-  animation: candidate-tint-in 0.7s ease-out both;
+  animation: candidate-tint-in var(--dur) var(--ease) both;
 }
 @keyframes candidate-tint-in {
   from { opacity: 0; transform: scale(0.5); }
   to { opacity: var(--tint-opacity, 1); transform: none; }
 }
 .play-arrow-layer-in {
-  animation: arrow-layer-in 0.6s 0.25s ease-out both;
+  animation: arrow-layer-in var(--dur) 90ms var(--ease) both;
 }
 @keyframes arrow-layer-in {
   from { opacity: 0; }
   to { opacity: 1; }
-}
-
-/* Brilliant candidate tiles (candidateMoves.ts's isSacrifice heuristic):
-   a persistent shimmer beyond the plain fade-in, so the tile keeps
-   announcing itself while the position is studied, not just at the
-   instant it appears. The two-class rule below runs the fade-in and the
-   shimmer together (as separate comma-separated animations) instead of
-   one clobbering the other on the reveal frame, since both classes land
-   on the same element then. The one-time confetti + cyan flash on first
-   reveal are playBoard.ts's celebrateBrilliantTints(), not CSS. */
-.play-candidate-tint-brilliant {
-  animation: play-brilliant-shimmer-anim 1.8s ease-in-out infinite;
-}
-.play-candidate-tint-brilliant.play-candidate-tint-in {
-  animation:
-    candidate-tint-in 0.7s ease-out both,
-    play-brilliant-shimmer-anim 1.8s ease-in-out infinite 0.7s;
-}
-@keyframes play-brilliant-shimmer-anim {
-  0%, 100% { filter: brightness(1) saturate(1); }
-  50% { filter: brightness(1.35) saturate(1.5); }
 }
 
 /* ---- Review Export Suite & Shareable Summary ---- */
@@ -3694,7 +3547,7 @@ kbd {
   border: 1px solid var(--border-strong);
   color: var(--muted);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .kbd-help-btn:hover {
   background: var(--accent);
@@ -3739,9 +3592,7 @@ kbd {
 
 @media (prefers-reduced-motion: reduce) {
   .play-candidate-tint-in, .play-arrow-layer-in, .tutorial-progress-bar { animation: none; }
-  .play-candidate-tint-brilliant, .play-brilliant-badge { animation: none; }
   .tutorial-progress-bar { width: 100%; }
-  .hero-flow-trail, .hero-flow-trail-fast, .hero-pulse-ring { animation: none !important; }
 }
 
 /* ==========================================================================
@@ -3857,7 +3708,7 @@ body {
   color: var(--text);
   font: 600 var(--fs-base) var(--font-body);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
 [data-theme="light"] .header-action-btn {
@@ -3887,7 +3738,7 @@ body {
   font-size: var(--fs-base);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   user-select: none;
 }
 
@@ -3927,14 +3778,13 @@ section.card,
 .studio-stage-card {
   position: relative;
   overflow: visible;
-  transition: border-color 0.35s ease, box-shadow 0.35s ease;
-}
+  }
 
 
 #play-board-wrap {
   position: relative;
   border-radius: var(--radius);
-  transition: box-shadow 0.35s ease;
+  transition: box-shadow var(--dur) var(--ease);
 }
 
 
@@ -4052,7 +3902,7 @@ section.card,
   font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   user-select: none;
 }
 
@@ -4086,7 +3936,7 @@ section.card,
   font-size: var(--fs-xs);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   text-align: left;
   user-select: none;
 }
@@ -4130,8 +3980,7 @@ section.card,
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--review-tier-color, var(--accent)) 11%, rgba(19, 19, 20, 0.92));
   border: 1px solid color-mix(in srgb, var(--review-tier-color, var(--accent)) 38%, var(--border));
-  transition: border-color 0.25s ease, background 0.25s ease;
-}
+  }
 
 .review-broadcast-banner .review-caption {
   margin: 0;
@@ -4513,7 +4362,7 @@ section.card,
 .punishment-btn,
 .threat-radar-btn {
   font-weight: 700 !important;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease) !important;
 }
 
 .punishment-btn {
@@ -4662,7 +4511,7 @@ section.card,
   width: 55%;
   max-width: 36px;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  transition: all 0.3s ease;
+  transition: height var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 
 .sweet-spot-label {

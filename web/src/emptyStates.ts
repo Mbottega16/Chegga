@@ -4,6 +4,7 @@
 // visitor syncs an account so panels are filled and balanced rather than
 // hollow or 1/4-filled.
 
+import { scrollMotion } from "./juice";
 import { extractPreviewFromPgn, renderMiniBoardSvg } from "./miniBoardSvg";
 import { revealSection } from "./studioMenu";
 
@@ -340,7 +341,7 @@ export function wireEmptyStateCtas(): void {
       const dir = Number(navBtn.dataset.gameSliderNav) || 1;
       const track = document.getElementById("game-slider-track");
       if (track) {
-        track.scrollBy({ left: dir * 280, behavior: "smooth" });
+        track.scrollBy({ left: dir * 280, behavior: scrollMotion() });
       }
       return;
     }
@@ -353,7 +354,7 @@ export function wireEmptyStateCtas(): void {
     }
     const btn = (e.target as HTMLElement).closest("[data-empty-cta]");
     if (!btn) return;
-    revealSection("sync-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    revealSection("sync-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
     window.setTimeout(() => document.getElementById("username")?.focus(), 400);
   });
 }

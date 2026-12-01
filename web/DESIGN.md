@@ -26,7 +26,7 @@ creeping back up.
 
 - **One accent: ink.** Primary actions are white on black (dark) or black on white (light).
   Settings offer two other accents: Gold (the old default) and Harbor blue. Accents that
-  collide with a move class (green, red, purple, cyan) are not offered.
+  collide with a move class (green, red) or read as machine-made (purple, cyan) are not offered.
 - **Color means something.** Move classes (`classificationColors.ts`, never decoration),
   win / loss / draw, the eval curve. Nothing else is colored.
 - No navy or slate tints in the chrome. Grays are neutral.
@@ -43,17 +43,26 @@ creeping back up.
 
 ## Shape and depth
 
-- Radius: `--radius` 8 px for panels and buttons; 4 px for badges and pills on the board.
-- Elevation: three levels only. `--shadow-1` (menus, toasts), `--shadow-2` (popovers),
-  `--shadow-3` (dialogs). No glows, no colored shadows, no hard offset shadows.
+- Radius: two values. `--radius` 8 px for panels and buttons; `--radius-sm` 4 px for badges.
+- Spacing sits on a 4 px grid (1–2 px optical nudges excepted).
+- Surfaces are flat: no gradients, no glows, no backdrop blur. One popover elevation
+  (`--shadow-2`); the other shadows are state rings (selected, focused, current).
 - No cards inside cards. Inside a panel, group with spacing and a divider.
 
 ## Motion
 
-- 120–200 ms ease-out for state changes. No bounce or overshoot on routine controls.
-- Nothing loops forever except a real progress indicator.
-- Celebration effects (`juice.ts`) stay on the board, for real events (a brilliant move, a solved
-  puzzle), and respect `prefers-reduced-motion`.
+- **Nothing moves on move entry, board taps or review stepping.** These are the most frequent
+  actions. Sound, color and words answer them at once.
+- Everything else lands **under 300 ms**: `--dur-fast` 120 ms, `--dur` 180 ms, `--dur-slow`
+  260 ms, eased with `--ease` (in and out) or `--ease-out`. No bounce or overshoot, no
+  `transition: all`.
+- Dialogs and popovers grow from the control that opened them. A screen's lists arrive one after
+  another, once, when it opens (30 ms apart), never on re-render.
+- Motion is interruptible: a tap or key clears confetti; a second click settles a panel slide.
+- A flow ends on a win: the finish line after a review, a short confetti pop for Today's set, a
+  redemption, beating the bot, all drill mistakes fixed, or an achievement.
+- Nothing loops except a real progress indicator, marked `design-lint: allow-loop`.
+- `prefers-reduced-motion` turns movement off.
 
 ## Icons
 

@@ -6,8 +6,8 @@
 const NAV_KEY = "chegga-web:studio-menu";
 const SIDE_KEY = "chegga-web:side-panel";
 const NARROW_QUERY = "(max-width: 1040px)";
-const SLIDE_OUT_MS = 170;
-const SLIDE_MS = 260;
+const SLIDE_OUT_MS = 110; // a fold is out + in, together under 300ms
+const SLIDE_MS = 180;
 const EASE = "cubic-bezier(0.22, 0.8, 0.24, 1)";
 
 export type PanelTab = "games" | "analysis";
@@ -146,13 +146,16 @@ export function showViewFor(id: string): HTMLElement | null {
     delete target.dataset.collapsed;
     return target;
   }
-  grid.dataset.view = target.closest<HTMLElement>("[data-shell-view]")?.dataset.shellView ?? "board";
+  const view = target.closest<HTMLElement>("[data-shell-view]");
+  const before = `${grid.dataset.view}/${view?.dataset.tool ?? ""}`;
+  grid.dataset.view = view?.dataset.shellView ?? "board";
   const tab = target.closest<HTMLElement>("[data-panel]")?.dataset.panel as PanelTab | undefined;
   if (tab) {
     selectPanelTab(tab);
     setSideCollapsed(false, false);
   }
   showToolFor(target);
+  if (view && `${grid.dataset.view}/${view.dataset.tool ?? ""}` !== before) staggerOnce(view);
   return target;
 }
 
@@ -221,7 +224,10 @@ export function setupStudioMenu(): void {
   // Customize and Feedback open on top of the page.
   document.querySelectorAll<HTMLButtonElement>("button.studio-nav-link[data-dialog]").forEach((button) => {
     const dialog = byId(button.dataset.dialog!) as HTMLDialogElement;
-    button.addEventListener("click", () => dialog.showModal());
+    button.addEventListener("click", () => {
+      dialog.showModal();
+      growFrom(dialog, button);
+    });
     dialog.addEventListener("click", (e) => {
       if (e.target === dialog) dialog.close(); // a click on the dimmed backdrop
     });
@@ -268,9 +274,26 @@ export function setupStudioMenu(): void {
   if (location.hash) fromAddress();
 }
 
+/** Points the opening animation's origin at the control that was tapped. Both
+ * rects are read before the first frame, so there is no jump. */
+function growFrom(popup: HTMLElement, trigger: HTMLElement): void {
+  const from = trigger.getBoundingClientRect();
+  // offsetLeft/Top ignore the scale the animation has already applied
+  const x = from.left + from.width / 2 - popup.offsetLeft;
+  const y = from.top + from.height / 2 - popup.offsetTop;
+  popup.style.transformOrigin = `${Math.round(x)}px ${Math.round(y)}px`;
+}
+
+/** Marks a freshly opened screen so its lists arrive one after another, once.
+ * Re-rendering the list later (typing, finishing a puzzle) doesn't replay it. */
+function staggerOnce(view: HTMLElement): void {
+  view.classList.add("stagger-once");
+  window.setTimeout(() => view.classList.remove("stagger-once"), 320);
+}
+
 function flashTarget(el: HTMLElement): void {
   el.classList.remove("nav-target-flash");
   void el.offsetWidth; // restart the animation on a repeat click
   el.classList.add("nav-target-flash");
-  window.setTimeout(() => el.classList.remove("nav-target-flash"), 1200);
+  window.setTimeout(() => el.classList.remove("nav-target-flash"), 280);
 }

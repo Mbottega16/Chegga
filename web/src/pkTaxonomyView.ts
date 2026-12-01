@@ -8,6 +8,7 @@
 // and pk-mastery-system.md's "what happens next": the Lichess theme -> PK
 // mapping table is the next step, not this view).
 
+import { scrollMotion } from "./juice";
 import { PK_NODES, PK_DOMAIN_INFO, PK_LEVEL_LABEL, type PkDomain, type PkNode } from "./pkTaxonomy";
 import { lichessThemesForPkCode } from "./pkPuzzleMap";
 
@@ -187,7 +188,7 @@ export function wireTaxonomyBrowser(
     requestAnimationFrame(() => {
       const target = document.getElementById(targetId);
       if (!target) return;
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.scrollIntoView({ behavior: scrollMotion(), block: "center" });
       target.classList.add("pk-flash");
       setTimeout(() => target.classList.remove("pk-flash"), 1100);
     });

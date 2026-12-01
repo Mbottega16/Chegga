@@ -34,7 +34,7 @@
     <meta property="og:title" content="Chegga — see how good each move was, the moment you make it" />
     <meta
       property="og:description"
-      content="Play a real Stockfish opponent in your browser — every move graded and celebrated instantly. No account needed. Connect your Chess.com username for the deeper view: move-quality trends, opening repertoire, blunder patterns, time-pressure leaks."
+      content="Play a real Stockfish opponent in your browser — every move graded instantly. No account needed. Connect your Chess.com username for the deeper view: move-quality trends, opening repertoire, blunder patterns, time-pressure leaks."
     />
     <meta property="og:url" content="https://chegga-web.vercel.app/" />
     <meta property="og:image" content="https://chegga-web.vercel.app/og-image.png" />
@@ -46,109 +46,38 @@
     <meta name="twitter:title" content="Chegga — see how good each move was, the moment you make it" />
     <meta
       name="twitter:description"
-      content="Play a real Stockfish opponent in your browser — every move graded and celebrated instantly. No account needed. Connect your Chess.com username for the deeper view."
+      content="Play a real Stockfish opponent in your browser — every move graded instantly. No account needed. Connect your Chess.com username for the deeper view."
     />
     <meta name="twitter:image" content="https://chegga-web.vercel.app/og-image.png" />
 
     <style>
+      /* The start-up screen: the mark, the name, a spinner while the app loads.
+         Everything arrives in 240ms (web/DESIGN.md). */
       #splash {
         position: fixed; inset: 0; z-index: 3000; overflow: hidden;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         background: #0b0b0c;
         color: #ededed; font-family: "IBM Plex Sans", system-ui, sans-serif;
-        transition: opacity 0.45s ease;
+        transition: opacity 180ms cubic-bezier(0.4, 0, 0.2, 1);
       }
       #splash.sp-done { opacity: 0; pointer-events: none; }
-      .sp-band {
-        position: absolute; top: -30%; height: 160%; width: 34vw; left: 0;
-        transform: translateX(calc(-40vw - 60vh)) skewX(-22deg); opacity: 0.9;
-        animation: sp-wipe 0.95s cubic-bezier(0.55, 0.05, 0.25, 1) both;
-      }
-      .sp-band-gold { background: linear-gradient(90deg, transparent, #f59e0b); }
-      .sp-band-amber { background: linear-gradient(90deg, transparent, #fbbf24); width: 18vw; animation-delay: 0.13s; }
-      .sp-flight { position: relative; width: min(220px, 46vw); aspect-ratio: 1 / 1; }
-      .sp-piece {
-        position: absolute; inset: 0; width: 100%; height: 100%;
-        animation: sp-swoosh 1.15s cubic-bezier(0.2, 0.75, 0.2, 1) 0.18s both;
-      }
-      .sp-logo-img {
-        position: absolute; inset: 0; width: 100%; height: 100%;
-        object-fit: contain; pointer-events: none; user-select: none;
-      }
-      .sp-main { filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.6)); }
-      .sp-knight-layer {
-        clip-path: polygon(
-          0% 0%, 100% 0%, 100% 27%, 72.8% 27%, 72.8% 39.5%, 100% 39.5%, 100% 42%,
-          69.5% 42%, 69.5% 53.5%, 56.5% 53.5%, 56.5% 64%, 43.2% 64%, 43.2% 74%, 30.2% 74%, 30.2% 100%, 0% 100%
-        );
-        filter: brightness(1.38) drop-shadow(0 0 1.25px rgba(248, 250, 252, 0.65));
-      }
-      .sp-bar {
-        transform-origin: 50% 94.5%;
-        animation: sp-bar-cycle 1.6s ease-in-out infinite both;
-      }
-      .sp-bar-1 { clip-path: inset(74.8% 58.6% 5% 30.6%); animation-delay: 1.05s; }
-      .sp-bar-2 { clip-path: inset(65.0% 45.5% 5% 43.7%); animation-delay: 1.27s; }
-      .sp-bar-3 { clip-path: inset(54.3% 32.4% 5% 56.8%); animation-delay: 1.49s; }
-      .sp-bar-4 { clip-path: inset(42.8% 15.2% 5% 69.9%); animation-delay: 1.71s; }
-      .sp-star {
-        clip-path: inset(28.5% 17.0% 61.5% 73.4%);
-        transform-origin: 78.2% 33.5%;
-        animation: sp-star-cycle 1.6s ease-in-out 1.76s infinite both;
-      }
-      .sp-ghost { animation-name: sp-trail; filter: brightness(1.25); }
-      .sp-ghost-1 { animation-delay: 0.23s; --sp-o: 0.42; }
-      .sp-ghost-2 { animation-delay: 0.28s; --sp-o: 0.25; }
-      .sp-ghost-3 { animation-delay: 0.33s; --sp-o: 0.13; }
-      .sp-name {
-        margin: 18px 0 0; font-size: 2.4rem; font-weight: 700; letter-spacing: -0.02em;
-        animation: sp-rise 0.45s ease-out 1.1s both;
-      }
+      .sp-logo { width: min(160px, 40vw); aspect-ratio: 1 / 1; object-fit: contain; pointer-events: none; user-select: none; }
+      .sp-logo, .sp-name { animation: sp-rise 240ms cubic-bezier(0.2, 0, 0, 1) both; }
+      .sp-name { margin: 16px 0 0; font-size: 2.4rem; font-weight: 700; letter-spacing: -0.02em; }
       .sp-wheel {
-        width: 38px; height: 38px; margin-top: 26px; border-radius: 50%;
-        border: 4px solid rgba(255, 255, 255, 0.12);
-        border-top-color: #f59e0b; border-right-color: #fbbf24;
-        animation: sp-spin 0.8s linear infinite, sp-rise 0.35s ease-out 1.4s both;
+        width: 40px; height: 40px; margin-top: 24px; border-radius: 50%;
+        border: 4px solid #262628; border-top-color: #e3a857;
+        animation: sp-spin 0.8s linear infinite; /* design-lint: allow-loop (loading spinner) */
       }
       .sp-message {
         margin: 16px 24px 0; font: 500 0.875rem/1.5 "IBM Plex Sans", system-ui, sans-serif; color: #a3a3a8; text-align: center;
-        animation: sp-rise 0.35s ease-out 1.5s both;
       }
-      .sp-continue .sp-band, .sp-continue .sp-ghost { display: none; }
-      .sp-continue .sp-main, .sp-continue .sp-name, .sp-continue .sp-message { animation: none; }
-      .sp-continue .sp-bar-1 { animation-delay: 0s; }
-      .sp-continue .sp-bar-2 { animation-delay: 0.22s; }
-      .sp-continue .sp-bar-3 { animation-delay: 0.44s; }
-      .sp-continue .sp-bar-4 { animation-delay: 0.66s; }
-      .sp-continue .sp-star { animation-delay: 0.71s; }
-      .sp-continue .sp-wheel { animation: sp-spin 0.8s linear infinite; }
-      @keyframes sp-wipe { from { transform: translateX(calc(-40vw - 60vh)) skewX(-22deg); } to { transform: translateX(calc(100vw + 60vh)) skewX(-22deg); } }
-      @keyframes sp-swoosh {
-        0% { transform: translate(-70vw, 16vh) rotate(-28deg) scale(1.8); opacity: 0; }
-        12% { opacity: 1; }
-        72% { transform: translate(22px, -6px) rotate(7deg) scale(1.04); opacity: 1; }
-        100% { transform: none; opacity: 1; }
-      }
-      @keyframes sp-trail {
-        0% { transform: translate(-70vw, 16vh) rotate(-28deg) scale(1.8); opacity: 0; }
-        12% { opacity: var(--sp-o); }
-        72% { transform: translate(22px, -6px) rotate(7deg) scale(1.04); opacity: var(--sp-o); }
-        100% { transform: none; opacity: 0; }
-      }
-      @keyframes sp-bar-cycle {
-        0%, 58%, 100% { transform: scaleY(1); filter: brightness(0.92); }
-        20% { transform: scaleY(1.07); filter: brightness(1.45) drop-shadow(0 0 10px rgba(251, 191, 36, 0.85)); }
-      }
-      @keyframes sp-star-cycle {
-        0%, 58%, 100% { transform: scale(1); filter: brightness(0.95); }
-        20% { transform: scale(1.18); filter: brightness(1.5) drop-shadow(0 0 10px rgba(251, 191, 36, 0.9)); }
-      }
-      @keyframes sp-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      .sp-continue .sp-logo, .sp-continue .sp-name { animation: none; }
+      @keyframes sp-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
       @keyframes sp-spin { to { rotate: 360deg; } }
       @media (prefers-reduced-motion: reduce) {
-        .sp-band, .sp-ghost { display: none; }
-        .sp-main, .sp-name, .sp-message, .sp-bar, .sp-star { animation: none; }
-        .sp-wheel { animation: sp-spin 1.6s linear infinite; }
+        .sp-logo, .sp-name { animation: none; }
+        .sp-wheel { animation-duration: 1.6s; } /* design-lint: allow-loop (slower spinner) */
       }
     </style>
     <noscript><style>#splash { display: none; }</style></noscript>
@@ -158,21 +87,7 @@
     <!-- Start-up screen. It lives here, not in the bundle, so it paints before
          any script loads; src/splash.ts takes it away once the app is ready. -->
     <div id="splash" role="status">
-      <div class="sp-band sp-band-gold" aria-hidden="true"></div>
-      <div class="sp-band sp-band-amber" aria-hidden="true"></div>
-      <div class="sp-flight" aria-hidden="true">
-        <img class="sp-piece sp-ghost sp-ghost-3 sp-logo-img" src="/logo.png" alt="" draggable="false" />
-        <img class="sp-piece sp-ghost sp-ghost-2 sp-logo-img" src="/logo.png" alt="" draggable="false" />
-        <img class="sp-piece sp-ghost sp-ghost-1 sp-logo-img" src="/logo.png" alt="" draggable="false" />
-        <div class="sp-piece sp-main">
-          <img class="sp-logo-img sp-knight-layer" src="/logo.png" alt="" draggable="false" />
-          <img class="sp-logo-img sp-bar sp-bar-1" src="/logo.png" alt="" draggable="false" />
-          <img class="sp-logo-img sp-bar sp-bar-2" src="/logo.png" alt="" draggable="false" />
-          <img class="sp-logo-img sp-bar sp-bar-3" src="/logo.png" alt="" draggable="false" />
-          <img class="sp-logo-img sp-bar sp-bar-4" src="/logo.png" alt="" draggable="false" />
-          <img class="sp-logo-img sp-star" src="/logo.png" alt="" draggable="false" />
-        </div>
-      </div>
+      <img class="sp-logo" src="/logo.png" alt="" draggable="false" />
       <p class="sp-name">Chegga</p>
       <div class="sp-wheel" aria-hidden="true"></div>
       <p class="sp-message" id="splash-message">Loading…</p>
@@ -181,7 +96,7 @@
       (function () {
         var splash = document.getElementById("splash");
         try {
-          // Reloading to finish loading: carry on at the wheel, no second swoosh.
+          // Reloading to finish loading: carry on at the wheel, no second intro.
           if (sessionStorage.getItem("chegga-web:splash-continue")) {
             sessionStorage.removeItem("chegga-web:splash-continue");
             splash.className = "sp-continue";

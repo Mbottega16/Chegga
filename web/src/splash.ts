@@ -2,9 +2,9 @@
 //
 // The screen itself (markup, animation, safety timeout) is in index.html so it
 // paints before this bundle loads. It leaves once the app has said it is ready
-// and nothing is holding it, but never before the opening swoosh has landed.
+// and nothing is holding it, but never before the logo has arrived.
 
-const SWOOSH_MS = 2200; // measured from page start
+const INTRO_MS = 280; // the logo has arrived; measured from page start
 const CONTINUE_KEY = "chegga-web:splash-continue";
 
 let ready = false;
@@ -14,11 +14,11 @@ function leaveIfDone(): void {
   if (!ready || holds > 0) return;
   const splash = document.getElementById("splash");
   if (!splash) return;
-  const wait = splash.classList.contains("sp-continue") ? 0 : Math.max(0, SWOOSH_MS - performance.now());
+  const wait = splash.classList.contains("sp-continue") ? 0 : Math.max(0, INTRO_MS - performance.now());
   window.setTimeout(() => {
     if (holds > 0) return;
     splash.classList.add("sp-done");
-    window.setTimeout(() => splash.remove(), 500);
+    window.setTimeout(() => splash.remove(), 200);
   }, wait);
 }
 
@@ -40,12 +40,12 @@ export function holdSplash(message: string): () => void {
   };
 }
 
-/** Reloads without replaying the swoosh, so it reads as one long load. */
+/** Reloads without replaying the intro, so it reads as one long load. */
 export function reloadBehindSplash(): void {
   try {
     sessionStorage.setItem(CONTINUE_KEY, "1");
   } catch {
-    // blocked storage: the swoosh simply plays again
+    // blocked storage: the intro simply plays again
   }
   window.location.reload();
 }

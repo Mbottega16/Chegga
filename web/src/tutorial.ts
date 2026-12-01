@@ -39,7 +39,7 @@ import { buildBeats, nudgeLine, type Beat, type BeatId } from "./tutorialScript"
 import { connectFormHtml, nextButtonHtml, overlayHtml, scanningHtml, TUTORIAL_STEPS, waitingHtml } from "./tutorialView";
 import { markTutorial } from "./firstRun";
 import { getClassColor } from "./classificationColors";
-import { confetti, effectsEnabled, flash, shake } from "./juice";
+import { effectsEnabled } from "./juice";
 import { playFailSound, playSuccessSound } from "./soundEffects";
 import { recordAttempt } from "./puzzleProgress";
 import { difficultyFor } from "./puzzleTrainer";
@@ -495,16 +495,13 @@ export function startTutorial(onDone: (result: TutorialResult) => void): void {
           board.setCandidateTints(tints);
           board.setCandidateTrails(overlay.trails);
           board.setLocked(false);
-          shake(boardEl);
           playFailSound();
           void say(turn.title, [nudgeLine(san, moment)]);
         };
       }),
     );
     board.setLocked(true);
-    flash(boardEl, "good");
     playSuccessSound();
-    confetti(boardEl, 0.8);
     if (!moment.isExample && found.username) await saveMoment(moment, found.username);
 
     await runBeat("played", 5, "What does Chegga do?");

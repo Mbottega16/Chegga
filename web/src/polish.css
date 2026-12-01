@@ -43,22 +43,12 @@
   font-weight: 600;
   letter-spacing: 0;
 }
-.play-quality-pixel-badge,
-.play-quality-pixel-badge-brilliant {
-  animation: polish-badge-in 160ms ease-out both;
-}
 .play-quality-ring,
 .play-quality-ring-brilliant {
   border: 2px solid var(--quality-color);
 
   image-rendering: auto;
 }
-@keyframes polish-badge-in {
-  from { opacity: 0; transform: translateY(2px); }
-  to { opacity: 1; transform: none; }
-}
-
-
 /* ---- Sample-data banner: a quiet strip, not an outlined alert ---- */
 .demo-banner {
   margin: 0;
@@ -270,4 +260,51 @@ textarea,
    when the browser treats the jump as keyboard focus. */
 :is(h1, h2, h3)[tabindex="-1"]:focus {
   outline: none;
+}
+
+/* ---- Motion ---- */
+/* Stepping through a review is the most repeated action in the app: the
+   nav buttons and the banner answer at once. */
+.review-nav button,
+.review-nav button:active {
+  transition: none;
+  transform: none;
+}
+
+/* Dialogs and popovers grow from the control that opened them. studioMenu.ts
+   sets the origin for dialogs; popovers hang from their button's corner. */
+.studio-dialog[open] {
+  animation: pop-from var(--dur) var(--ease-out);
+}
+.studio-settings-drawer[open] > .studio-settings-popover,
+.review-shortcuts-help {
+  transform-origin: top right;
+  animation: pop-from var(--dur) var(--ease-out);
+}
+@keyframes pop-from {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+/* A screen's lists arrive one after another, once, when it opens (280ms in
+   all). studioMenu.ts adds .stagger-once and takes it away. */
+.stagger-once :is(.today-item, .lab-tile-item, .insight-item) {
+  animation: list-in 160ms var(--ease-out) both;
+}
+.stagger-once :is(.today-item, .lab-tile-item, .insight-item):nth-child(2) { animation-delay: 30ms; }
+.stagger-once :is(.today-item, .lab-tile-item, .insight-item):nth-child(3) { animation-delay: 60ms; }
+.stagger-once :is(.today-item, .lab-tile-item, .insight-item):nth-child(4) { animation-delay: 90ms; }
+.stagger-once :is(.today-item, .lab-tile-item, .insight-item):nth-child(n + 5) { animation-delay: 120ms; }
+@keyframes list-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-dialog[open],
+  .studio-settings-drawer[open] > .studio-settings-popover,
+  .review-shortcuts-help,
+  .stagger-once :is(.today-item, .lab-tile-item, .insight-item) {
+    animation: none;
+  }
 }
