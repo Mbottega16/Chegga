@@ -376,16 +376,16 @@ app.innerHTML = `
                     <label class="play-checkbox-label"><input type="checkbox" id="colorblind-palette" /> Colorblind-safe</label>
                   </div>
                   <div class="settings-theme-block">
-                    <div class="settings-block-title">Display Mode</div>
-                    <div class="theme-mode-pills" role="radiogroup" aria-label="Display Mode">
+                    <div class="settings-block-title">Display mode</div>
+                    <div class="theme-mode-pills" role="radiogroup" aria-label="Display mode">
                       <button type="button" class="theme-mode-pill" data-mode="dark">Dark</button>
                       <button type="button" class="theme-mode-pill" data-mode="light">Light</button>
                       <button type="button" class="theme-mode-pill" data-mode="oled">OLED</button>
                       <button type="button" class="theme-mode-pill" data-mode="system">Auto</button>
                     </div>
 
-                    <div class="settings-block-title" style="margin-top: 12px;">Studio Accent</div>
-                    <div class="theme-accent-swatches" role="radiogroup" aria-label="Studio Accent Color">
+                    <div class="settings-block-title settings-block-next">Accent color</div>
+                    <div class="theme-accent-swatches" role="radiogroup" aria-label="Accent color">
                       ${ACCENT_OPTIONS.map(
                         (a) =>
                           `<button type="button" class="theme-accent-swatch" data-accent="${a.id}" style="--swatch-hex: ${a.hex};">
@@ -505,7 +505,7 @@ app.innerHTML = `
           <div id="resume-banner" class="status-line status-ok" style="display:none">
             You have a game in progress.
             <button type="button" id="resume-btn">Resume it</button>
-            <button type="button" id="discard-resume-btn">Discard</button>
+            <button type="button" id="discard-resume-btn" class="btn-quiet">Discard</button>
           </div>
           <div class="play-layout" id="play-layout">
             <div class="board-column">
@@ -697,7 +697,7 @@ app.innerHTML = `
                     </select></span>
                   </div>
                   <div class="play-controls">
-                    <label class="play-checkbox-label"><input type="checkbox" id="bot-show-analysis" checked /> Live analysis &amp; move juice</label>
+                    <label class="play-checkbox-label"><input type="checkbox" id="bot-show-analysis" checked /> Live analysis and move grades</label>
                     <label class="play-checkbox-label"><input type="checkbox" id="bot-show-heatmap" /> Square control</label>
                     <label class="play-checkbox-label"><input type="checkbox" id="bot-show-3d" /> ${iconCube} 3D board</label>
                   </div>

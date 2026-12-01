@@ -4024,11 +4024,12 @@ section.card,
 .settings-block-title {
   font-family: var(--font-display);
   font-size: var(--fs-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--text);
   margin-bottom: 8px;
+}
+.settings-block-next {
+  margin-top: 16px;
 }
 
 .theme-mode-pills {
@@ -5449,6 +5450,23 @@ section.card,
 }
 .studio-dialog-head h2 {
   margin: 0;
+}
+/* Closing is the way out, not the thing to do: quiet, still a 40px target. */
+button.studio-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+button.studio-dialog-close:hover {
+  background: var(--panel-hover);
+  color: var(--text);
 }
 .studio-dialog .play-controls {
   flex-wrap: wrap;
