@@ -19,27 +19,27 @@
 export const CLASSIFICATION_ORDER = ["best", "excellent", "good", "inaccuracy", "mistake", "blunder"];
 
 const CLASS_COLOR_DEFAULT: Record<string, string> = {
-  brilliant: "#22d3ee", // cyan -- a "best" move that's also a real sacrifice, see candidateMoves.ts's isSacrifice()
+  brilliant: "#82d1ed", // sky blue -- a "best" move that's also a real sacrifice, see candidateMoves.ts's isSacrifice()
   best: "#4caf50",
   excellent: "#8bc34a",
   good: "#cddc39",
   inaccuracy: "#ffb300",
   mistake: "#fb8c00",
   blunder: "#e53935",
-  miss: "#ec4899", // pink -- a gift from the opponent left on the board (review-only, see gameReview.ts missedChance)
-  book: "#a855f7", // vivid purple
+  miss: "#c4648c", // muted rose -- a gift from the opponent left on the board (review-only, see gameReview.ts missedChance)
+  book: "#ded2ba", // parchment
 };
 
 const CLASS_COLOR_COLORBLIND: Record<string, string> = {
-  brilliant: "#22d3ee", // same cyan -- distinct enough in lightness/saturation from the blue ramp below to stay legible
+  brilliant: "#4ce6c7", // mint -- kept off both the blue and the orange ramp under simulated deuteranopia/protanopia
   best: "#1565c0", // deep blue
   excellent: "#4fa8e0", // light blue
   good: "#8ec7e8", // pale blue
   inaccuracy: "#f2c14e", // gold (deliberately between the two hue families, reads as neutral-caution either way)
   mistake: "#e8842c", // orange
   blunder: "#b23a00", // deep burnt orange
-  miss: "#c026d3", // magenta -- its own hue, off both the blue and the orange ramp
-  book: "#9333ea",
+  miss: "#cf5980", // rose -- its own hue, off both the blue and the orange ramp
+  book: "#b69c68", // tan
 };
 
 /** Compact pixelated annotations / glyphs for each move quality tier.

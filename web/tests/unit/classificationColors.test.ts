@@ -52,7 +52,7 @@ describe("classification colours", () => {
   });
 
   it("supports brilliant and book color classifications", () => {
-    expect(getClassColor("brilliant")).toBe("#22d3ee");
-    expect(getClassColor("book")).toBe("#a855f7");
+    expect(getClassColor("brilliant")).toBe("#82d1ed");
+    expect(getClassColor("book")).toBe("#ded2ba");
   });
 });

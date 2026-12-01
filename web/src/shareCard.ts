@@ -10,6 +10,7 @@
 import { Chess } from "chess.js";
 import { getClassColor, getClassGlyph } from "./classificationColors";
 import { computeStorylineMoments, type ReviewGame } from "./gameReview";
+import { pawnsText } from "./labFormat";
 import { accuracyFromCpLoss } from "./statsInsights";
 
 export interface QualityTallyItem {
@@ -132,7 +133,7 @@ export function buildShareCardData(review: ReviewGame, options: ShareCardOptions
         moveNotation,
         headline: topMoment.headline,
         badge: topMoment.badge,
-        color: topMoment.classification ? getClassColor(topMoment.classification) : "#22d3ee",
+        color: topMoment.classification ? getClassColor(topMoment.classification) : "#ededed",
       };
     }
   }
@@ -164,231 +165,123 @@ export function buildShareCardData(review: ReviewGame, options: ShareCardOptions
   };
 }
 
+// The card follows web/DESIGN.md: flat graphite, hairlines instead of boxes,
+// IBM Plex, and gold only on the wordmark. A canvas can't read CSS tokens.
+const CARD = {
+  bg: "#0b0b0c",
+  text: "#ededed",
+  muted: "#a3a3a8",
+  line: "#2c2c2f",
+  gold: "#e3a857",
+  whiteSide: "rgba(237, 237, 237, 0.16)",
+  blackSide: "rgba(242, 85, 90, 0.2)",
+} as const;
+
+const sans = (weight: number, px: number) => `${weight} ${px}px 'IBM Plex Sans', system-ui, sans-serif`;
+const mono = (weight: number, px: number) => `${weight} ${px}px 'IBM Plex Mono', ui-monospace, monospace`;
+
+/** "Turning Point (Blunder)" -> a label and a plain sentence. */
+export function cardMoment(headline: string): { label: string; text: string } {
+  const turn = /^Turning Point \((.*)\)$/.exec(headline);
+  if (!turn) return { label: "Key move", text: headline };
+  const inner = turn[1]!;
+  return { label: "Turning point", text: /^[\d.]+ pawns?$/.test(inner) ? `A swing of ${inner}` : inner };
+}
+
 /** Draws the card graphic onto a 2D canvas context. */
 export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData, width = 1200, height = 675): void {
-  // Background gradient: Dark studio slate
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, "#0b0f17");
-  bgGrad.addColorStop(0.5, "#161616");
-  bgGrad.addColorStop(1, "#070a0f");
-  ctx.fillStyle = bgGrad;
+  const edge = 48;
+  const right = width - edge;
+
+  const line = (x1: number, y1: number, x2: number, y2: number) => {
+    ctx.strokeStyle = CARD.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  };
+  const text = (value: string, x: number, y: number, font: string, color: string, align: CanvasTextAlign = "left") => {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.fillText(value, x, y);
+  };
+
+  ctx.save();
+  ctx.fillStyle = CARD.bg;
   ctx.fillRect(0, 0, width, height);
 
-  // Outer border with subtle glow
-  ctx.save();
-  ctx.strokeStyle = "rgba(34, 211, 238, 0.35)";
-  ctx.lineWidth = 2;
-  roundRect(ctx, 16, 16, width - 32, height - 32, 16);
-  ctx.stroke();
-  ctx.restore();
+  // Header
+  text("Chegga", edge, 64, sans(700, 26), CARD.gold);
+  const brandWidth = ctx.measureText("Chegga").width;
+  text("Game review", edge + brandWidth + 16, 64, sans(500, 16), CARD.muted);
+  text("chegga-web.vercel.app", right, 64, sans(400, 14), CARD.muted, "right");
+  line(edge, 88, right, 88);
 
-  // Top accent bar
-  ctx.fillStyle = "#22d3ee";
-  ctx.fillRect(16, 16, width - 32, 4);
-
-  // 1. Header: Logo & Branding
-  ctx.save();
-  ctx.font = "900 24px 'IBM Plex Mono', 'Segoe UI', system-ui, sans-serif";
-  ctx.fillStyle = "#22d3ee";
-  ctx.fillText("CHEGGA", 48, 64);
-
-  ctx.font = "700 13px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "#a3a3a3";
-  ctx.fillText("BROADCAST REVIEW", 168, 62);
-
-  ctx.font = "500 13px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillStyle = "#737373";
-  ctx.textAlign = "right";
-  ctx.fillText("chegga-web.vercel.app  •  Client-Side Stockfish 18", width - 48, 62);
-  ctx.restore();
-
-  // Header separator
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(48, 86);
-  ctx.lineTo(width - 48, 86);
-  ctx.stroke();
-
-  // 2. Matchup & Opening Banner
+  // Players, result, opening
   const whiteText = data.white + (data.whiteRating ? ` (${data.whiteRating})` : "");
   const blackText = data.black + (data.blackRating ? ` (${data.blackRating})` : "");
-
-  ctx.save();
-  ctx.font = "800 28px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillStyle = "#f6f6f6";
-  ctx.fillText(whiteText, 48, 128);
-
+  text(whiteText, edge, 132, sans(600, 28), CARD.text);
   const whiteWidth = ctx.measureText(whiteText).width;
-  ctx.font = "700 18px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "#f59e0b";
-  ctx.fillText("VS", 48 + whiteWidth + 18, 126);
+  text("vs", edge + whiteWidth + 16, 132, sans(400, 18), CARD.muted);
+  text(blackText, edge + whiteWidth + 56, 132, sans(600, 28), CARD.text);
+  text(data.result, right, 132, mono(600, 22), CARD.text, "right");
+  if (data.opening) text(data.opening, edge, 164, sans(400, 16), CARD.muted);
+  line(edge, 192, right, 192);
 
-  ctx.font = "800 28px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillStyle = "#f6f6f6";
-  ctx.fillText(blackText, 48 + whiteWidth + 58, 128);
+  // Left column: accuracy, then the move grades
+  const leftEnd = 488;
+  text("Accuracy", edge, 228, sans(500, 15), CARD.muted);
+  text(`${data.accuracy}%`, edge, 304, mono(600, 72), CARD.text);
+  text(`Average loss ${pawnsText(data.avgCentipawnLoss)} a move · ${data.totalMoves} moves`, edge, 336, sans(400, 15), CARD.muted);
+  line(edge, 360, leftEnd, 360);
+  text("Your moves", edge, 392, sans(500, 15), CARD.muted);
 
-  // Result Badge
-  ctx.font = "800 20px 'IBM Plex Mono', monospace";
-  ctx.textAlign = "right";
-  ctx.fillStyle = "#38bdf8";
-  ctx.fillText(data.result, width - 48, 128);
-
-  // Opening line
-  if (data.opening) {
-    ctx.textAlign = "left";
-    ctx.font = "500 15px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillStyle = "#a3a3a3";
-    ctx.fillText(data.opening, 48, 158);
-  }
-  ctx.restore();
-
-  // 3. Left Bento: Accuracy & Move Quality Breakdown
-  const leftX = 48;
-  const leftY = 190;
-  const leftW = 440;
-  const leftH = 410;
-
-  ctx.save();
-  ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
-  ctx.lineWidth = 1;
-  roundRect(ctx, leftX, leftY, leftW, leftH, 12);
-  ctx.fill();
-  ctx.stroke();
-
-  // Accuracy Header
-  ctx.font = "700 13px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "#a3a3a3";
-  ctx.fillText("ACCURACY SCORE", leftX + 24, leftY + 36);
-
-  // Accuracy Big Number
-  ctx.font = "900 68px 'IBM Plex Mono', sans-serif";
-  ctx.fillStyle = "#22d3ee";
-  ctx.fillText(`${data.accuracy}%`, leftX + 24, leftY + 104);
-
-  // Avg loss subtext
-  ctx.font = "600 14px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillStyle = "#737373";
-  ctx.fillText(`Avg Centipawn Loss: ${data.avgCentipawnLoss} cp  •  ${data.totalMoves} moves`, leftX + 24, leftY + 132);
-
-  // Divider inside left bento
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
-  ctx.beginPath();
-  ctx.moveTo(leftX + 24, leftY + 152);
-  ctx.lineTo(leftX + leftW - 24, leftY + 152);
-  ctx.stroke();
-
-  // Move Quality Grid/List
-  ctx.font = "700 13px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "#a3a3a3";
-  ctx.fillText("MOVE QUALITY BREAKDOWN", leftX + 24, leftY + 178);
-
-  let tallyY = leftY + 210;
+  let tallyY = 424;
   for (const item of data.tallies) {
-    // Glyph badge
     ctx.fillStyle = item.color;
-    roundRect(ctx, leftX + 24, tallyY - 14, 28, 20, 4);
+    roundRect(ctx, edge, tallyY - 15, 28, 20, 4);
     ctx.fill();
-
-    ctx.font = "900 12px 'IBM Plex Mono', monospace";
-    ctx.fillStyle = "#000000";
-    ctx.textAlign = "center";
-    ctx.fillText(item.glyph, leftX + 38, tallyY);
-
-    // Label
-    ctx.font = "600 14px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillStyle = "#f0f0f0";
-    ctx.textAlign = "left";
-    ctx.fillText(item.label, leftX + 64, tallyY);
-
-    // Count
-    ctx.font = "800 14px 'IBM Plex Mono', monospace";
-    ctx.fillStyle = item.color;
-    ctx.textAlign = "right";
-    ctx.fillText(`${item.count}`, leftX + leftW - 24, tallyY);
-
+    text(item.glyph, edge + 14, tallyY, mono(600, 12), "#000000", "center");
+    text(item.label, edge + 44, tallyY, sans(500, 15), CARD.text);
+    text(`${item.count}`, leftEnd, tallyY, mono(600, 15), CARD.text, "right");
     tallyY += 28;
-    if (tallyY > leftY + leftH - 16) break;
+    if (tallyY > height - 32) break;
   }
-  ctx.restore();
+  line(524, 216, 524, height - 48);
 
-  // 4. Right Bento Top: Advantage Flow Curve (Eval Curve)
-  const rightX = 512;
-  const rightY = 190;
-  const rightW = width - rightX - 48;
-  const curveH = 240;
+  // Right column: evaluation over the game
+  const graphX = 560;
+  const graphW = right - graphX;
+  const graphTop = 252;
+  const graphH = 188;
+  const midY = graphTop + graphH / 2;
+  text("Evaluation", graphX, 228, sans(500, 15), CARD.muted);
+  text("White above the line, Black below", right, 228, sans(400, 13), CARD.muted, "right");
+  line(graphX, midY, right, midY);
 
-  ctx.save();
-  ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
-  ctx.lineWidth = 1;
-  roundRect(ctx, rightX, rightY, rightW, curveH, 12);
-  ctx.fill();
-  ctx.stroke();
-
-  // Curve Header
-  ctx.font = "700 13px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "#a3a3a3";
-  ctx.fillText("EVALUATION FLOW", rightX + 24, rightY + 36);
-
-  ctx.font = "600 12px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillStyle = "#38bdf8";
-  ctx.textAlign = "right";
-  ctx.fillText("▲ White Advantage  •  ▼ Black Advantage", rightX + rightW - 24, rightY + 36);
-
-  // Graph area inside box
-  const graphPadX = 32;
-  const graphPadY = 56;
-  const graphW = rightW - graphPadX * 2;
-  const graphH = curveH - graphPadY - 24;
-  const midY = rightY + graphPadY + graphH / 2;
-
-  // Midline (0.00 equal eval)
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
-  ctx.setLineDash([4, 4]);
-  ctx.beginPath();
-  ctx.moveTo(rightX + graphPadX, midY);
-  ctx.lineTo(rightX + graphPadX + graphW, midY);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Draw eval line and fill
   const n = data.evalScores.length;
   if (n > 1) {
     const pts = data.evalScores.map((score, i) => {
-      const x = rightX + graphPadX + (i / (n - 1)) * graphW;
+      const x = graphX + (i / (n - 1)) * graphW;
       const y = midY - (score / 8) * (graphH / 2);
-      return { x, y: Math.max(rightY + graphPadY, Math.min(rightY + graphPadY + graphH, y)) };
+      return { x, y: Math.max(graphTop, Math.min(graphTop + graphH, y)) };
     });
+    const area = (fill: string, clamp: (y: number) => number) => {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(pts[0]!.x, midY);
+      for (const p of pts) ctx.lineTo(p.x, clamp(p.y));
+      ctx.lineTo(pts[pts.length - 1]!.x, midY);
+      ctx.closePath();
+      ctx.fill();
+    };
+    area(CARD.whiteSide, (y) => Math.min(midY, y));
+    area(CARD.blackSide, (y) => Math.max(midY, y));
 
-    // Fill White advantage (above midline)
-    const whiteGrad = ctx.createLinearGradient(0, rightY + graphPadY, 0, midY);
-    whiteGrad.addColorStop(0, "rgba(34, 211, 238, 0.35)");
-    whiteGrad.addColorStop(1, "rgba(34, 211, 238, 0.02)");
-    ctx.fillStyle = whiteGrad;
-    ctx.beginPath();
-    ctx.moveTo(pts[0]!.x, midY);
-    for (const p of pts) ctx.lineTo(p.x, Math.min(midY, p.y));
-    ctx.lineTo(pts[pts.length - 1]!.x, midY);
-    ctx.closePath();
-    ctx.fill();
-
-    // Fill Black advantage (below midline)
-    const blackGrad = ctx.createLinearGradient(0, midY, 0, rightY + graphPadY + graphH);
-    blackGrad.addColorStop(0, "rgba(229, 57, 53, 0.02)");
-    blackGrad.addColorStop(1, "rgba(229, 57, 53, 0.3)");
-    ctx.fillStyle = blackGrad;
-    ctx.beginPath();
-    ctx.moveTo(pts[0]!.x, midY);
-    for (const p of pts) ctx.lineTo(p.x, Math.max(midY, p.y));
-    ctx.lineTo(pts[pts.length - 1]!.x, midY);
-    ctx.closePath();
-    ctx.fill();
-
-    // Advantage Curve Stroke
-    ctx.strokeStyle = "#22d3ee";
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = CARD.text;
+    ctx.lineWidth = 2;
     ctx.lineJoin = "round";
     ctx.beginPath();
     pts.forEach((p, i) => {
@@ -397,53 +290,19 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
     });
     ctx.stroke();
   }
-  ctx.restore();
+  line(graphX, 472, right, 472);
 
-  // 5. Right Bento Bottom: Key Turning Point
-  const turnY = rightY + curveH + 18;
-  const turnH = leftH - curveH - 18;
-
-  ctx.save();
-  ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
-  ctx.lineWidth = 1;
-  roundRect(ctx, rightX, turnY, rightW, turnH, 12);
-  ctx.fill();
-  ctx.stroke();
-
+  // The one moment worth looking at
   if (data.highlightMoment) {
     const hm = data.highlightMoment;
-    // Badge
-    ctx.font = "800 12px 'IBM Plex Mono', monospace";
-    ctx.fillStyle = hm.color;
-    ctx.fillText(hm.badge.toUpperCase(), rightX + 24, turnY + 34);
-
-    // Move Notation
-    ctx.font = "900 22px 'IBM Plex Mono', monospace";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(hm.moveNotation, rightX + 24, turnY + 70);
-
-    // Headline
-    ctx.font = "600 15px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillStyle = "#d2d2d2";
-    ctx.fillText(hm.headline, rightX + 24, turnY + 104);
+    const moment = cardMoment(hm.headline);
+    text(moment.label, graphX, 508, sans(500, 15), CARD.muted);
+    text(hm.moveNotation, graphX, 556, mono(600, 28), hm.color);
+    text(moment.text, graphX, 592, sans(400, 18), CARD.text);
   } else {
-    ctx.font = "700 13px 'IBM Plex Mono', monospace";
-    ctx.fillStyle = "#a3a3a3";
-    ctx.fillText("KEY MOMENTS", rightX + 24, turnY + 34);
-
-    ctx.font = "500 15px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillStyle = "#737373";
-    ctx.fillText("Even game throughout with balanced accuracy from both players.", rightX + 24, turnY + 74);
+    text("Turning point", graphX, 508, sans(500, 15), CARD.muted);
+    text("No single move swung this game.", graphX, 548, sans(400, 18), CARD.text);
   }
-  ctx.restore();
-
-  // 6. Footer tag
-  ctx.save();
-  ctx.font = "500 12px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "#555555";
-  ctx.textAlign = "center";
-  ctx.fillText("Chegga Web Studio  •  Free, Private, Open Source Chess Intelligence", width / 2, height - 28);
   ctx.restore();
 }
 

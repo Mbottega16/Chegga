@@ -122,7 +122,7 @@ let canvas: HTMLCanvasElement | null = null;
 let particles: Particle[] = [];
 let rafId = 0;
 
-const CONFETTI_COLORS = ["#e3a857", "#4ade80", "#63b3ed", "#f2a13f", "#f2555a", "#ffffff"];
+const CONFETTI_COLORS = ["#e3a857", "#ededed", "#a3a3a8"];
 
 function ensureCanvas(): HTMLCanvasElement {
   if (!canvas) {

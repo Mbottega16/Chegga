@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildShareCardData, drawShareCard, type ShareCardData } from "../../src/shareCard";
+import { buildShareCardData, cardMoment, drawShareCard } from "../../src/shareCard";
 import { buildReview } from "../../src/gameReview";
 import { move } from "./_factories";
 
@@ -98,5 +98,42 @@ describe("buildShareCardData", () => {
     expect(calls).toContain("fillRect");
     expect(calls).toContain("fillText");
     expect(calls).toContain("stroke");
+  });
+
+  it("draws a flat card: no gradient, no neon, plain wording, losses in pawns", () => {
+    const data = buildShareCardData(buildReview(PGN, GRADES, "white"));
+    const written: string[] = [];
+    const colors: string[] = [];
+    let gradients = 0;
+    const state: Record<string, unknown> = {};
+    const mockCtx = new Proxy(state, {
+      get: (target, key: string) => {
+        if (key === "createLinearGradient" || key === "createRadialGradient") {
+          return () => { gradients += 1; return { addColorStop: () => {} }; };
+        }
+        if (key === "fillText") return (value: string) => written.push(value);
+        if (key === "measureText") return () => ({ width: 100 });
+        return key in target ? target[key] : () => {};
+      },
+      set: (target, key: string, value) => {
+        if (key === "fillStyle" || key === "strokeStyle") colors.push(String(value));
+        target[key] = value;
+        return true;
+      },
+    }) as unknown as CanvasRenderingContext2D;
+
+    drawShareCard(mockCtx, data, 1200, 675);
+    const copy = written.join("\n");
+    expect(gradients).toBe(0);
+    expect(colors.join(" ")).not.toMatch(/#22d3ee|#38bdf8|#a855f7|#ec4899|34, 211, 238/i);
+    expect(copy).toContain("Game review");
+    expect(copy).toMatch(/Average loss [\d.]+ pawns? a move/);
+    expect(copy).not.toMatch(/BROADCAST|Centipawn|Open Source Chess Intelligence/i);
+  });
+
+  it("turns a nested turning-point headline into a label and a sentence", () => {
+    expect(cardMoment("Turning Point (Blunder (positional))")).toEqual({ label: "Turning point", text: "Blunder (positional)" });
+    expect(cardMoment("Turning Point (2.3 pawns)")).toEqual({ label: "Turning point", text: "A swing of 2.3 pawns" });
+    expect(cardMoment("Brilliant Move")).toEqual({ label: "Key move", text: "Brilliant Move" });
   });
 });

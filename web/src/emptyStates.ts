@@ -270,11 +270,11 @@ export function emptyFor(sectionId: string): boolean {
     output.innerHTML = `<div class="empty-state">
       <div class="empty-state-graphic" aria-hidden="true">
         <svg viewBox="0 0 120 48" width="110" height="44" fill="none" aria-hidden="true" focusable="false">
-          <rect x="4" y="4" width="40" height="40" rx="6" fill="#141b27" stroke="#2a3548" stroke-width="1.4"/>
-          <circle cx="24" cy="24" r="12" stroke="#22d3ee" stroke-width="3" stroke-dasharray="48 28" stroke-linecap="round"/>
-          <rect x="54" y="10" width="56" height="7" rx="3.5" fill="#232c3d"/>
-          <rect x="54" y="22" width="40" height="6" rx="3" fill="#1b2230"/>
-          <rect x="54" y="33" width="48" height="6" rx="3" fill="#1b2230"/>
+          <rect x="4" y="4" width="40" height="40" rx="6" style="fill:var(--panel);stroke:var(--border-strong)" stroke-width="1.4"/>
+          <circle cx="24" cy="24" r="12" style="stroke:var(--accent)" stroke-width="3" stroke-dasharray="48 28" stroke-linecap="round"/>
+          <rect x="54" y="10" width="56" height="7" rx="3.5" style="fill:var(--border-strong)"/>
+          <rect x="54" y="22" width="40" height="6" rx="3" style="fill:var(--border)"/>
+          <rect x="54" y="33" width="48" height="6" rx="3" style="fill:var(--border)"/>
         </svg>
       </div>
       <p class="empty-state-line">${shortLine}</p>
