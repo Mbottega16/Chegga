@@ -124,6 +124,9 @@ export function refreshLabStatus(): void {
     const text = ready ? (notes.get(t.id) ?? "Ready") : needsLine(t.needs, dataState);
     if (el.textContent !== text) el.textContent = text;
     el.dataset.ready = String(ready);
+    // "Ready" is the normal state. Printed on most tiles it says nothing, so
+    // only counts and "needs" lines show; screen readers still get the word.
+    el.dataset.plain = String(ready && !notes.has(t.id));
   }
   syncNeedsNote();
 }

@@ -122,3 +122,17 @@ test("effects are over within 300ms and a key press clears them early", async ({
   await page.keyboard.press("Shift");
   expect(await page.locator("#juice-confetti").count()).toBe(0);
 });
+
+test("the Lab shows a status only when it says something", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#splash")).toHaveCount(0, { timeout: 30_000 });
+  await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+  await page.goto("/#lab-section");
+  const statuses = page.locator(".lab-tile-status");
+  await expect(statuses.filter({ hasText: /^\d+ positions$/ }).first()).toBeAttached({ timeout: 30_000 });
+  const shown = await statuses.evaluateAll((els) =>
+    els.filter((el) => (el as HTMLElement).getBoundingClientRect().width > 1).map((el) => el.textContent),
+  );
+  expect(shown.length).toBeGreaterThan(0);
+  expect(shown).not.toContain("Ready");
+});
