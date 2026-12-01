@@ -221,12 +221,6 @@ textarea,
 .juice-banner-in {
   transform: none;
 }
-/* With the sample-data strip showing, the banner starts below it. */
-@media (min-width: 601px) {
-  body:has(#demo-banner:not([style*="display: none"])) #juice-banner-host {
-    top: 64px;
-  }
-}
 .juice-banner {
   opacity: 0;
   transition: opacity 200ms ease-out;

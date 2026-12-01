@@ -19,6 +19,14 @@ This repo is public, so private planning notes stay in the owner's vault, not he
 
 ---
 
+## 2026-11-29 — Anti-slop polish pass and background-sync fix, pushed live
+*PC · Claude · 2026-11-27 to 11-29 · commits include `2dc5acc`, `f75b563`*
+- **Changed:** IBM Plex self-hosted, 7-step type scale, neutral black chrome, ink accent, no emoji or glows, flat review panel, Studio Lab as grouped lists, costs in pawns, turning point only on a 20-point swing, design lint in `verify` and pre-push. Emerald, ruby, amethyst and cyan accents removed; a new storage key put every visitor on ink. `sw.js` opens whatever IndexedDB version the app made; cache `chegga-cache-v4`.
+- **Why:** owner: "pc build plus the sync fix, and push it live".
+- **Fixed on the way (both caused by the pass):** "Connected as X" showed before a sync succeeded; achievement banners covered the review's step buttons.
+- **Verified:** Vitest 461/461, build and lint clean; Playwright desktop + phone (119, 5 skipped) before the last small edits, 83 on the final build; WebKit 33 on four specs before the sync fix; axe contrast 0 failures. With 2 workers on the PC, engine tests time out from low memory.
+- **Left open:** owner's look at the live site; real-phone check; closed-app sync not proven on a real device; merge the accounts backend or not.
+
 ## 2026-11-27 — Studio Lab launched; "merge everything"
 *PC · Claude · commits `426a8f8`…`8cbee72`, `ad6545a`…`9801eb3`*
 - **Changed:** every "Coming soon" feature launched as the **Studio Lab** (`#lab-section`): 19 tools in four groups, one at a time at its own address (`#open=<card id>`), with a "needs data" note. New: **Tactical motifs**, **Blunder DNA**, **Time trouble**. Merged two held crew branches: 429 backoff with jitter (`backoff.ts`; its fetch call broke every Chess.com request in browsers, fixed in `1550cb4`), and the coaching voice guide as `docs/coaching-voice.md`.

@@ -51,17 +51,17 @@ Chegga was consolidated on 2026-08-28 so that `web/` is the entire product. On 2
 | File / Group | Responsibility |
 |---|---|
 | `DESIGN.md`, `polish.css`, `scripts/design-lint.mjs`, `scripts/shots.mjs` | The design system (tokens, type scale, rules), the polish pass's rules (loaded last), the lint that keeps the counts down, and before/after screenshots at 390 / 1366 / 1920 px. |
-| `main.ts`, `heroArt.ts` | Broadcast Studio `1360px` split-stage shell, SVG hero tactical showcase (`heroArt.ts`), reactive `--stage-aura` board lighting, `⚙ Settings` popover drawer, and sticky mode dock. |
+| `main.ts`, `heroArt.ts` | Broadcast Studio `1360px` split-stage shell, SVG hero tactical showcase (`heroArt.ts`), `⚙ Settings` popover drawer, and sticky mode dock. |
 | `labTools.ts`, `labView.ts`, `lab.css` | The Studio Lab: the tool list (19 tools in four groups, one entry per card: name = the card's `<h2>`, what it needs), and one open tool at a time. `studioMenu.ts`'s `showViewFor()` sets the lab's `data-tool`; every route into a tool passes through it. Tiles are links (`#open=<card id>`), so Back closes a tool. |
 | `tacticalMotifs.ts`, `blunderDnaProfile.ts`, `clockLeaks.ts` (+ `*View.ts`, `labFormat.ts`) | The three lab tools that read stored analysis: mistakes sorted by tactic (with Lichess themes to train each), where mistakes cluster (piece, phase, score, clock), and how the clock changes move quality (bands, time spent, games lost on time). Plain counting, no engine calls. |
-| `playBoard.ts` | 2D interactive chessboard, drag/tap move input, keyboard arrow/ARIA navigation (`9297dc9`), candidate move heatmaps & flowing trails (`9f20294`), stepped reticles & NAG glyph badges (`7846a03`). |
+| `playBoard.ts` | 2D interactive chessboard, drag/tap move input, keyboard arrow/ARIA navigation (`9297dc9`), candidate move heatmaps & move trails (`9f20294`), stepped reticles & NAG glyph badges (`7846a03`). |
 | `board3d.ts` | Three.js 360° 3D board (`LatheGeometry` Staunton pieces, orbit/pinch zoom, full-screen overlay, shared CSS theme variables). |
 | `engine.ts`, `engineAnalysis.ts` | Web Worker Stockfish UCI bridge (depth 14, MultiPV 3 candidate lines, lazy WASM initialization). |
-| `gameReview.ts`, `gameReviewView.ts` | Turn-by-turn review timeline, broadcast classification banner, glowing SVG evaluation curve with time-trouble heat bands & scrubbing (`8f5c65b`, `c98ab4a`), PGN + NAG export & shareable summary cards (`f6042de`). |
+| `gameReview.ts`, `gameReviewView.ts` | Turn-by-turn review timeline, broadcast classification banner, SVG evaluation curve with time-trouble heat bands & scrubbing (`8f5c65b`, `c98ab4a`), PGN + NAG export & shareable summary cards (`f6042de`). |
 | `gamePicker.ts`, `gamePickerView.ts`, `miniBoardSvg.ts`, `opponentAvatars.ts` | Visual card picker with 8×8 SVG mini-board position previews (`miniBoardSvg.ts`), result/status badges, 5-pip Leitner mastery meters on Saved Positions, and instant demo dataset (`b540947`). The last-10 list shows each Chess.com opponent's profile picture (`opponentAvatars.ts`), initials otherwise. |
 | `todayView.ts`, `profileView.ts`, `emptyStates.ts` | SVG circular daily training ring (`todayView.ts`), radial move-quality donut chart + 2×2 bento analytics (`profileView.ts`), and graphic SVG empty-state illustrations (`emptyStates.ts`). |
 | `moveExplanation.ts`, `classificationColors.ts` | Rule-based tactical explanations (forks, pins, hanging pieces — no LLM API cost) and colorblind-safe move classification palette (Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss, Blunder). |
-| `juice.ts`, `soundEffects.ts` | Particle bursts, celebration overlays, and synthesized Web Audio tactile clicks/chimes. |
+| `juice.ts`, `soundEffects.ts` | End-of-flow confetti (under 300 ms), achievement banner, and synthesized Web Audio clicks/chimes. |
 | `siteSync.ts`, `syncService.ts`, `lichessClient.ts` | Incremental, rate-limited game fetchers for Chess.com Published-Data API and Lichess API. |
 | `savedPuzzles.ts`, `puzzleTrainer.ts`, `db.ts` | IndexedDB persistence (`db.ts`, full JSON import/export), blunder-to-puzzle extraction, and Leitner 5-box spaced-repetition mastery (`c98ab4a`). |
 
@@ -75,7 +75,7 @@ Run from `web/` (or use root `npm test` / `npm run build` which proxy to `web/`)
 
 ```powershell
 cd web
-npm test               # Vitest unit suite (447 tests) — MUST pass before any commit
+npm test               # Vitest unit suite (466 tests) — MUST pass before any commit
 npm run build          # TypeScript typecheck (tsc) + Vite production build
 npm run test:smoke     # Playwright E2E smoke suite (review picker, tutorial, sync, mobile)
 npm run lint:design    # design budgets (fonts, emoji, type scale, glows, raw colors) — in pre-push
@@ -120,16 +120,17 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-11-27 to 11-29, PC, Claude):** the anti-slop polish pass, plus the Mac's background-sync fix. The owner said "pc build plus the sync fix, and push it live" (2026-11-29).
-  - IBM Plex self-hosted, 7-step type scale, neutral black chrome, ink accent, no emoji or glows, flat review panel, Studio Lab as grouped lists, costs in pawns, turning point only on a 20-point swing, design lint in `verify` and pre-push.
-  - Accents: emerald, ruby, amethyst and cyan are gone, and the new storage key puts every visitor on ink.
-  - Fixed on the way, both caused by this pass: "Connected as X" showed before a sync succeeded (`2dc5acc`), and achievement banners covered the review's step buttons.
-- **Current State:** Vitest 461/461; build and lint clean. Playwright, one worker: the full desktop + phone run passed (119, 5 skipped) before the last small edits; on the final build 83 passed (smoke, lichess, studio-layout, review-picker, tutorial). WebKit 33 passed on four specs, before the sync fix. axe contrast: 0 failures on review and lab, in dark, light and OLED. With 2 workers on the PC the engine tests time out from low memory.
-  - `sw.js` now opens whatever IndexedDB version the app made (`f75b563`, from the Mac's `05d89a9`); its cache is `chegga-cache-v4`. Closed-app sync has a unit test; it is not yet proven on a real device.
-  - `origin/polish-2026-11-29` (Mac) is superseded. Do not merge it: it still has the navy and gold palette.
-  - On a phone the achievement banner still covers a list for 4 seconds (taps pass through).
+- **Last Worked On (2026-12-01, Mac, Claude):** the final design pass (design, motion and copy only). Full record: [`FINAL-PASS-REPORT.md`](FINAL-PASS-REPORT.md).
+  - Flat surfaces, two radii, 4px grid, no gradients, blur or neon. Nothing animates on moves, board taps or review stepping; other CSS motion is under 300 ms. Review finish line. Share card and social image redrawn.
+  - Logo proposal in `proposals/logo/` (live logo unchanged). pixelfx: not used.
+- **Current State:** these commits are local on `main`, **not pushed** (a push deploys the live site). Vitest 466/466; build and design lint clean; Playwright desktop + phone + WebKit 195 passed, 9 skipped (3 workers, Mac). Audit score 27 → 64; the 85 target was not reached, and the five remaining findings are justified in the report.
+  - **Bug, not fixed:** the share card's accuracy (`accuracyFromCpLoss`) disagrees with the review's (`gameAccuracy`): 62.4 vs 86.1 on one sample game. Insights uses the older formula too; the card falls back to 85 when no move is scored.
+  - `main.ts` still sets `--stage-aura`, which no CSS reads.
+  - `sw.js` closed-app sync is not yet proven on a real device. Do not merge `origin/polish-2026-11-29` (old palette).
+  - On a phone the achievement banner covers a list for 4 seconds (taps pass through).
 - **Next Up:**
-  1. Owner: look at the live site; say if the look is right.
-  2. Real-phone check, with the vault's `plans/chegga-phone-checklist-2026-11-29.md` (not done before going live).
-  3. Owner: merge the accounts backend or not?
-  4. `REQUIREMENTS.md` work, in the order `PLAN.md` sets.
+  1. Owner: answer the report's five decisions, then say whether to push (deploy).
+  2. Fix the share card accuracy.
+  3. Real-phone check, with the vault's `plans/chegga-phone-checklist-2026-11-29.md`.
+  4. Owner: merge the accounts backend or not?
+  5. `REQUIREMENTS.md` work, in the order `PLAN.md` sets.
