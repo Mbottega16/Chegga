@@ -3,6 +3,7 @@
 // trainer uses (Puzzle[]), annotated with the opponent's real rating and
 // redeemed-state. Actions are handled by main.ts via data-attributes.
 
+import { iconCheck } from "./icons";
 import type { Puzzle } from "./puzzleTrainer";
 
 function esc(s: string): string {
@@ -28,7 +29,7 @@ export function renderRedemptionList(rows: RedemptionRow[], activeId: string | n
       const isActive = p.id === activeId;
       const tag = p.blunderTag ? p.blunderTag.replace(/_/g, " ") : p.classification;
       const action = r.redeemed
-        ? `<span class="today-check">✓ redeemed</span>`
+        ? `<span class="today-check">${iconCheck} Redeemed</span>`
         : `<button type="button" class="redeem-btn" data-redeem-id="${esc(p.id)}">${isActive ? "Loaded ↓" : "Redeem"}</button>`;
       return `
         <li class="redeem-row${r.redeemed ? " today-item-done" : ""}${isActive ? " redeem-row-active" : ""}">

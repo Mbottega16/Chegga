@@ -597,3 +597,18 @@ button.motif-row[aria-pressed="true"] {
     margin-top: 4px;
   }
 }
+
+/* A lab board is sized to the window's height too, so on a 768px laptop the
+   answer feedback sits beside the board and not under the fold. */
+@media (min-width: 1041px) {
+  #lab-view > section.lab-tool-card .play-layout {
+    --sq: clamp(48px, calc((100vh - 232px) / 8), 84px);
+  }
+  #lab-view > section.lab-tool-card .play-layout .play-board {
+    grid-template-columns: repeat(8, var(--sq));
+    grid-template-rows: repeat(8, var(--sq));
+  }
+  #lab-view > section.lab-tool-card .play-layout .play-piece {
+    font-size: calc(var(--sq) * 0.69);
+  }
+}

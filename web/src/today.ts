@@ -8,6 +8,8 @@
 // the set is stable across reloads within a day and regenerates at local
 // midnight.
 
+import { describeThemes } from "./curatedPuzzles";
+
 const KEY = "chegga-web:today:";
 const STREAK_KEY = "chegga-web:today-streak:";
 
@@ -73,13 +75,13 @@ export interface BuildTodayInput {
 export function buildToday(input: BuildTodayInput): TodayState {
   const themes = input.focusThemes.length ? input.focusThemes : ["fork", "pin", "hangingPiece"];
   const themedLabel = input.focusThemes.length
-    ? `${input.focusThemes.length === 1 ? "Theme" : "Themes"}: ${input.focusThemes.join(", ")}`
+    ? `${input.focusThemes.length === 1 ? "Theme" : "Themes"}: ${describeThemes(input.focusThemes.join(" ")) || input.focusThemes.join(", ")}`
     : "Mixed tactics";
 
   const items: TodayItem[] = [];
 
   if (input.hasAnalyzedGames) {
-    items.push({ kind: "themed", label: `3 themed puzzles — ${themedLabel}`, target: 3, done: 0, themes, ratingMin: input.ratingMin, ratingMax: input.ratingMax });
+    items.push({ kind: "themed", label: `3 themed puzzles. ${themedLabel}`, target: 3, done: 0, themes, ratingMin: input.ratingMin, ratingMax: input.ratingMax });
     if (input.dueReviewCount > 0) {
       const t = Math.min(2, input.dueReviewCount);
       items.push({ kind: "review", label: `${t} spaced-repetition review${t > 1 ? "s" : ""} from your own blunders`, target: t, done: 0 });
@@ -88,7 +90,7 @@ export function buildToday(input: BuildTodayInput): TodayState {
       items.push({ kind: "redemption", label: "Redeem 1 past loss", target: 1, done: 0 });
     }
   } else {
-    items.push({ kind: "themed", label: `5 themed puzzles — ${themedLabel}`, target: 5, done: 0, themes, ratingMin: input.ratingMin, ratingMax: input.ratingMax });
+    items.push({ kind: "themed", label: `5 themed puzzles. ${themedLabel}`, target: 5, done: 0, themes, ratingMin: input.ratingMin, ratingMax: input.ratingMax });
   }
 
   return { date: todayLocalDate(), items, streakCounted: false };

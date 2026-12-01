@@ -3340,7 +3340,7 @@ async function verifyEngine() {
   await engine.waitFor("isready", (line) => line.trim() === "readyok");
   engine.send("position startpos");
   const best = await engine.waitFor("go depth 10", (line) => line.startsWith("bestmove"), 20000);
-  engineLog.textContent = `✓ engine ok — ${best}`;
+  engineLog.textContent = `engine ok: ${best}`;
   engine.terminate();
 }
 
@@ -3350,13 +3350,13 @@ async function verifyDb() {
   const expected = ["games", "moveAnalysis", "syncState"].sort();
   dbLog.textContent =
     JSON.stringify(stores) === JSON.stringify(expected)
-      ? `✓ db ok — stores: ${stores.join(", ")}`
-      : `✗ store mismatch: ${stores.join(", ")}`;
+      ? `db ok, stores: ${stores.join(", ")}`
+      : `store mismatch: ${stores.join(", ")}`;
   db.close();
 }
 
-verifyEngine().catch((err) => (engineLog.textContent = `✗ engine failed: ${err.message ?? err}`));
-verifyDb().catch((err) => (dbLog.textContent = `✗ db failed: ${err.message ?? err}`));
+verifyEngine().catch((err) => (engineLog.textContent = `engine failed: ${err.message ?? err}`));
+verifyDb().catch((err) => (dbLog.textContent = `db failed: ${err.message ?? err}`));
 
 // --- Phase 1: sync ---
 
@@ -3371,7 +3371,7 @@ function setHeaderSyncStatus(state: "idle" | "syncing" | "done" | "error") {
   if (state === "syncing") {
     headerSyncLabel.textContent = "Syncing…";
   } else if (state === "done") {
-    headerSyncLabel.textContent = "Synced ✓";
+    headerSyncLabel.textContent = "Synced";
     window.setTimeout(() => {
       if (headerSyncBtn.dataset.syncState === "done") {
         headerSyncBtn.dataset.syncState = "idle";
@@ -4960,7 +4960,7 @@ function updatePuzzleStreakDisplay() {
   const streak = getStreak(currentUsername);
   const progress = getProgress(currentUsername);
   const solvedCount = Object.values(progress).filter((p) => p.solved).length;
-  puzzleStreakEl.textContent = `${streak.currentStreak}-day streak (best ${streak.bestStreak}) — ${solvedCount}/${currentPuzzles.length} solved`;
+  puzzleStreakEl.textContent = `${streak.currentStreak}-day streak (best ${streak.bestStreak}) · ${solvedCount}/${currentPuzzles.length} solved`;
 }
 
 function pickPuzzle(): Puzzle | null {
@@ -5026,8 +5026,8 @@ function loadPuzzle() {
       setStatus(
         puzzleProgressEl,
         correct
-          ? `✓ Correct — ${activePuzzle.bestMoveSan} was the move.${puzzleWhy(activePuzzle)}`
-          : `✗ Not quite. You played ${activePuzzle.playedSan}; the engine's move was ${activePuzzle.bestMoveSan}.${puzzleWhy(activePuzzle)}`,
+          ? `Correct. ${activePuzzle.bestMoveSan} was the move.${puzzleWhy(activePuzzle)}`
+          : `Not quite. You played ${activePuzzle.playedSan}; the engine's move was ${activePuzzle.bestMoveSan}.${puzzleWhy(activePuzzle)}`,
         correct ? "ok" : "error",
       );
       if (correct) {
@@ -5047,7 +5047,7 @@ function loadPuzzle() {
   puzzleBoard.reset(puzzle.sideToMove, puzzle.fenBefore);
   setStatus(
     puzzleStatus,
-    `${puzzle.difficulty.toUpperCase()} — find the best move for ${puzzle.sideToMove} (you lost ${pawnsText(puzzle.centipawnLoss)} here in the real game).`,
+    `${puzzle.difficulty[0].toUpperCase()}${puzzle.difficulty.slice(1)} puzzle: find the best move for ${puzzle.sideToMove}. You lost ${pawnsText(puzzle.centipawnLoss)} here in the real game.`,
   );
   puzzleProgressEl.textContent = "";
 }
@@ -5236,7 +5236,7 @@ function onLichessMove(uci: string) {
     playFailSound();
     floatText(lichessRatingReadout, `${st.rating - before}`, "bad");
     const wantSan = sanForLine(lcPuzzle.fen, moves.slice(0, lcSolIdx), expected);
-    setStatus(lichessProgressEl, `✗ ${wantSan} was the move. Puzzle rating ${st.rating}.${describeThemes(lcPuzzle.themes) ? ` (${describeThemes(lcPuzzle.themes)})` : ""}`, "error");
+    setStatus(lichessProgressEl, `${wantSan} was the move. Puzzle rating ${st.rating}.${describeThemes(lcPuzzle.themes) ? ` (${describeThemes(lcPuzzle.themes)})` : ""}`, "error");
     onThemedPuzzleResolved(false);
     return;
   }
@@ -5260,7 +5260,7 @@ function onLichessMove(uci: string) {
     if (lcCombo === 3 || lcCombo === 5 || lcCombo === 10) {
       floatText(lcBoardWrapEl, `${lcCombo} in a row!`, "gold");
     }
-    setStatus(lichessProgressEl, `✓ Solved! Puzzle rating ${st.rating}.${lcCombo >= 2 ? ` ${lcCombo} in a row.` : ""}${describeThemes(lcPuzzle.themes) ? ` (${describeThemes(lcPuzzle.themes)})` : ""}`, "ok");
+    setStatus(lichessProgressEl, `Solved. Puzzle rating ${st.rating}.${lcCombo >= 2 ? ` ${lcCombo} in a row.` : ""}${describeThemes(lcPuzzle.themes) ? ` (${describeThemes(lcPuzzle.themes)})` : ""}`, "ok");
     onThemedPuzzleResolved(true);
     return;
   }
@@ -5269,7 +5269,7 @@ function onLichessMove(uci: string) {
   lcBoard.applyMove(moves[lcSolIdx]);
   lcSolIdx += 1;
   lcBoard.setLocked(false);
-  setStatus(lichessProgressEl, "✓ Keep going…", "ok");
+  setStatus(lichessProgressEl, "Right so far. Keep going…", "ok");
 }
 
 /** Entry point for "practice this" buttons elsewhere (PK taxonomy nodes):
@@ -5339,7 +5339,7 @@ async function onRedemptionMove(uci: string) {
       shake(redemptionWrapEl);
       flash(redemptionWrapEl, "bad");
       playFailSound();
-      setStatus(redemptionProgressEl, `✗ Not the move — the engine played ${p.bestMoveSan}. Load it again to retry.`, "error");
+      setStatus(redemptionProgressEl, `Not the move. The engine played ${p.bestMoveSan}. Load it again to retry.`, "error");
       return;
     }
     redemptionFirstMoveDone = true;
@@ -5359,7 +5359,7 @@ async function onRedemptionMove(uci: string) {
       flash(redemptionWrapEl, "good");
       playSuccessSound();
     }
-    setStatus(redemptionProgressEl, `✓ Redeemed — ${p.bestMoveSan}. Now play it out against the bot.`, "ok");
+    setStatus(redemptionProgressEl, `Redeemed with ${p.bestMoveSan}. Now play it out against the bot.`, "ok");
     renderRedemptionSection();
     await maybePlayRedemptionBot();
     return;
@@ -5647,7 +5647,7 @@ function answerVision(guessHanging: boolean) {
   const correct = guessHanging === actuallyHanging;
   setStatus(
     visionStatus,
-    `${correct ? "✅ Correct" : "❌ Not quite"} — ${chess.turn() === "w" ? "White" : "Black"} ${actuallyHanging ? "does" : "does not"} have something hanging.`,
+    `${correct ? "Correct" : "Not quite"}. ${chess.turn() === "w" ? "White" : "Black"} ${actuallyHanging ? "does" : "does not"} have something hanging.`,
     correct ? "ok" : "error",
   );
 }
@@ -5751,13 +5751,13 @@ analyzeForm.addEventListener("submit", async (e) => {
 
   try {
     const moves = await (window as any).__cheggaAnalyzePgn(pgn);
-    analyzeLog.textContent = `✅ ${moves.length} moves analyzed.\n${JSON.stringify(moves, null, 2)}`;
+    analyzeLog.textContent = `${moves.length} moves analyzed.\n${JSON.stringify(moves, null, 2)}`;
     // Any analyzed PGN can be reviewed, not just a finished bot game --
     // same review, same board. This is also the path a synced Chess.com
     // game will take once there's a game picker to open one from.
     openReviewForPgn(pgn, moves, "white");
   } catch (err: any) {
-    analyzeLog.textContent = `❌ ANALYSIS FAILED: ${err.message ?? err}`;
+    analyzeLog.textContent = `Analysis failed: ${err.message ?? err}`;
   } finally {
     analyzeBtn.disabled = false;
   }

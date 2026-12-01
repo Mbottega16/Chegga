@@ -2352,7 +2352,10 @@ input[type="range"] {
   background: var(--accent-strong);
 }
 .today-check {
-  color: #4ade80;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--win);
   font-weight: 600;
   font-size: var(--fs-base);
   white-space: nowrap;
@@ -2863,7 +2866,7 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
 
 /* The "-> do this" jump under a diagnostic card (blunder rate, convert
    the win, ...). Same affordance as the growth-card jump buttons. */
-.card-action { margin: 16px 0 0; }
+.card-action { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
 .card-action button {
   background: var(--accent-wash);
   color: var(--accent-strong);

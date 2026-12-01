@@ -7,7 +7,7 @@
 // from the network or the viewer (usernames, opening names, saved moves)
 // are escaped.
 
-import { iconClose } from "./icons";
+import { iconCheck, iconClock, iconClose, iconPlay } from "./icons";
 import type { PickerCard, PickerFilter } from "./gamePicker";
 import type { SavedPuzzleRecord } from "./db";
 import { describeSavedPuzzle, isDueForReview, describeSpacedBox } from "./savedPuzzles";
@@ -50,7 +50,7 @@ function renderCard(card: PickerCard, busyId: string | null): string {
     .join(" · ");
   const preview = extractPreviewFromPgn(card.pgn ?? "");
   const miniBoard = renderMiniBoardSvg(preview.fen, card.color, preview.lastMove);
-  const statusIcon = card.analyzed ? "✦" : busy ? "◌" : "▶";
+  const statusIcon = card.analyzed ? iconCheck : busy ? iconClock : iconPlay;
 
   return `<button type="button" class="${classes}" data-game-id="${esc(card.id)}" data-pgn="${esc(card.pgn ?? "")}" data-orientation="${card.color}" ${disabled ? "disabled" : ""}>
     <div class="picker-card-top">
