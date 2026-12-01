@@ -98,11 +98,14 @@ test.describe("Studio Lab", () => {
 test.describe("keyboard tabbing", () => {
   test("tabbing from the top of the page does not throw and reaches the sync form", async ({
     page,
+    browserName,
   }) => {
+    // Safari's Tab skips links and buttons; Option+Tab reaches everything.
+    const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
     const problems: string[] = [];
     page.on("pageerror", (e) => problems.push(e.message));
     await page.goto("/");
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     let reachedUsername = false;
     for (let i = 0; i < 40 && !reachedUsername; i++) {
       const id = await page.evaluate(() => document.activeElement?.id || "");
@@ -111,7 +114,7 @@ test.describe("keyboard tabbing", () => {
       // keyboard user opens it with Enter on the menu button, then goes on.
       else if (id === "studio-nav-toggle" && (await page.locator("#studio-nav-toggle").getAttribute("aria-expanded")) === "false")
         await page.keyboard.press("Enter");
-      else await page.keyboard.press("Tab");
+      else await page.keyboard.press(tab);
     }
     expect(reachedUsername, "Tab order never reached #username within 40 stops").toBe(true);
     expect(problems, problems.join("\n")).toEqual([]);
