@@ -1764,18 +1764,34 @@ input[type="range"] {
 
 /* ================= Insights ================= */
 
+/* Insights: a ruled list, not a stack of boxes. */
 .insights-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 .insight-item {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 8px 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
   font-size: var(--fs-base);
-  line-height: 1.5;
+  line-height: 1.6;
+}
+.insight-item:last-child {
+  border-bottom: 0;
+}
+.insight-lead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-top: 4px;
+  color: var(--muted);
+}
+.insight-num {
+  color: var(--text);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ================= Game patterns ================= */

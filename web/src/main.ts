@@ -4833,7 +4833,7 @@ function renderInsights(
 ) {
   const items: string[] = [];
 
-  items.push(`<div class="insight-item"><strong>Accuracy:</strong> ${accuracyFromCpLoss(profile.avgCentipawnLoss)}/100 average, across ${profile.gamesAnalyzed} analyzed games.</div>`);
+  items.push(`<div class="insight-item insight-lead"><span class="insight-num">${accuracyFromCpLoss(profile.avgCentipawnLoss)}</span> <span>average accuracy out of 100, across ${profile.gamesAnalyzed} analyzed games</span></div>`);
 
   const leak = leakHeadline(profile);
   if (leak) items.push(`<div class="insight-item">${leak.text}</div>`);
@@ -4850,7 +4850,7 @@ function renderInsights(
   if (opening) {
     const worstPos = worstPositionInOpening(games, ownMoves, opening.openingName);
     const actions = [
-      `<button type="button" data-practice-opening="${escAttr(opening.openingName)}">Practice this line</button>`,
+      `<button type="button" class="action-primary" data-practice-opening="${escAttr(opening.openingName)}">Practice this line</button>`,
       `<button type="button" data-open-games-opening="${escAttr(opening.openingName)}">See these games →</button>`,
       worstPos
         ? `<button type="button" data-review-worst-game="${escAttr(worstPos.gameId)}" data-review-worst-ply="${worstPos.ply}">Review the key position →</button>`
@@ -5437,9 +5437,9 @@ function renderAchievementsSection() {
     </div>`;
   }).join("");
   achievementsOutput.innerHTML = `
-    <p class="status-line">${unlocked.size}/${ACHIEVEMENTS.length} unlocked</p>
+    <p class="status-line">${unlocked.size} of ${ACHIEVEMENTS.length} earned</p>
     <div class="achv-grid">${grid}</div>`;
-  setLabToolNote("achievements", `${unlocked.size} of ${ACHIEVEMENTS.length} unlocked`);
+  setLabToolNote("achievements", `${unlocked.size} of ${ACHIEVEMENTS.length} earned`);
 }
 
 function refreshAchievements() {
@@ -5453,7 +5453,7 @@ function refreshAchievements() {
     if (a) window.setTimeout(() => achievementBanner(a.label, a.description), i * 350);
   });
   if (fresh.length > SHOWN) {
-    window.setTimeout(() => achievementBanner(`+${fresh.length - SHOWN} more unlocked`, "See the Achievements card"), SHOWN * 350);
+    window.setTimeout(() => achievementBanner(`+${fresh.length - SHOWN} more earned`, "See the Achievements card"), SHOWN * 350);
   }
   if (fresh.length) {
     confetti(null, 1.3);

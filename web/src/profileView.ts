@@ -7,6 +7,7 @@
 // exactly so a color means the same thing in both products), rebuilt here
 // in plain TS/DOM since this app has no React dependency.
 
+import { pawnsText } from "./labFormat";
 import type { ProfileSummary } from "./profileService";
 import type { StrengthEstimate } from "./strengthEstimate";
 import { CLASSIFICATION_ORDER, getClassColor } from "./classificationColors";
@@ -62,12 +63,12 @@ export function renderProfile(
 
   const phaseRows = ["opening", "middlegame", "endgame"]
     .filter((p) => p in profile.phaseAvgCpLoss)
-    .map((p) => `<tr><td>${p}</td><td>${profile.phaseAvgCpLoss[p]} cp</td></tr>`)
+    .map((p) => `<tr><td>${p}</td><td>${pawnsText(profile.phaseAvgCpLoss[p])}</td></tr>`)
     .join("");
 
   const colorRows = ["white", "black"]
     .filter((c) => c in profile.colorAvgCpLoss)
-    .map((c) => `<tr><td>${c}</td><td>${profile.colorAvgCpLoss[c]} cp</td></tr>`)
+    .map((c) => `<tr><td>${c}</td><td>${pawnsText(profile.colorAvgCpLoss[c])}</td></tr>`)
     .join("");
 
   const openingRows = profile.topOpenings
@@ -77,7 +78,7 @@ export function renderProfile(
       const leakBadge = o.isLeak
         ? `<span class="opening-leak-badge" title="Win rate under 40% or high blunder frequency">${iconAlert} Leak</span>`
         : "";
-      const cpLossStr = o.avgCentipawnLoss !== undefined ? `${o.avgCentipawnLoss} cp` : "-";
+      const cpLossStr = o.avgCentipawnLoss !== undefined ? pawnsText(o.avgCentipawnLoss) : "-";
       return `
         <tr>
           <td>
@@ -104,12 +105,12 @@ export function renderProfile(
     .join("");
 
   const monthlyRows = profile.monthlyTrend
-    .map((m) => `<tr><td>${m.yearMonth}</td><td>${m.games}</td><td>${m.avgCentipawnLoss} cp</td><td>${m.blunderRate}/game</td></tr>`)
+    .map((m) => `<tr><td>${m.yearMonth}</td><td>${m.games}</td><td>${pawnsText(m.avgCentipawnLoss)}</td><td>${m.blunderRate}/game</td></tr>`)
     .join("");
 
   const timePressureRows = profile.timePressureBreakdown
     .filter((b) => b.moves > 0)
-    .map((b) => `<tr><td>${escapeHtml(b.label)}</td><td>${b.moves}</td><td>${b.avgCentipawnLoss} cp</td><td>${(b.blunderRate * 100).toFixed(1)}%</td></tr>`)
+    .map((b) => `<tr><td>${escapeHtml(b.label)}</td><td>${b.moves}</td><td>${pawnsText(b.avgCentipawnLoss)}</td><td>${(b.blunderRate * 100).toFixed(1)}%</td></tr>`)
     .join("");
 
   // A cvR2 this low means the model explains only a small slice of rating
@@ -129,7 +130,7 @@ export function renderProfile(
     const hi = mid + halfWidth;
     strengthCard = statCard(`${lo}–${hi}`, `est. rating band (n=${strength.sampleSize})`);
   } else if (strength) {
-    strengthCaveat = `<p class="status-line" style="margin-bottom:12px">Analyze ${STRENGTH_MIN_GAMES}+ games (${strength.sampleSize} so far) to unlock rating band estimate.</p>`;
+    strengthCaveat = `<p class="status-line" style="margin-bottom:12px">Analyze ${STRENGTH_MIN_GAMES}+ games (${strength.sampleSize} so far) to get a rating band estimate.</p>`;
   }
 
   // Build SVG radial donut for move quality distribution
@@ -156,7 +157,7 @@ export function renderProfile(
     <div class="stat-grid">
       ${statCard(String(profile.gamesAnalyzed), "games analyzed")}
       ${statCard(String(profile.totalMoves), "moves graded")}
-      ${statCard(`${profile.avgCentipawnLoss} cp`, "avg cp loss")}
+      ${statCard(pawnsText(profile.avgCentipawnLoss), "lost per move")}
       ${statCard(`${((profile.classificationRate.blunder ?? 0) * 100).toFixed(1)}%`, "blunder rate")}
       ${strengthCard}
     </div>

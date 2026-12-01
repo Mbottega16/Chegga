@@ -205,7 +205,7 @@ export const LAB_TOOLS: LabTool[] = [
     cardId: "achievements-section",
     name: "Achievements",
     group: "progress",
-    blurb: "22 milestones to unlock as you train.",
+    blurb: "22 milestones you earn as you train.",
     needs: "nothing",
     icon: `<circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>`,
   },

@@ -265,8 +265,8 @@ export function emptyFor(sectionId: string): boolean {
     section.style.display = "";
     const shortLine =
       sectionId === "focus-section"
-        ? "Connect your games to unlock your personalized weakness prescription."
-        : "Connect your games to unlock move-quality rings, phase metrics, and opening diagnostics.";
+        ? "Connect your games to see which mistakes you repeat and what to practice."
+        : "Connect your games to see your move quality by game phase and by opening.";
     output.innerHTML = `<div class="empty-state">
       <div class="empty-state-graphic" aria-hidden="true">
         <svg viewBox="0 0 120 48" width="110" height="44" fill="none" aria-hidden="true" focusable="false">

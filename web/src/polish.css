@@ -172,6 +172,13 @@
   color: var(--text);
 }
 
+/* The one action that stands out in a set. */
+button.action-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
 /* The heatmap switch: a plain toggle, lit with the accent when on. */
 .heatmap-btn {
   background: transparent;

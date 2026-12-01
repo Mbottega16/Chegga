@@ -14,6 +14,7 @@
 // fallback for the color/opacity encoding, listing every move -- not just
 // the ones drawn on the board.
 
+import { pawnsText } from "./labFormat";
 import type { MoveFrequency } from "./openingExplorer";
 import { CLASSIFICATION_ORDER, getClassColor } from "./classificationColors";
 import { svgPiecePart } from "./pieceSet";
@@ -153,7 +154,7 @@ export function renderOpeningBoard(
   const rows = allMoves
     .map((mv) => {
       const pct = totalGames ? ((mv.count / totalGames) * 100).toFixed(1) : "0.0";
-      return `<tr><td>${esc(mv.san)}</td><td>${esc(mv.from)}→${esc(mv.to)}</td><td>${mv.count}</td><td>${pct}%</td><td>${mv.avgCentipawnLoss.toFixed(0)} cp</td><td>${esc(mv.classification)}</td></tr>`;
+      return `<tr><td>${esc(mv.san)}</td><td>${esc(mv.from)}→${esc(mv.to)}</td><td>${mv.count}</td><td>${pct}%</td><td>${pawnsText(mv.avgCentipawnLoss)}</td><td>${esc(mv.classification)}</td></tr>`;
     })
     .join("");
 

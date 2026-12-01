@@ -91,7 +91,7 @@ export function renderPostGameReport(report: PostGameReport): string {
   return `
     <div class="stat-grid">
       <div class="stat-card"><div class="stat-value">${report.accuracy}</div><div class="stat-label">accuracy</div></div>
-      <div class="stat-card"><div class="stat-value">${report.avgCentipawnLoss}</div><div class="stat-label">avg cp loss</div></div>
+      <div class="stat-card"><div class="stat-value">${pawnsText(report.avgCentipawnLoss)}</div><div class="stat-label">lost per move</div></div>
       <div class="stat-card"><div class="stat-value">${report.blunderCount}</div><div class="stat-label">blunders</div></div>
       <div class="stat-card"><div class="stat-value">${report.mistakeCount}</div><div class="stat-label">mistakes</div></div>
     </div>

@@ -4,6 +4,7 @@
 // layer on top of numbers the app already has, per the training-tool
 // brainstorm's "quick wins" category.
 
+import { pawnsText } from "./labFormat";
 import type { GameRecord, MoveAnalysisRecord } from "./db";
 import type { ProfileSummary } from "./profileService";
 
@@ -44,11 +45,11 @@ export function leakHeadline(profile: ProfileSummary): LeakHeadline | undefined 
     missed_capture: "missing free captures",
     missed_mate: "missing forced mates",
     allowed_mate: "allowing forced mates",
-    positional: "positional drift (no clean tactical story)",
+    positional: "positional drift, with no single tactic behind it",
   };
 
   return {
-    text: `Your single biggest leak: ${phrasing[tag] ?? tag} — ${count} of your ${total} mistakes/blunders (${Math.round(share * 100)}%).`,
+    text: `Your biggest leak is ${phrasing[tag] ?? tag}: ${count} of your ${total} mistakes and blunders (${Math.round(share * 100)}%).`,
     tag,
     count,
     share,
@@ -68,7 +69,7 @@ export function weakestPhase(profile: ProfileSummary): WeakestPhase | undefined 
   return {
     phase,
     avgCentipawnLoss,
-    text: `Your ${phase} is where you lose the most: ${avgCentipawnLoss} cp/move on average, worse than your other phases.`,
+    text: `Your ${phase} costs the most: ${pawnsText(avgCentipawnLoss)} lost per move on average.`,
   };
 }
 
@@ -125,7 +126,7 @@ export function weakestOpening(
   const worst = candidates[0];
   return {
     ...worst,
-    text: `Your play is weakest in "${worst.openingName}" — ${worst.avgCentipawnLoss} cp/move average over ${worst.games} game${worst.games === 1 ? "" : "s"} (${Math.round(worst.winRate * 100)}% win rate there).`,
+    text: `Your weakest opening is "${worst.openingName}": ${pawnsText(worst.avgCentipawnLoss)} lost per move over ${worst.games} game${worst.games === 1 ? "" : "s"}, with a ${Math.round(worst.winRate * 100)}% win rate.`,
   };
 }
 
@@ -191,7 +192,7 @@ export function timePressureAlert(profile: ProfileSummary, ownMoves: MoveAnalysi
     blunderRate: worst.blunderRate,
     exampleGameId: example?.gameId,
     exampleSan: example?.san,
-    text: `You blunder ${Math.round(worst.blunderRate * 100)}% of the time when your clock is "${worst.label}"${example ? ` — e.g. ${example.san}` : ""}.`,
+    text: `You blunder ${Math.round(worst.blunderRate * 100)}% of the time when your clock is "${worst.label}"${example ? `, for example ${example.san}` : ""}.`,
   };
 }
 
@@ -212,5 +213,5 @@ const ROUGH_ACPL_BANDS: [number, string][] = [
 
 export function roughRatingBandContext(avgCentipawnLoss: number): string {
   const band = ROUGH_ACPL_BANDS.find(([ceiling]) => avgCentipawnLoss <= ceiling)![1];
-  return `An average centipawn loss around ${avgCentipawnLoss} cp is roughly in the ballpark players see at ${band} — a rough general pattern, not a precise rating estimate (Road to a target rating shows the strength model's estimate).`;
+  return `You lose about ${pawnsText(avgCentipawnLoss)} per move, roughly what players rated ${band} lose. This is a rough pattern, not a rating estimate. Road to a target rating shows the strength model's estimate.`;
 }

@@ -114,7 +114,7 @@ export function assessSkills(ownMoves: MoveAnalysisRecord[]): SkillAssessment {
 
   const scored = scores.filter((s) => s.score !== undefined);
   if (scored.length === 0) {
-    return { scores, rootCause: "Not enough analyzed moves yet to assess — analyze more games to unlock a real skill profile." };
+    return { scores, rootCause: "Not enough analyzed moves yet to assess — analyze more games to get a skill profile." };
   }
 
   const weakest = [...scored].sort((a, b) => a.score! - b.score!)[0];
