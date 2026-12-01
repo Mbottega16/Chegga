@@ -101,7 +101,7 @@ describe("panic: 10 seconds or less", () => {
 
   it("is spoken in the step description with the rounded seconds", () => {
     const r = review(["0:02:59", "0:02:58", "0:00:07.6"]);
-    expect(describeStep(r, 2)).toContain("⏱️ Panic: only 8s left!");
+    expect(describeStep(r, 2)).toContain("Only 8s left on the clock.");
   });
 });
 

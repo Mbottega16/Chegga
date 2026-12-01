@@ -170,7 +170,7 @@ test.describe("game picker and review", () => {
     await expect(page.locator("#try-show")).toBeVisible();
     await page.locator("#try-again").click();
     await playMove(page, strongUci!.slice(0, 2), strongUci!.slice(2, 4));
-    await expect(page.locator("#try-status")).toContainText("✓");
+    await expect(page.locator("#try-status")).toContainText(/^Yes\.|engine's top moves/);
 
     // --- leaving the try goes back to the review ---
     await page.locator("#try-done").click();
@@ -180,7 +180,7 @@ test.describe("game picker and review", () => {
     // --- save it, and it shows up under Saved positions ---
     await page.locator("#review-save").click();
     await expect(page.locator("#saved-positions .saved-row")).toHaveCount(1);
-    await expect(page.locator("#review-save")).toHaveAttribute("aria-label", "Saved ✓");
+    await expect(page.locator("#review-save")).toHaveAttribute("aria-label", "Saved");
 
     // --- and it survives a reload, practiceable with no game open ---
     await page.reload();
@@ -189,7 +189,7 @@ test.describe("game picker and review", () => {
     await expect(page.locator("#try-panel")).toBeVisible();
     await expect(page.locator("#review-panel")).toBeHidden();
     await playMove(page, "a2", "a3");
-    await expect(page.locator("#try-status")).toContainText(/Not quite|✓/);
+    await expect(page.locator("#try-status")).toContainText(/Not quite|^Yes\.|engine's top moves/);
     await page.locator("#try-done").click();
     await expect(page.locator("#try-panel")).toBeHidden();
 

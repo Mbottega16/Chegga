@@ -263,7 +263,7 @@ import {
   nextTierIndex,
   playerSides,
 } from "./reviewBoardView";
-import { summarizeGame } from "./reviewInsights";
+import { summarizeGame, finishLine } from "./reviewInsights";
 import {
   chooseReviewSide,
   decodeSharedReview,
@@ -586,6 +586,7 @@ app.innerHTML = `
                 </p>
                 <div id="review-summary-host"></div>
                 <div id="review-strip-host"></div>
+                <p id="review-finish" class="review-finish" role="status" hidden></p>
                 <div class="review-broadcast-banner">
                   <p id="review-caption" class="review-caption" aria-live="polite" aria-atomic="true"></p>
                   <p id="review-why" class="review-why" style="display:none"></p>
@@ -1627,6 +1628,7 @@ fullscreenPromotion.addEventListener("click", (e) => {
 const reviewPanel = document.querySelector<HTMLDivElement>("#review-panel")!;
 const reviewStripHost = document.querySelector<HTMLDivElement>("#review-strip-host")!;
 const reviewCaption = document.querySelector<HTMLParagraphElement>("#review-caption")!;
+const reviewFinish = document.querySelector<HTMLParagraphElement>("#review-finish")!;
 const reviewSummaryHost = document.querySelector<HTMLDivElement>("#review-summary-host")!;
 const reviewMovesHost = document.querySelector<HTMLDivElement>("#review-moves-host")!;
 const reviewFlipSideBtn = document.querySelector<HTMLButtonElement>("#review-flip-side")!;
@@ -1801,7 +1803,7 @@ function updateReviewActions(step: ReviewStep | null) {
   if (canPractice && review) {
     const p = puzzleFromStep(review, step!);
     const saved = !!p && savedIds.has(p.id);
-    setIconButtonLabel(reviewSaveBtn, saved ? "Saved ✓" : "Save this position", saved ? iconCheck : iconBookmark);
+    setIconButtonLabel(reviewSaveBtn, saved ? "Saved" : "Save this position", saved ? iconCheck : iconBookmark);
     reviewSaveBtn.disabled = saved;
   }
 
@@ -1935,6 +1937,15 @@ function showReviewStep(index: number) {
   reviewPrevBtn.disabled = atStart;
   reviewNextBtn.disabled = atEnd;
   reviewLastBtn.disabled = atEnd;
+  // The finish line is earned by stepping into the last move, not by opening
+  // a review (which also lands there). It leaves with the first step back.
+  if (!atEnd) setReviewFinish("");
+  else if (clamped === oldIndex + 1) setReviewFinish(finishLine(summarizeGame(review)[review.humanColor]));
+}
+
+function setReviewFinish(line: string) {
+  reviewFinish.textContent = line;
+  reviewFinish.hidden = !line;
 }
 
 /** Opens the review on `next`, landing on its final move — the position
@@ -1946,6 +1957,7 @@ function enterReview(next: ReviewGame) {
   preserveBotGameForLater();
   review = next;
   reviewIndex = next.steps.length; // so landing on the last step counts as "forward"
+  setReviewFinish("");
   const board = ensurePlayBoard();
   board.reset(next.humanColor, next.startFen); // orientation follows whose review this is
   reviewPanel.style.display = "";
@@ -2332,13 +2344,13 @@ async function handleExportReviewCard(targetBtn: HTMLButtonElement, statusEl: HT
     const copied = await copyReviewCardImage(canvas);
     if (copied) {
       playCopySound();
-      floatText(targetBtn, "Copied card!", "gold");
-      statusEl.textContent = "Copied high-res review card to clipboard!";
+      floatText(targetBtn, "Card copied", "gold");
+      statusEl.textContent = "Review card copied to the clipboard";
     } else {
       const fname = review.gameId ? `chegga-review-${review.gameId}.png` : `chegga-review-${Date.now()}.png`;
       downloadReviewCardImage(canvas, fname);
-      floatText(targetBtn, "Downloaded card!", "good");
-      statusEl.textContent = "Downloaded high-res review card (PNG)!";
+      floatText(targetBtn, "Card downloaded", "good");
+      statusEl.textContent = "Review card downloaded (PNG)";
     }
     statusEl.style.display = "";
     window.setTimeout(() => {
@@ -2361,8 +2373,8 @@ reviewShareSummaryBtn.addEventListener("click", async () => {
   const ok = await copyToClipboard(summary);
   if (ok) {
     playCopySound();
-    floatText(reviewShareSummaryBtn, "Copied!", "gold");
-    reviewExportStatus.textContent = "Copied game review summary to clipboard!";
+    floatText(reviewShareSummaryBtn, "Copied", "gold");
+    reviewExportStatus.textContent = "Review summary copied to the clipboard";
     reviewExportStatus.style.display = "";
     window.setTimeout(() => {
       reviewExportStatus.style.display = "none";
@@ -2376,8 +2388,8 @@ reviewCopyPgnBtn.addEventListener("click", async () => {
   const ok = await copyToClipboard(annotated);
   if (ok) {
     playCopySound();
-    floatText(reviewCopyPgnBtn, "Copied PGN!", "good");
-    reviewExportStatus.textContent = "Copied annotated PGN to clipboard!";
+    floatText(reviewCopyPgnBtn, "PGN copied", "good");
+    reviewExportStatus.textContent = "Annotated PGN copied to the clipboard";
     reviewExportStatus.style.display = "";
     window.setTimeout(() => {
       reviewExportStatus.style.display = "none";
@@ -2391,7 +2403,7 @@ reviewDownloadPgnBtn.addEventListener("click", () => {
   const filename = review.gameId ? `chegga-game-${review.gameId}.pgn` : `chegga-game-${Date.now()}.pgn`;
   const ok = downloadTextFile(filename, annotated);
   if (ok) {
-    floatText(reviewDownloadPgnBtn, "Downloaded!", "good");
+    floatText(reviewDownloadPgnBtn, "Downloaded", "good");
   } else {
     reviewExportStatus.textContent = "Download blocked by browser. PGN copied to clipboard instead.";
     reviewExportStatus.style.display = "";
@@ -2598,10 +2610,10 @@ function onTryMove(uci: string, san: string) {
   const correct = isBest || alsoStrong;
   const reason = explainMove(explainInputFromPuzzle(p)).join(" ");
   const verdict = isBest
-    ? `✓ Yes — ${p.bestMoveSan} was the move.`
+    ? `Yes. ${p.bestMoveSan} was the move.`
     : correct
-      ? `✓ ${san} is also one of the engine's top moves. Its first choice was ${p.bestMoveSan}.`
-      : `✗ Not quite — ${san} isn't what the engine wanted. It preferred ${p.bestMoveSan}.`;
+      ? `${san} is also one of the engine's top moves. Its first choice was ${p.bestMoveSan}.`
+      : `Not quite. ${san} isn't what the engine wanted. It preferred ${p.bestMoveSan}.`;
   tryStatus.textContent = `${verdict} In the game you played ${p.playedSan}. ${reason}`.trim();
   tryAgainBtn.style.display = "";
   tryShowBtn.style.display = correct ? "none" : "";
@@ -3091,7 +3103,7 @@ downloadPgnBtn.addEventListener("click", () => {
     // back to showing the PGN as selectable text instead of failing silently.
     postGameReportOutput.innerHTML += `<pre class="log">${lastAnnotatedPgn.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]!)}</pre>`;
   } else {
-    floatText(downloadPgnBtn, "Downloaded!", "good");
+    floatText(downloadPgnBtn, "Downloaded", "good");
   }
 });
 
@@ -3101,8 +3113,8 @@ postGameShareBtn.addEventListener("click", async () => {
   const ok = await copyToClipboard(summary);
   if (ok) {
     playCopySound();
-    floatText(postGameShareBtn, "Copied!", "gold");
-    postGameExportStatus.textContent = "Copied game review summary to clipboard!";
+    floatText(postGameShareBtn, "Copied", "gold");
+    postGameExportStatus.textContent = "Review summary copied to the clipboard";
     postGameExportStatus.style.display = "";
     window.setTimeout(() => {
       postGameExportStatus.style.display = "none";
@@ -3115,8 +3127,8 @@ postGameCopyPgnBtn.addEventListener("click", async () => {
   const ok = await copyToClipboard(lastAnnotatedPgn);
   if (ok) {
     playCopySound();
-    floatText(postGameCopyPgnBtn, "Copied PGN!", "good");
-    postGameExportStatus.textContent = "Copied annotated PGN to clipboard!";
+    floatText(postGameCopyPgnBtn, "PGN copied", "good");
+    postGameExportStatus.textContent = "Annotated PGN copied to the clipboard";
     postGameExportStatus.style.display = "";
     window.setTimeout(() => {
       postGameExportStatus.style.display = "none";
@@ -5845,7 +5857,7 @@ reviewShareLinkBtn.addEventListener("click", async () => {
     reviewExportStatus.textContent = copied
       ? "Link copied. Whoever opens it sees this game reviewed in their own browser."
       : url;
-    if (copied) floatText(reviewShareLinkBtn, "Copied!", "good");
+    if (copied) floatText(reviewShareLinkBtn, "Copied", "good");
   } catch (err: any) {
     reviewExportStatus.style.display = "";
     reviewExportStatus.textContent = `Couldn't make a link: ${err?.message ?? err}`;

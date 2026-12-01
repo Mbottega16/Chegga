@@ -135,13 +135,7 @@
 .rpb-you {
   flex: 0 0 auto;
   font-size: var(--fs-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-radius: var(--radius-sm);
-  padding: 1px 4px;
+  color: var(--muted);
 }
 .rpb-material {
   display: inline-flex;
@@ -246,12 +240,7 @@
 }
 .rs-result {
   font-size: var(--fs-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  border-radius: var(--radius-sm);
-  padding: 1px 4px;
-  border: 1px solid currentColor;
+  font-weight: 600;
 }
 .rs-result-win {
   color: var(--win);

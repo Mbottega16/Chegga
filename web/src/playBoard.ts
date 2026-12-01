@@ -780,7 +780,6 @@ export class PlayBoard {
                style="background:${bg}">
             ${tint ? `<span class="play-heatmap-tint" style="background:${tint}"></span>` : ""}
             ${candidate ? `<span class="play-heatmap-tint play-candidate-tint${isBrilliant ? " play-candidate-tint-brilliant" : ""}${this.animateTintsOnce ? " play-candidate-tint-in" : ""}" style="background:${candidate.color};opacity:${candidate.opacity};--tint-opacity:${candidate.opacity}${this.animateTintsOnce ? `;animation-delay:${(this.tintOrder.get(square) ?? 0) * 110}ms` : ""}"></span>` : ""}
-            ${isBrilliant ? `<span class="play-brilliant-badge" aria-hidden="true">✦</span>` : ""}
             ${pieceHtml}
             ${dot}
             ${quality ? `<span class="play-quality-ring${quality.hold ? " play-quality-hold" : ""}${quality.tier === "brilliant" ? " play-quality-ring-brilliant" : ""}" style="--quality-color:${quality.color}"></span>` : ""}

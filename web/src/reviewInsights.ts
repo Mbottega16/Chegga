@@ -27,6 +27,15 @@ export interface GameSummary {
   black: SideSummary;
 }
 
+/** The line a finished review ends on: what the reviewer did well, from
+ * the same counts the summary shows. Empty when there is nothing good to
+ * point at, so it never invents praise. */
+export function finishLine(side: SideSummary): string {
+  const strong = ["brilliant", "best", "excellent", "good"].reduce((n, t) => n + (side.tally[t] ?? 0), 0);
+  if (!strong) return "";
+  return `Review complete. ${strong} of your ${side.graded} graded moves ${strong === 1 ? "was" : "were"} Good or better.`;
+}
+
 /** Accuracy, phase accuracy and move-quality counts for both players. Only
  * graded moves count; a partly analyzed game summarizes what it has. */
 export function summarizeGame(review: ReviewGame): GameSummary {

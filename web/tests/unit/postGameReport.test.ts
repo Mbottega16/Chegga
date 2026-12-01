@@ -182,7 +182,7 @@ describe("postGameReport: PGN export and shareable summary", () => {
       result: "1-0",
     });
 
-    expect(summary).toContain("♟️ Chegga Game Review");
+    expect(summary).toContain("Chegga Game Review");
     expect(summary).toContain("Hero vs Villain [1-0]");
     expect(summary).toContain("Opening: Italian Game");
     expect(summary).toContain("Accuracy:");

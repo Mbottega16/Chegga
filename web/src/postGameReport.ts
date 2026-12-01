@@ -303,7 +303,7 @@ export function buildShareableSummary(
     humanSteps.find((s) => s.classification === "best");
 
   const lines: string[] = [
-    "♟️ Chegga Game Review",
+    "Chegga Game Review",
     `${white} vs ${black} [${rawResult}]`,
   ];
   if (opening) {

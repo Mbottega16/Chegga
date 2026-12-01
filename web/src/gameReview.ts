@@ -409,7 +409,7 @@ export function describeStep(review: ReviewGame, index: number): string {
     if (shouldShowBetterMove(step)) parts.push(`Engine preferred ${step.bestMoveSan}.`);
   }
   if (step.clockAlert === "panic" && step.clockRemainingSec !== undefined) {
-    parts.push(`⏱️ Panic: only ${Math.round(step.clockRemainingSec)}s left!`);
+    parts.push(`Only ${Math.round(step.clockRemainingSec)}s left on the clock.`);
   } else if (step.clockAlert === "rush" && step.timeSpentSec !== undefined) {
     parts.push(`Rushed: played in ${step.timeSpentSec}s.`);
   } else if (step.timeSpentSec !== undefined) {

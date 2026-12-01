@@ -270,7 +270,7 @@ describe("clock alerts in review", () => {
   it("flags moves under 10s as panic moves", () => {
     const review = buildReview(CLOCK_PGN, CLOCK_GRADES, "white");
     expect(review.steps[2].clockAlert).toBe("panic");
-    expect(describeStep(review, 2)).toContain("⏱️ Panic");
+    expect(describeStep(review, 2)).toContain("s left on the clock");
   });
 });
 
