@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Chegga logo concepts</title><style>
+@font-face { font-family:"Plex"; font-weight:400; src:url("../../web/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }@font-face { font-family:"Plex"; font-weight:600; src:url("../../web/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }@font-face { font-family:"Plex"; font-weight:700; src:url("../../web/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2") format("woff2"); }
+*{margin:0;padding:0;box-sizing:border-box} body{width:1200px;padding:40px;background:#0b0b0c;color:#ededed;font-family:Plex,system-ui,sans-serif}
+h1{font-size:28px;font-weight:700} h2{font-size:18px;font-weight:600;margin-top:32px} p{font-size:14px;color:#a3a3a8;margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(3,224px) 1fr;gap:16px} figure{border:1px solid #343437;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;min-height:224px}
+.stack{display:grid;grid-template-rows:1fr 1fr;gap:16px} .stack figure{min-height:0} .light{background:#f6f6f6;color:#555} .dark{background:#141415;color:#a3a3a8} figcaption{font-size:12px}
+.lockup{display:flex;align-items:center;gap:14px;font-size:36px;font-weight:700;letter-spacing:-0.02em} .sizes{display:flex;align-items:center;gap:16px} canvas{width:64px;height:64px;image-rendering:pixelated}
+.today{display:flex;gap:16px} .today figure{width:224px}
+</style></head><body>
+<h1>Chegga logo concepts</h1><p>Proposal only. The live logo is unchanged.</p>
+<h2>Today: two unrelated marks</h2><p>The start-up screen, browser tab and app icons use the knight and bars. The menu uses a checker tile.</p>
+<div class="today"><figure class="light"><img src="../../web/public/logo.png" width="168" height="168" alt=""><figcaption>logo.png (start-up, icons)</figcaption></figure>
+<figure class="dark"><img src="current-sidebar-mark.svg" width="168" height="168" alt=""><figcaption>Menu mark</figcaption></figure>
+<figure class="light"><div class="sizes"><img src="../../web/public/logo.png" width="64" height="64" alt=""><img src="../../web/public/logo.png" width="32" height="32" alt=""><img src="../../web/public/logo.png" width="16" height="16" alt=""></div><figcaption>logo.png at 64, 32, 16 px</figcaption></figure></div>
+<section><h2>A. Lifted square (recommended)</h2><p>Four squares of a board, with the one where the game turned lifted out of place.</p>
+<div class="grid">
+  <figure class="light"><img src="a-lifted-square.svg" width="168" height="168" alt=""><figcaption>On light</figcaption></figure>
+  <figure class="dark"><img src="a-lifted-square-reversed.svg" width="168" height="168" alt=""><figcaption>Reversed</figcaption></figure>
+  <figure class="light"><img src="a-lifted-square-one-colour.svg" width="168" height="168" alt=""><figcaption>One colour</figcaption></figure>
+  <div class="stack">
+    <figure class="light"><div class="lockup" style="color:#161616"><img src="a-lifted-square.svg" width="56" height="56" alt=""><span>Chegga</span></div><div class="sizes"><img src="a-lifted-square.svg" width="64" height="64" alt=""><img src="a-lifted-square.svg" width="32" height="32" alt=""><img src="a-lifted-square.svg" width="16" height="16" alt=""></div><figcaption>Lockup; true 64, 32, 16 px</figcaption></figure>
+    <figure class="dark"><div class="lockup" style="color:#ededed"><img src="a-lifted-square-reversed.svg" width="56" height="56" alt=""><span>Chegga</span></div><div class="sizes"><canvas data-src="a-lifted-square-reversed.svg" width="16" height="16"></canvas></div><figcaption>16 px pixels, enlarged</figcaption></figure>
+  </div>
+</div></section><section><h2>B. Board C</h2><p>A C made from board squares: the checker mark in today's menu, given a letter.</p>
+<div class="grid">
+  <figure class="light"><img src="b-board-c.svg" width="168" height="168" alt=""><figcaption>On light</figcaption></figure>
+  <figure class="dark"><img src="b-board-c-reversed.svg" width="168" height="168" alt=""><figcaption>Reversed</figcaption></figure>
+  <figure class="light"><img src="b-board-c-one-colour.svg" width="168" height="168" alt=""><figcaption>One colour</figcaption></figure>
+  <div class="stack">
+    <figure class="light"><div class="lockup" style="color:#161616"><img src="b-board-c.svg" width="56" height="56" alt=""><span>Chegga</span></div><div class="sizes"><img src="b-board-c.svg" width="64" height="64" alt=""><img src="b-board-c.svg" width="32" height="32" alt=""><img src="b-board-c.svg" width="16" height="16" alt=""></div><figcaption>Lockup; true 64, 32, 16 px</figcaption></figure>
+    <figure class="dark"><div class="lockup" style="color:#ededed"><img src="b-board-c-reversed.svg" width="56" height="56" alt=""><span>Chegga</span></div><div class="sizes"><canvas data-src="b-board-c-reversed.svg" width="16" height="16"></canvas></div><figcaption>16 px pixels, enlarged</figcaption></figure>
+  </div>
+</div></section><section><h2>C. Brilliancy</h2><p>Chess's own mark for a brilliant move, !!, built on the square grid.</p>
+<div class="grid">
+  <figure class="light"><img src="c-brilliancy.svg" width="168" height="168" alt=""><figcaption>On light</figcaption></figure>
+  <figure class="dark"><img src="c-brilliancy-reversed.svg" width="168" height="168" alt=""><figcaption>Reversed</figcaption></figure>
+  <figure class="light"><img src="c-brilliancy-one-colour.svg" width="168" height="168" alt=""><figcaption>One colour</figcaption></figure>
+  <div class="stack">
+    <figure class="light"><div class="lockup" style="color:#161616"><img src="c-brilliancy.svg" width="56" height="56" alt=""><span>Chegga</span></div><div class="sizes"><img src="c-brilliancy.svg" width="64" height="64" alt=""><img src="c-brilliancy.svg" width="32" height="32" alt=""><img src="c-brilliancy.svg" width="16" height="16" alt=""></div><figcaption>Lockup; true 64, 32, 16 px</figcaption></figure>
+    <figure class="dark"><div class="lockup" style="color:#ededed"><img src="c-brilliancy-reversed.svg" width="56" height="56" alt=""><span>Chegga</span></div><div class="sizes"><canvas data-src="c-brilliancy-reversed.svg" width="16" height="16"></canvas></div><figcaption>16 px pixels, enlarged</figcaption></figure>
+  </div>
+</div></section>
+<script>for (const c of document.querySelectorAll("canvas")) { const i=new Image(); i.onload=()=>{c.getContext("2d").drawImage(i,0,0,16,16)}; i.src=c.dataset.src; }</script>
+</body></html>

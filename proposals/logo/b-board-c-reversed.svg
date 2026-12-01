@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Chegga concept B, board C">
+  <title>Chegga concept B, board C</title>
+  <rect x="24" y="24" width="64" height="64" rx="8" fill="#ededed"/>
+  <rect x="96" y="24" width="64" height="64" rx="8" fill="#e3a857"/>
+  <rect x="168" y="24" width="64" height="64" rx="8" fill="#ededed"/>
+  <rect x="24" y="96" width="64" height="64" rx="8" fill="#e3a857"/>
+  <rect x="24" y="168" width="64" height="64" rx="8" fill="#ededed"/>
+  <rect x="96" y="168" width="64" height="64" rx="8" fill="#e3a857"/>
+  <rect x="168" y="168" width="64" height="64" rx="8" fill="#ededed"/>
+</svg>
