@@ -72,6 +72,18 @@ export function summarizeGame(review: ReviewGame): GameSummary {
   return { white: make("white"), black: make("black") };
 }
 
+/** The reviewer's accuracy for one game. Everything that prints a single
+ * game's score (review, share card, copied summary, bot report) takes it
+ * from here, so they can't disagree. Undefined when nothing was graded. */
+export function reviewerAccuracy(review: ReviewGame): number | undefined {
+  return summarizeGame(review)[review.humanColor].accuracy;
+}
+
+/** How a game's accuracy is printed, wherever it appears. */
+export function formatAccuracy(acc: number): string {
+  return acc.toFixed(1);
+}
+
 /** A one-word read of an accuracy score, for the phase chips. */
 export function accuracyWord(acc: number): string {
   if (acc >= 90) return "Excellent";

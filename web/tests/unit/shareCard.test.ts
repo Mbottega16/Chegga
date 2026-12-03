@@ -67,7 +67,7 @@ describe("buildShareCardData", () => {
 
     expect(data.white).toBe("You");
     expect(data.black).toBe("Opponent");
-    expect(data.accuracy).toBe(85);
+    expect(data.accuracy).toBeUndefined();
     expect(data.tallies).toEqual([]);
     expect(data.evalScores).toEqual([]);
   });

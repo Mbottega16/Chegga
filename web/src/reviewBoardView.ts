@@ -17,6 +17,7 @@ import type { ReviewGame } from "./gameReview";
 import {
   SUMMARY_TIERS,
   accuracyWord,
+  formatAccuracy,
   clockAt,
   evalAt,
   formatClock,
@@ -170,7 +171,7 @@ function renderSide(review: ReviewGame, summary: GameSummary, side: Side): strin
   const resultTag = result ? `<span class="rs-result rs-result-${result}">${result === "win" ? "Won" : result === "loss" ? "Lost" : "Draw"}</span>` : "";
   const acc =
     s.accuracy !== undefined
-      ? `<span class="rs-acc-num">${s.accuracy.toFixed(1)}</span><span class="rs-acc-label">accuracy</span>`
+      ? `<span class="rs-acc-num">${formatAccuracy(s.accuracy)}</span><span class="rs-acc-label">accuracy</span>`
       : `<span class="rs-acc-num rs-acc-none">—</span><span class="rs-acc-label">not graded</span>`;
   const phases = (["opening", "middlegame", "endgame"] as Phase[])
     .map((p) => {

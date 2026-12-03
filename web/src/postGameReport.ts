@@ -10,13 +10,13 @@ import { Chess } from "chess.js";
 import { getAnalysisEngine } from "./analysisPanel";
 import { analyzeGame, DEFAULT_ANALYSIS_OPTIONS } from "./engineAnalysis";
 import { computeProfile } from "./profileService";
-import { accuracyFromCpLoss } from "./statsInsights";
+import { formatAccuracy, reviewerAccuracy } from "./reviewInsights";
 import type { GameRecord, MoveAnalysisRecord } from "./db";
-import type { ReviewGame, ReviewStep } from "./gameReview";
+import { buildReview, type ReviewGame, type ReviewStep } from "./gameReview";
 import { pawnsText } from "./labFormat";
 
 export interface PostGameReport {
-  accuracy: number;
+  accuracy?: number; // the review screen's score; undefined when nothing was graded
   avgCentipawnLoss: number;
   totalMoves: number;
   blunderCount: number;
@@ -66,21 +66,27 @@ export async function analyzeFinishedBotGame(
   const engine = await getAnalysisEngine();
   const game = buildSyntheticGame(pgn, humanColor);
   const moves = await analyzeGame(engine, game, DEFAULT_ANALYSIS_OPTIONS);
-  const ownMoves = moves.filter((m) => m.sideToMove === humanColor);
+  return { report: buildPostGameReport(pgn, moves, humanColor, game), moves };
+}
 
+/** The report's numbers from already-analyzed moves (no engine). */
+export function buildPostGameReport(
+  pgn: string,
+  moves: MoveAnalysisRecord[],
+  humanColor: "white" | "black",
+  game: GameRecord = buildSyntheticGame(pgn, humanColor),
+): PostGameReport {
+  const ownMoves = moves.filter((m) => m.sideToMove === humanColor);
   const profile = computeProfile([game], ownMoves);
   const worstMove = [...ownMoves].sort((a, b) => b.centipawnLoss - a.centipawnLoss)[0];
 
   return {
-    report: {
-      accuracy: accuracyFromCpLoss(profile.avgCentipawnLoss),
-      avgCentipawnLoss: profile.avgCentipawnLoss,
-      totalMoves: profile.totalMoves,
-      blunderCount: profile.classificationCounts.blunder ?? 0,
-      mistakeCount: profile.classificationCounts.mistake ?? 0,
-      worstMove,
-    },
-    moves,
+    accuracy: reviewerAccuracy(buildReview(pgn, moves, humanColor)),
+    avgCentipawnLoss: profile.avgCentipawnLoss,
+    totalMoves: profile.totalMoves,
+    blunderCount: profile.classificationCounts.blunder ?? 0,
+    mistakeCount: profile.classificationCounts.mistake ?? 0,
+    worstMove,
   };
 }
 
@@ -90,7 +96,7 @@ export function renderPostGameReport(report: PostGameReport): string {
     : "";
   return `
     <div class="stat-grid">
-      <div class="stat-card"><div class="stat-value">${report.accuracy}</div><div class="stat-label">accuracy</div></div>
+      <div class="stat-card"><div class="stat-value">${report.accuracy === undefined ? "—" : formatAccuracy(report.accuracy)}</div><div class="stat-label">accuracy</div></div>
       <div class="stat-card"><div class="stat-value">${pawnsText(report.avgCentipawnLoss)}</div><div class="stat-label">lost per move</div></div>
       <div class="stat-card"><div class="stat-value">${report.blunderCount}</div><div class="stat-label">blunders</div></div>
       <div class="stat-card"><div class="stat-value">${report.mistakeCount}</div><div class="stat-label">mistakes</div></div>
@@ -229,7 +235,6 @@ export function buildAnnotatedPgn(
 }
 
 export interface ShareableSummaryOptions {
-  accuracy?: number;
   avgCentipawnLoss?: number;
   whiteName?: string;
   blackName?: string;
@@ -258,7 +263,7 @@ export function buildShareableSummary(
   const scoredSteps = humanSteps.filter((s) => s.centipawnLoss !== undefined);
   const totalCp = scoredSteps.reduce((sum, s) => sum + (s.centipawnLoss ?? 0), 0);
   const avgCp = options.avgCentipawnLoss ?? (scoredSteps.length ? Math.round(totalCp / scoredSteps.length) : undefined);
-  const accuracy = options.accuracy ?? (avgCp !== undefined ? accuracyFromCpLoss(avgCp) : undefined);
+  const accuracy = reviewerAccuracy(review);
 
   const tallyMap: Record<string, number> = {};
   for (const s of humanSteps) {
@@ -310,7 +315,7 @@ export function buildShareableSummary(
     lines.push(`Opening: ${opening}`);
   }
   if (accuracy !== undefined) {
-    lines.push(`Accuracy: ${accuracy}%${avgCp !== undefined ? ` · Average loss: ${pawnsText(avgCp)} a move` : ""}`);
+    lines.push(`Accuracy: ${formatAccuracy(accuracy)}%${avgCp !== undefined ? ` · Average loss: ${pawnsText(avgCp)} a move` : ""}`);
   }
   if (tallyParts.length) {
     lines.push(`Moves: ${tallyParts.join(" · ")}`);

@@ -11,7 +11,7 @@ import { Chess } from "chess.js";
 import { getClassColor, getClassGlyph } from "./classificationColors";
 import { computeStorylineMoments, type ReviewGame } from "./gameReview";
 import { pawnsText } from "./labFormat";
-import { accuracyFromCpLoss } from "./statsInsights";
+import { formatAccuracy, reviewerAccuracy } from "./reviewInsights";
 
 export interface QualityTallyItem {
   tier: string;
@@ -28,7 +28,7 @@ export interface ShareCardData {
   blackRating?: string;
   result: string;
   opening: string;
-  accuracy: number;
+  accuracy?: number; // the review screen's score; undefined when nothing was graded
   avgCentipawnLoss: number;
   totalMoves: number;
   tallies: QualityTallyItem[];
@@ -48,7 +48,6 @@ export interface ShareCardOptions {
   blackRating?: string;
   result?: string;
   opening?: string;
-  accuracy?: number;
   avgCentipawnLoss?: number;
 }
 
@@ -100,7 +99,7 @@ export function buildShareCardData(review: ReviewGame, options: ShareCardOptions
   const totalCp = scoredSteps.reduce((sum, s) => sum + (s.centipawnLoss ?? 0), 0);
   const computedAvgCp = scoredSteps.length ? Math.round(totalCp / scoredSteps.length) : 0;
   const avgCentipawnLoss = options.avgCentipawnLoss ?? computedAvgCp;
-  const accuracy = options.accuracy ?? (scoredSteps.length ? accuracyFromCpLoss(avgCentipawnLoss) : 85);
+  const accuracy = reviewerAccuracy(review);
 
   // Tallies
   const counts: Record<string, number> = {};
@@ -233,8 +232,10 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, data: ShareCardData
   // Left column: accuracy, then the move grades
   const leftEnd = 488;
   text("Accuracy", edge, 228, sans(500, 15), CARD.muted);
-  text(`${data.accuracy}%`, edge, 304, mono(600, 72), CARD.text);
-  text(`Average loss ${pawnsText(data.avgCentipawnLoss)} a move · ${data.totalMoves} moves`, edge, 336, sans(400, 15), CARD.muted);
+  const graded = data.accuracy !== undefined;
+  text(graded ? `${formatAccuracy(data.accuracy!)}%` : "—", edge, 304, mono(600, 72), CARD.text);
+  const detail = graded ? `Average loss ${pawnsText(data.avgCentipawnLoss)} a move · ${data.totalMoves} moves` : `Not graded · ${data.totalMoves} moves`;
+  text(detail, edge, 336, sans(400, 15), CARD.muted);
   line(edge, 360, leftEnd, 360);
   text("Your moves", edge, 392, sans(500, 15), CARD.muted);
 
