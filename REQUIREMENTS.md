@@ -32,9 +32,15 @@ _Written Nov 23, 2026 by Michael (owner) via Rin. This file is the working brief
 - [ ] Implement and track data from games (results, mistakes, trends over time).
 - [ ] Currently local-only; should move server-side once accounts exist (Requirement 1).
 
-### 6. Ad space and sponsors — NOT STARTED
-- [ ] Designated place(s) on the site for ads and sponsor placements. None exist today.
-- [ ] Keep placements tasteful and out of the training flow.
+### 6. Ad space and sponsors — SPACE BUILT (branch `ad-slot-2026-12-05`), NO AD YET
+- [x] Designated place(s) on the site for ads and sponsor placements: `web/src/adSlot.ts`, `web/src/ads.css`.
+  Wide screens: the left menu, in the room under Get connected (hidden when shorter than 120 px, e.g. while
+  the connect form is open on a 768 px laptop). 1040 px and narrower: the end of the review in the Analysis tab.
+  Both fold; a folded slot holds nothing. Today it shows an "Ad space" placeholder; fill in `SPONSOR` to show a
+  self-hosted sponsor. No third-party ad script yet.
+- [x] Keep placements tasteful and out of the training flow (never beside the board or its controls).
+- [ ] Owner: sponsor/affiliate first, or Google AdSense (needs a privacy policy, a consent prompt, `ads.txt`,
+  and probably Vercel Pro, since the free plan is non-commercial).
 
 ### 7. Color design and palette — BUILT, WAITING ON THE OWNER'S LOOK
 - [ ] A polished color design/palette. A light-theme / anti-slop pass was done in Nov 2026, but the owner did not feel it looked good. On 2026-11-27 the owner chose "black and Plex", and a full pass was built: neutral black chrome, one ink accent, IBM Plex self-hosted, a 7-step type scale, no emoji or glows, a flatter review panel and a list-style Studio Lab (`web/DESIGN.md`, `npm run lint:design`). Done when the owner says it looks right.

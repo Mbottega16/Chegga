@@ -29,6 +29,7 @@ import { showEmptyStates, emptyFor, clearEmptyFor, wireEmptyStateCtas } from "./
 import { wireMiniBoardReplay } from "./miniBoardSvg";
 import { renderLabHub, renderLabToolbar, setupLabView, setLabDataState, setLabToolNote } from "./labView";
 import "./lab.css"; // the Studio Lab: tool list and one open tool
+import "./ads.css"; // the ad space (adSlot.ts)
 import "./polish.css"; // loaded last: the 2026-11-27 polish pass (web/DESIGN.md)
 import { pawnsText } from "./labFormat";
 import {
@@ -72,6 +73,7 @@ import {
   iconClose,
 } from "./icons";
 import { setupStudioMenu, revealSection, selectPanelTab, showBoard } from "./studioMenu";
+import { adSlotMarkup, setupAdSlots } from "./adSlot";
 import { saveBgSyncConfig, setupBackgroundSync } from "./backgroundSync";
 import { renderReviewCardCanvas, copyReviewCardImage, downloadReviewCardImage } from "./shareCard";
 import {
@@ -489,6 +491,7 @@ app.innerHTML = `
         <p id="background-analyze-log" class="status-line status-ok" style="display:none"></p>
         <div id="background-analyze-progress"></div>
       </section>
+      ${adSlotMarkup("rail")}
       <div class="header-actions">
         <button type="button" id="hero-analyze-btn" class="header-action-btn" title="Sync & analyze games in the background">${iconConnect} <span id="header-sync-label">Sync</span></button>
         <button type="button" id="theme-toggle-btn" class="header-theme-btn" title="Toggle theme mode (Dark / Light / OLED)">
@@ -636,6 +639,7 @@ app.innerHTML = `
                   </div>
                 </div>
                 <p id="review-export-status" class="status-line status-ok" style="display:none"></p>
+                ${adSlotMarkup("panel")}
               </div>
               <div id="try-panel" style="display:none">
                 <h3 class="review-heading" id="try-heading">Try this position</h3>
@@ -1076,6 +1080,7 @@ app.innerHTML = `
 
 setupCollapsibleCards();
 setupStudioMenu();
+setupAdSlots();
 document.querySelector("#review-eval-bar-host")!.innerHTML = renderLiveEvalBar("white");
 setupMobileTaglines();
 wireEmptyStateCtas();
