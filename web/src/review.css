@@ -905,3 +905,64 @@ button.rs-count:focus-visible {
   line-height: 1.45;
   color: var(--muted);
 }
+
+/* Share menu: one Share button; the five export actions open above it
+   (owner, 2026-12-07). No motion: it appears and goes at once. */
+#review-panel .share-menu {
+  position: relative;
+}
+#review-panel .share-menu-list {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+#review-panel .share-menu-list[hidden] {
+  display: none;
+}
+#review-panel .share-menu-list .share-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+  transform: none;
+}
+#review-panel .share-menu-list .share-menu-item span {
+  flex: 1;
+}
+#review-panel .share-menu-list .share-menu-item kbd {
+  color: var(--muted);
+}
+#review-panel .share-menu-list .share-menu-item:hover,
+#review-panel .share-menu-list .share-menu-item:focus-visible {
+  background: var(--panel-hover);
+  color: var(--text);
+  border-color: transparent;
+}
+@media (max-width: 1040px) {
+  #review-panel .share-menu-list .share-menu-item {
+    min-height: 44px;
+  }
+}
+@media (hover: none) {
+  #review-panel .share-menu-list .share-menu-item kbd {
+    display: none; /* keyboard shortcuts mean nothing on a touch screen */
+  }
+}

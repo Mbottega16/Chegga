@@ -70,7 +70,9 @@ export function flash(el: HTMLElement | null | undefined, tone: "good" | "bad" |
  * It arrives in 200ms, then holds long enough to read. */
 export function floatText(anchor: HTMLElement | null | undefined, text: string, tone: "good" | "bad" | "gold" = "good"): void {
   if (!anchor || !on() || reducedMotion()) return;
-  const rect = anchor.getBoundingClientRect();
+  let box: HTMLElement | null = anchor;
+  while (box && box.getClientRects().length === 0) box = box.parentElement;
+  const rect = (box ?? anchor).getBoundingClientRect();
   const el = document.createElement("div");
   el.className = `juice-float juice-float-${tone}`;
   el.textContent = text;

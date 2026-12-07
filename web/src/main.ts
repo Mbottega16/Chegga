@@ -10,6 +10,7 @@
 // No drill mode, no rival tracking in v1 — profile/analyzer only, per the
 // phase plan's explicit scope decision.
 
+import { wireShareMenu } from "./shareMenu";
 import { installErrorOverlay } from "./errorOverlay";
 installErrorOverlay(); // first, before anything else can throw
 
@@ -625,12 +626,15 @@ app.innerHTML = `
                     <button type="button" id="review-try" class="icon-btn" style="display:none" aria-label="Try this position" data-tip="Try this position">${iconTarget}</button>
                     <button type="button" id="review-save" class="icon-btn" style="display:none" aria-label="Save this position" data-tip="Save this position">${iconBookmark}</button>
                   </div>
-                  <div class="review-export-actions">
-                    <button type="button" id="review-share-link-btn" class="icon-btn" aria-label="Copy a link to this review" data-tip="Copy link">${iconLink}</button>
-                    <button type="button" id="review-share-card-btn" class="icon-btn" aria-label="Export a review card image" data-tip="Export card">${iconImage}</button>
-                    <button type="button" id="review-share-summary-btn" class="icon-btn" aria-label="Copy a shareable summary" data-tip="Share summary">${iconSummary}</button>
-                    <button type="button" id="review-copy-pgn-btn" class="icon-btn" aria-label="Copy the annotated PGN" data-tip="Copy PGN">${iconCopy}</button>
-                    <button type="button" id="review-download-pgn-btn" class="icon-btn" aria-label="Download the .pgn file" data-tip="Download .pgn">${iconDownload}</button>
+                  <div class="review-export-actions share-menu">
+                    <button type="button" id="review-share-btn" class="icon-btn" aria-haspopup="true" aria-expanded="false" aria-controls="review-share-list" aria-label="Share or export this review" data-tip="Share">${iconShare}</button>
+                    <div id="review-share-list" class="share-menu-list" role="group" aria-label="Share or export" hidden>
+                      <button type="button" id="review-share-link-btn" class="share-menu-item">${iconLink}<span>Copy link</span><kbd>L</kbd></button>
+                      <button type="button" id="review-share-card-btn" class="share-menu-item">${iconImage}<span>Export card image</span><kbd>G</kbd></button>
+                      <button type="button" id="review-share-summary-btn" class="share-menu-item">${iconSummary}<span>Copy summary</span><kbd>S</kbd></button>
+                      <button type="button" id="review-copy-pgn-btn" class="share-menu-item">${iconCopy}<span>Copy PGN</span><kbd>C</kbd></button>
+                      <button type="button" id="review-download-pgn-btn" class="share-menu-item">${iconDownload}<span>Download .pgn</span><kbd>D</kbd></button>
+                    </div>
                   </div>
                 </div>
                 <p id="review-export-status" class="status-line status-ok" style="display:none"></p>
@@ -1032,6 +1036,7 @@ app.innerHTML = `
         <a href="https://www.gnu.org/licenses/gpl-2.0.txt" target="_blank" rel="noopener">GPLv2+</a>, via
         <a href="https://github.com/lichess-org/lila" target="_blank" rel="noopener">lichess-org/lila</a>.
         Not affiliated with Chess.com or Lichess.
+        Visits are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a> (no cookies).
         <a href="?tutorial=1" id="replay-tutorial">Replay the tutorial</a>
       </p>
     </footer>
@@ -1637,6 +1642,10 @@ const reviewShareSummaryBtn = document.querySelector<HTMLButtonElement>("#review
 const reviewCopyPgnBtn = document.querySelector<HTMLButtonElement>("#review-copy-pgn-btn")!;
 const reviewDownloadPgnBtn = document.querySelector<HTMLButtonElement>("#review-download-pgn-btn")!;
 const reviewExportStatus = document.querySelector<HTMLParagraphElement>("#review-export-status")!;
+wireShareMenu(
+  document.querySelector<HTMLButtonElement>("#review-share-btn")!,
+  document.querySelector<HTMLDivElement>("#review-share-list")!,
+);
 const reviewKbdHelpBtn = document.querySelector<HTMLButtonElement>("#review-kbd-help-btn")!;
 const reviewShortcutsHelp = document.querySelector<HTMLDivElement>("#review-shortcuts-help")!;
 const reviewShortcutsClose = document.querySelector<HTMLButtonElement>("#review-shortcuts-close")!;

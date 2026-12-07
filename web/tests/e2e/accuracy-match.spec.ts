@@ -36,8 +36,10 @@ test("every sample game shows one accuracy in the review, share card and summary
     await expect(number).toHaveText(/^\d+\.\d$/);
     const shown = (await number.textContent())!;
 
+    await page.locator("#review-share-btn").click();
     await page.locator("#review-share-card-btn").click();
     await expect.poll(() => page.evaluate(() => (window as any).drawn as string[])).toContain(`${shown}%`);
+    await page.locator("#review-share-btn").click();
     await page.locator("#review-share-summary-btn").click();
     await expect.poll(() => page.evaluate(() => String((window as any).copied))).toContain(`Accuracy: ${shown}% `);
     console.log(`sample ${i + 1}: review ${shown}, card and summary match`);
