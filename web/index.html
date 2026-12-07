@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" as="image" href="/logo.png" />
+    <link rel="preload" as="image" href="/logo.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0b0c" />
@@ -87,7 +87,7 @@
     <!-- Start-up screen. It lives here, not in the bundle, so it paints before
          any script loads; src/splash.ts takes it away once the app is ready. -->
     <div id="splash" role="status">
-      <img class="sp-logo" src="/logo.png" alt="" draggable="false" />
+      <img class="sp-logo" src="/logo.svg" alt="" draggable="false" />
       <p class="sp-name">Chegga</p>
       <div class="sp-wheel" aria-hidden="true"></div>
       <p class="sp-message" id="splash-message">Loading…</p>
@@ -109,5 +109,9 @@
     </script>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
+    <!-- Visit counter: Chegga's own GoatCounter site (never another project's code).
+         No cookies; it skips localhost, so tests and dev runs are not counted. -->
+    <script data-goatcounter="https://chegga.goatcounter.com/count"
+            async src="//gc.zgo.at/count.js"></script>
   </body>
 </html>

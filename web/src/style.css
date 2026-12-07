@@ -1277,6 +1277,13 @@ td {
   fill: #0e0e0f;
   font-size: 2.7px;
 }
+.hm-badge-icon {
+  fill: #0e0e0f;
+}
+.glyph-icon {
+  display: inline-block;
+  vertical-align: -0.125em;
+}
 .hm-label rect {
   fill: rgba(11, 11, 12, 0.92);
   stroke: var(--hm);

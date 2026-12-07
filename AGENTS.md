@@ -107,7 +107,7 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 4. **Design (web/DESIGN.md):** tokens only for color; sizes from `--fs-*`; no emoji as icons
    (SVG from `icons.ts`); no glows, gradients or cards inside cards; no font from another host.
    The lint fails the push when a budget is exceeded. Budgets only go down.
-5. **Accessibility & Colorblind Safety:** Every move classification must pair color from `classificationColors.ts` with its distinct glyph badge (`!!`, `!`, `✦`, `✓`, `?!`, `?`, `??`, `📖`), and board changes must preserve 64-square ARIA labels and keyboard navigation.
+5. **Accessibility & Colorblind Safety:** Every move classification must pair color from `classificationColors.ts` with its distinct glyph badge (`!!`, `!`, `✦`, `✓`, `?!`, `?`, `??`, `✗`, and a drawn open-book SVG for Book, `BOOK_ICON_SVG`; no emoji), and board changes must preserve 64-square ARIA labels and keyboard navigation.
 6. **Lazy-Load Heavy Assets:** Both Stockfish WASM and `curated-puzzles.json` (16.2 MB) must remain lazy-loaded on first use so initial page load stays ~76 KB gzipped.
 7. **Three different heatmaps — don't conflate them:** the play-vs-bot **square control**
    heatmap (attacked squares), the **move-by-move heatmap** card (a cross-game view), and the

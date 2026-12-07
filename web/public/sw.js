@@ -1,5 +1,5 @@
 // Chegga Web Service Worker (PWA, Offline Cache & Closed-App Background Game Sync)
-const CACHE_NAME = "chegga-cache-v4";
+const CACHE_NAME = "chegga-cache-v5"; // v5: new icons and logo (2026-12-07)
 const BG_SYNC_TAG = "chegga-background-sync";
 const BG_SYNC_IDB_KEY = "__bg_sync_config__";
 const PRECACHE_ASSETS = [
@@ -7,7 +7,7 @@ const PRECACHE_ASSETS = [
   "/index.html",
   "/manifest.webmanifest",
   "/favicon.svg",
-  "/logo.png"
+  "/logo.svg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -32,8 +32,13 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
 
-  // Bypass external chess APIs
-  if (url.hostname.includes("chess.com") || url.hostname.includes("lichess.org")) {
+  // Bypass external chess APIs and the visit counter
+  if (
+    url.hostname.includes("chess.com") ||
+    url.hostname.includes("lichess.org") ||
+    url.hostname.endsWith("goatcounter.com") ||
+    url.hostname === "gc.zgo.at"
+  ) {
     return;
   }
 

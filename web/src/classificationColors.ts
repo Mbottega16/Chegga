@@ -42,7 +42,17 @@ const CLASS_COLOR_COLORBLIND: Record<string, string> = {
   book: "#b69c68", // tan
 };
 
+/** The book-move mark: an open book on a 16×16 grid, filled with the text
+ * color. Drawn rather than an emoji so it looks the same on every device. */
+export const BOOK_ICON_PATH =
+  "M1.5 3.6C3.6 2.5 5.8 2.6 7.4 3.9V13.4C5.8 12.3 3.6 12.2 1.5 13.2Z" +
+  "M14.5 3.6C12.4 2.5 10.2 2.6 8.6 3.9V13.4C10.2 12.3 12.4 12.2 14.5 13.2Z";
+
+/** The book mark as inline SVG, sized to the surrounding text. */
+export const BOOK_ICON_SVG = `<svg class="glyph-icon" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="${BOOK_ICON_PATH}"/></svg>`;
+
 /** Compact pixelated annotations / glyphs for each move quality tier.
+ * Values are HTML: text marks, or inline SVG for the book move.
  * Matches standard chess punctuation (NAG notation) and pixel aesthetics. */
 export const MOVE_QUALITY_GLYPHS: Record<string, string> = {
   brilliant: "!!",
@@ -53,7 +63,7 @@ export const MOVE_QUALITY_GLYPHS: Record<string, string> = {
   mistake: "?",
   blunder: "??",
   miss: "✗",
-  book: "📖", // design-lint: allow-emoji (CLAUDE.md's colorblind-safety rule names this glyph)
+  book: BOOK_ICON_SVG, // a drawn open book, not an emoji (owner, 2026-12-07)
 };
 
 /** Full titles for UI tooltips, summaries, and screen readers. */
@@ -111,7 +121,8 @@ export function setColorblindPalette(enabled: boolean): void {
   }
 }
 
-/** Returns the pixelated glyph/symbol for this move quality tier. */
+/** Returns the glyph for this move quality tier, as HTML (the book move is
+ * inline SVG). Put it into markup, never into plain text, SVG <text> or a canvas. */
 export function getClassGlyph(key: string): string {
   return MOVE_QUALITY_GLYPHS[key] ?? "";
 }

@@ -408,16 +408,11 @@ app.innerHTML = `
       <div class="studio-left-column shell-nav">
     <header class="header">
       <div class="brand">
-        <svg class="brand-mark" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
-          <rect x="1" y="1" width="62" height="62" rx="14" fill="#141415" stroke="#343437" stroke-width="2" />
-          <rect x="12" y="12" width="10" height="10" rx="2" fill="#e3a857" />
-          <rect x="32" y="12" width="10" height="10" rx="2" fill="#e3a857" />
-          <rect x="22" y="22" width="10" height="10" rx="2" fill="#e3a857" />
-          <rect x="42" y="22" width="10" height="10" rx="2" fill="#e3a857" />
-          <rect x="12" y="32" width="10" height="10" rx="2" fill="#e3a857" />
-          <rect x="32" y="32" width="10" height="10" rx="2" fill="#e3a857" />
-          <rect x="22" y="42" width="10" height="10" rx="2" fill="#e3a857" />
-          <rect x="42" y="42" width="10" height="10" rx="2" fill="#e3a857" />
+        <svg class="brand-mark" width="34" height="34" viewBox="0 0 256 256" aria-hidden="true">
+          <rect width="256" height="256" rx="56" fill="#0b0b0c" />
+          <rect x="55.2" y="66.4" width="67.2" height="67.2" rx="5.6" fill="#ededed" />
+          <rect x="122.4" y="133.6" width="67.2" height="67.2" rx="5.6" fill="#ededed" />
+          <rect x="133.6" y="55.2" width="67.2" height="67.2" rx="5.6" fill="#e3a857" />
         </svg>
         <div class="brand-title-group">
           <h1><span class="brand-wordmark">Chegga</span></h1>

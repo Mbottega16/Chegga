@@ -47,8 +47,14 @@ describe("classification colours", () => {
     expect(getClassGlyph("inaccuracy")).toBe("?!");
     expect(getClassGlyph("mistake")).toBe("?");
     expect(getClassGlyph("blunder")).toBe("??");
-    expect(getClassGlyph("book")).toBe("📖");
+    expect(getClassGlyph("book")).toMatch(/^<svg [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg>$/);
     expect(getClassGlyph("unknown")).toBe("");
+  });
+
+  it("draws every glyph: no emoji anywhere (the book is an SVG icon)", () => {
+    for (const tier of ["brilliant", "best", "excellent", "good", "inaccuracy", "mistake", "blunder", "miss", "book"]) {
+      expect(getClassGlyph(tier)).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
   });
 
   it("supports brilliant and book color classifications", () => {

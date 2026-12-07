@@ -84,7 +84,7 @@ function exampleCard(r: MotifRow, i: number): string {
       <div class="motif-example-board">${renderMiniBoardSvg(e.fenBefore, e.sideToMove, lastMove)}</div>
       <div class="motif-example-text">
         <p class="motif-example-move">
-          <span class="motif-quality" style="--q-color:${getClassColor(e.classification)}">${esc(glyph)}</span>
+          <span class="motif-quality" style="--q-color:${getClassColor(e.classification)}">${glyph}</span>
           You played <strong>${esc(moveLabel)}</strong> and ${lossText(e.centipawnLoss)}. ${better}
         </p>
         <p class="status-line">Move ${e.moveNumber}${vs}${when}</p>

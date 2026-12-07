@@ -22,7 +22,7 @@ import { Chess, type Square } from "chess.js";
 import { playPieceHtml, pieceImgUrl, PIECE_GLYPH } from "./pieceSet";
 import { effectsEnabled } from "./juice";
 import { splitTrail, trailFadeStops } from "./trailGeometry";
-import { getClassGlyph, MOVE_QUALITY_TITLES } from "./classificationColors";
+import { BOOK_ICON_PATH, getClassGlyph, MOVE_QUALITY_TITLES } from "./classificationColors";
 
 const SELECTED_COLOR = "#3a4a2e";
 const LAST_MOVE_COLOR = "rgba(227, 168, 87, 0.18)";
@@ -1266,7 +1266,9 @@ export class PlayBoard {
           ${strong ? `<circle class="hm-ring" cx="${n(to.x)}" cy="${n(to.y)}" r="5.4"/>` : ""}
           <g class="hm-badge">
             <circle cx="${n(badge.x)}" cy="${n(badge.y)}" r="2.7"/>
-            <text x="${n(badge.x)}" y="${n(badge.y)}">${getClassGlyph(t.tier)}</text>
+            ${t.tier === "book"
+              ? `<path class="hm-badge-icon" transform="translate(${n(badge.x - 1.8)} ${n(badge.y - 1.8)}) scale(0.225)" d="${BOOK_ICON_PATH}"/>`
+              : `<text x="${n(badge.x)}" y="${n(badge.y)}">${getClassGlyph(t.tier)}</text>`}
           </g>
           <g class="hm-label">
             <rect x="${n(labelX - labelWidth / 2)}" y="${n(labelY - 2.2)}" width="${n(labelWidth)}" height="4.4" rx="1.4"/>
