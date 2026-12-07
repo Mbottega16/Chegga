@@ -439,6 +439,9 @@ body {
   .saved-text {
     flex-basis: 100%;
   }
+  /* the whole label is the tap target for a checkbox; sliders get room to grab (a11y check, 2026-12-07) */
+  .play-checkbox-label,
+  input[type="range"],
   .review-practice button,
   .review-export-actions button,
   .post-game-actions button,
