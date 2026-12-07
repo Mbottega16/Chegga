@@ -416,39 +416,6 @@ app.innerHTML = `
         </div>
       </div>
     </header>
-        <nav class="studio-nav-card section-nav" id="studio-nav-panel" aria-label="Studio Menu">
-          <div class="studio-nav-header">
-            <h2 class="studio-nav-heading">
-              <button type="button" class="studio-nav-toggle" id="studio-nav-toggle" aria-expanded="true" aria-controls="studio-nav-list">
-                <span class="studio-nav-heading-text">Menu</span>
-                <span class="studio-nav-chevron">${iconChevron}</span>
-              </button>
-            </h2>
-          </div>
-          <div class="studio-nav-list" id="studio-nav-list">
-            <a href="#picker-section" class="studio-nav-link active">
-              <span class="nav-icon">${iconGames}</span><span class="nav-text">Previously Played Games</span>
-            </a>
-            <a href="#today-section" class="studio-nav-link">
-              <span class="nav-icon">${iconToday}</span><span class="nav-text">Daily Training Sets</span>
-            </a>
-            <a href="#play-section" class="studio-nav-link" data-open-tab="analysis">
-              <span class="nav-icon">${iconStage}</span><span class="nav-text">Play vs. Bot</span>
-            </a>
-            <a href="#sync-section" class="studio-nav-link">
-              <span class="nav-icon">${iconConnect}</span><span class="nav-text">Get connected</span>
-            </a>
-            <button type="button" class="studio-nav-link" data-dialog="customize-dialog" aria-haspopup="dialog">
-              <span class="nav-icon">${iconTools}</span><span class="nav-text">Customize</span>
-            </button>
-            <button type="button" class="studio-nav-link" data-dialog="feedback-dialog" aria-haspopup="dialog">
-              <span class="nav-icon">${iconFeedback}</span><span class="nav-text">Feedback</span>
-            </button>
-            <a href="#lab-section" class="studio-nav-link">
-              <span class="nav-icon">${iconLab}</span><span class="nav-text">Studio Lab</span>
-            </a>
-          </div>
-        </nav>
       <section class="card studio-sync-card" id="sync-section" data-tier="primary" data-non-collapsible="true">
         <div class="sync-card-header">
           <h2>Get connected</h2>
@@ -482,6 +449,39 @@ app.innerHTML = `
         <p id="background-analyze-log" class="status-line status-ok" style="display:none"></p>
         <div id="background-analyze-progress"></div>
       </section>
+        <nav class="studio-nav-card section-nav" id="studio-nav-panel" aria-label="Studio Menu">
+          <div class="studio-nav-header">
+            <h2 class="studio-nav-heading">
+              <button type="button" class="studio-nav-toggle" id="studio-nav-toggle" aria-expanded="true" aria-controls="studio-nav-list">
+                <span class="studio-nav-heading-text">Menu</span>
+                <span class="studio-nav-chevron">${iconChevron}</span>
+              </button>
+            </h2>
+          </div>
+          <div class="studio-nav-list" id="studio-nav-list">
+            <a href="#picker-section" class="studio-nav-link active">
+              <span class="nav-icon">${iconGames}</span><span class="nav-text">Previously Played Games</span>
+            </a>
+            <a href="#today-section" class="studio-nav-link">
+              <span class="nav-icon">${iconToday}</span><span class="nav-text">Daily Training Sets</span>
+            </a>
+            <a href="#play-section" class="studio-nav-link" data-open-tab="analysis">
+              <span class="nav-icon">${iconStage}</span><span class="nav-text">Play vs. Bot</span>
+            </a>
+            <a href="#sync-section" class="studio-nav-link">
+              <span class="nav-icon">${iconConnect}</span><span class="nav-text">Get connected</span>
+            </a>
+            <button type="button" class="studio-nav-link" data-dialog="customize-dialog" aria-haspopup="dialog">
+              <span class="nav-icon">${iconTools}</span><span class="nav-text">Customize</span>
+            </button>
+            <button type="button" class="studio-nav-link" data-dialog="feedback-dialog" aria-haspopup="dialog">
+              <span class="nav-icon">${iconFeedback}</span><span class="nav-text">Feedback</span>
+            </button>
+            <a href="#lab-section" class="studio-nav-link">
+              <span class="nav-icon">${iconLab}</span><span class="nav-text">Studio Lab</span>
+            </a>
+          </div>
+        </nav>
       ${adSlotMarkup("rail")}
       <div class="header-actions">
         <button type="button" id="hero-analyze-btn" class="header-action-btn" title="Sync & analyze games in the background">${iconConnect} <span id="header-sync-label">Sync</span></button>

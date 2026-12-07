@@ -42,22 +42,40 @@ test.describe("menu and side panel", () => {
     await expect(page.locator("#customize-dialog")).toBeHidden();
   });
 
-  test("the menu opens Training and the Lab as their own screens", async ({ page }) => {
+  test("the menu opens Training and the Lab beside the board, which never leaves the screen", async ({ page, isMobile }) => {
     await page.goto("/");
     await expect(page.locator("#today-section")).toBeHidden();
     await openMenu(page);
     await menuLink(page, "Daily Training Sets").click();
     await expect(page.locator("#today-section")).toBeVisible();
-    await expect(page.locator("#play-section")).toBeHidden();
+    // the board stays, as on Lichess and Chess.com (owner, 2026-12-07); the games panel gives way
+    await expect(page.locator("#play-section")).toBeVisible();
+    await expect(page.locator("#side-panel")).toBeHidden();
     await openMenu(page);
     await menuLink(page, "Studio Lab").click();
     await expect(page.locator("#lab-section")).toBeVisible();
     await expect(page.locator("#today-section")).toBeHidden();
+    await expect(page.locator("#play-section")).toBeVisible();
+    if (!isMobile) {
+      // wide screens: the board stays in view while the lab list scrolls
+      await page.mouse.wheel(0, 2000);
+      await expect(page.locator("#play-section")).toBeInViewport();
+    }
     await openMenu(page);
     await menuLink(page, "Play vs. Bot").click();
     await expect(page.locator("#play-section")).toBeVisible();
     await expect(page.locator("#panel-analysis")).toBeVisible();
     await expect(page.locator("#lab-section")).toBeHidden();
+  });
+
+  test("Get connected sits at the top of the left panel, above the menu", async ({ page }) => {
+    await page.goto("/");
+    await openMenu(page);
+    const connect = (await page.locator("#sync-section").boundingBox())!;
+    const menu = (await page.locator("#studio-nav-panel").boundingBox())!;
+    expect(connect.y + connect.height).toBeLessThanOrEqual(menu.y + 1);
+    // full width of the panel, not squeezed into half of it
+    expect(connect.width).toBeGreaterThan(menu.width * 0.9);
   });
 
   test("Back returns to the screen before", async ({ page }) => {
