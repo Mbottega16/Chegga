@@ -162,7 +162,8 @@ import { renderToday } from "./todayView";
 import { renderRedemptionList, type RedemptionRow } from "./redemptionView";
 import { ACHIEVEMENTS, checkAchievements, getUnlocked, type AchievementStats } from "./achievements";
 import { recordBotResult, bestWinElo } from "./botStats";
-import { PIECE_SET_OPTIONS, getPieceSet, setPieceSet } from "./pieceSet";
+import { PIECE_SET_OPTIONS, getPieceChoice, setPieceSet, type PieceChoice } from "./pieceSet";
+import { LOOK_CHANGE_EVENT } from "./autoLook";
 import {
   confetti,
   celebrate,
@@ -367,6 +368,7 @@ app.innerHTML = `
                   <div class="play-controls">
                     <span class="control-pair"><label for="board-theme">Board</label>
                     <select id="board-theme">
+                      <option value="auto">Automatic (matches your account)</option>
                       ${BOARD_THEMES.map((t) => `<option value="${t.id}">${t.label}</option>`).join("")}
                     </select></span>
                     <span class="control-pair"><label for="piece-set">Pieces</label>
@@ -1028,7 +1030,8 @@ app.innerHTML = `
       <p>
         Puzzle data from the <a href="https://database.lichess.org" target="_blank" rel="noopener">Lichess open database</a> (CC0).
         Piece sets <strong>Cburnett</strong> (© Colin M.L. Burnett) and <strong>Merida</strong> (© Armando Hernandez Marroquin),
-        <a href="https://www.gnu.org/licenses/gpl-2.0.txt" target="_blank" rel="noopener">GPLv2+</a>, via
+        <a href="https://www.gnu.org/licenses/gpl-2.0.txt" target="_blank" rel="noopener">GPLv2+</a>, and <strong>mpchess</strong> (© Maxime Chupin,
+        <a href="https://www.gnu.org/licenses/gpl-3.0.txt" target="_blank" rel="noopener">GPLv3+</a>), via
         <a href="https://github.com/lichess-org/lila" target="_blank" rel="noopener">lichess-org/lila</a>.
         Not affiliated with Chess.com or Lichess.
         Visits are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a> (no cookies).
@@ -1302,15 +1305,24 @@ themeAccentSwatches.forEach((swatch) => {
 });
 
 const pieceSetSelect = document.querySelector<HTMLSelectElement>("#piece-set")!;
-pieceSetSelect.value = getPieceSet();
-pieceSetSelect.addEventListener("change", () => {
-  setPieceSet(pieceSetSelect.value as ReturnType<typeof getPieceSet>);
-  // Re-render every board in place so the new set shows without losing
-  // any game/puzzle state.
+pieceSetSelect.value = getPieceChoice();
+/** Re-render every board in place so a new set shows without losing any
+ * game/puzzle state. */
+function redrawPieces(): void {
   for (const b of [playBoard, puzzleBoard, lcBoard, redemptionBoard, visionBoard]) b?.redraw();
   if (playBoard && board3dInstance) board3dInstance.setPosition(playBoard.getFen());
   if (lastOpeningFrequency) renderOpeningSection();
   if (lastDepthFrequency) renderDepthSection();
+}
+pieceSetSelect.addEventListener("change", () => {
+  setPieceSet(pieceSetSelect.value as PieceChoice);
+  redrawPieces();
+});
+// Connecting an account changes the automatic pieces and board (autoLook.ts).
+window.addEventListener(LOOK_CHANGE_EVENT, () => {
+  boardThemeSelect.value = loadSavedBoardTheme();
+  board3dInstance?.refreshTheme();
+  if (getPieceChoice() === "auto") redrawPieces();
 });
 
 // --- Hang-detection sensitivity (shared by the live bot-game warning and

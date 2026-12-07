@@ -10,6 +10,7 @@
 // Every failure a visitor can cause (a misspelled name, an empty account, a
 // rate limit) is thrown as a SiteSyncError whose message is written for them.
 
+import { LOOK_CHANGE_EVENT } from "./autoLook";
 import { ChessComClient, ChessComHttpError } from "./chessComClient";
 import { quickSyncRecentGames } from "./syncService";
 import { fetchLichessGames, LichessHttpError } from "./lichessClient";
@@ -63,6 +64,7 @@ export function setLastSite(site: Site): void {
   } catch {
     // best-effort only, like the remembered username
   }
+  window.dispatchEvent(new Event(LOOK_CHANGE_EVENT)); // the automatic pieces and board follow the account
 }
 
 async function syncChessCom(

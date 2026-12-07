@@ -34,6 +34,10 @@ A client-side-only Chess.com & Lichess game analyzer and tactical trainer. Stock
   a JS constant, labelled a rough estimate with its real cross-validation score shown.
 - **Chess piece/board art is original or properly licensed and attributed** — never a copy of
   Chess.com's piece set or board skin.
+- **Three automatic looks (owner, 2026-12-07)** tell the visitor's state apart: no account →
+  Chegga's own pieces (`piece/chegga/`, drawn by `web/scripts/make-chegga-pieces.py`) on Harbor;
+  Chess.com account → mpchess (GPLv3+) on Meadow green; Lichess account → Cburnett on Tan. A
+  Customize choice always wins (`autoLook.ts`).
 - **The Studio Lab is launched (owner, 2026-11-27):** the 15 cards once parked behind "Coming
   soon" are tools again, plus Tactical motifs, Blunder DNA, Time trouble and two cards that
   had no tile (Game patterns, Redeem a loss). No `data-coming-soon` gate remains. The lab shows

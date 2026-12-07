@@ -10,15 +10,21 @@
 // original Unicode glyphs as "Classic". Default is Cburnett (timeless Staunton).
 // Per-viewer localStorage, same tier as board theme / sound.
 
-export type PieceSetId = "cburnett" | "merida" | "modern" | "pixel" | "unicode";
+import { AUTO_LOOK, lookSite } from "./autoLook";
+
+export type PieceSetId = "chegga" | "mpchess" | "cburnett" | "merida" | "modern" | "pixel" | "unicode";
+/** "auto": no choice made; the pieces follow the connected account (autoLook.ts). */
+export type PieceChoice = PieceSetId | "auto";
 
 const KEY = "chegga-web:piece-set";
-const DEFAULT: PieceSetId = "cburnett";
+const CHOSEN: PieceSetId[] = ["chegga", "mpchess", "cburnett", "merida", "pixel", "unicode"];
 
-export const PIECE_SET_OPTIONS: { id: PieceSetId; label: string }[] = [
+export const PIECE_SET_OPTIONS: { id: PieceChoice; label: string }[] = [
+  { id: "auto", label: "Automatic (matches your account)" },
+  { id: "chegga", label: "Chegga" },
+  { id: "mpchess", label: "Bold (mpchess)" },
   { id: "cburnett", label: "Staunton (Timeless Classic)" },
   { id: "merida", label: "Merida (Master)" },
-  { id: "modern", label: "Modern (Geometric)" },
   { id: "pixel", label: "Pixel (Retro)" },
   { id: "unicode", label: "Classic (Text)" },
 ];
@@ -28,21 +34,28 @@ export const PIECE_GLYPH: Record<string, string> = {
   bp: "♟", bn: "♞", bb: "♝", br: "♜", bq: "♛", bk: "♚",
 };
 
-export function getPieceSet(): PieceSetId {
+/** What the visitor picked in Customize, or "auto" when they never did.
+ * (The old hidden "modern" value counts as no choice.) */
+export function getPieceChoice(): PieceChoice {
   try {
-    const v = localStorage.getItem(KEY);
-    // If user had the basic modern placeholder or no selection, default to timeless Staunton
-    if (v === "modern") return DEFAULT;
-    if (v === "cburnett" || v === "merida" || v === "pixel" || v === "unicode") return v;
+    const v = localStorage.getItem(KEY) as PieceSetId | null;
+    if (v && CHOSEN.includes(v)) return v;
   } catch {
     /* ignore */
   }
-  return DEFAULT;
+  return "auto";
 }
 
-export function setPieceSet(id: PieceSetId): void {
+/** The set every board draws with: the visitor's choice, else the account's. */
+export function getPieceSet(): PieceSetId {
+  const choice = getPieceChoice();
+  return choice === "auto" ? AUTO_LOOK[lookSite()].pieces : choice;
+}
+
+export function setPieceSet(id: PieceChoice): void {
   try {
-    localStorage.setItem(KEY, id);
+    if (id === "auto") localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, id);
   } catch {
     /* ignore */
   }
