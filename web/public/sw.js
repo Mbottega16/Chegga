@@ -1,5 +1,5 @@
 // Chegga Web Service Worker (PWA, Offline Cache & Closed-App Background Game Sync)
-const CACHE_NAME = "chegga-cache-v5"; // v5: new icons and logo (2026-12-07)
+const CACHE_NAME = "chegga-cache-v6"; // v6: knight logo back (2026-12-07)
 const BG_SYNC_TAG = "chegga-background-sync";
 const BG_SYNC_IDB_KEY = "__bg_sync_config__";
 const PRECACHE_ASSETS = [
@@ -7,7 +7,7 @@ const PRECACHE_ASSETS = [
   "/index.html",
   "/manifest.webmanifest",
   "/favicon.svg",
-  "/logo.svg"
+  "/logo.png"
 ];
 
 self.addEventListener("install", (event) => {

@@ -409,12 +409,7 @@ app.innerHTML = `
       <div class="studio-left-column shell-nav">
     <header class="header">
       <div class="brand">
-        <svg class="brand-mark" width="34" height="34" viewBox="0 0 256 256" aria-hidden="true">
-          <rect width="256" height="256" rx="56" fill="#0b0b0c" />
-          <rect x="55.2" y="66.4" width="67.2" height="67.2" rx="5.6" fill="#ededed" />
-          <rect x="122.4" y="133.6" width="67.2" height="67.2" rx="5.6" fill="#ededed" />
-          <rect x="133.6" y="55.2" width="67.2" height="67.2" rx="5.6" fill="#e3a857" />
-        </svg>
+        <img class="brand-mark" src="/logo.png" width="34" height="34" alt="" draggable="false" />
         <div class="brand-title-group">
           <h1><span class="brand-wordmark">Chegga</span></h1>
           <span class="brand-badge">CHESS STUDIO</span>

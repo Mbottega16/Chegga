@@ -33,7 +33,17 @@ export const BUDGET = {
 const files = readdirSync(SRC).map((f) => join(SRC, f));
 const css = files.filter((f) => f.endsWith(".css"));
 const ts = files.filter((f) => f.endsWith(".ts"));
-const read = (f) => readFileSync(f, "utf8").split(/\r?\n/);
+// Lines between "design-lint: intro-start" and "design-lint: intro-end" are
+// skipped: the owner chose to keep the full animated start-up intro (2026-12-07).
+const read = (f) => {
+  let skip = false;
+  return readFileSync(f, "utf8").split(/\r?\n/).map((line) => {
+    if (/design-lint: intro-start/.test(line)) skip = true;
+    const out = skip ? "" : line;
+    if (/design-lint: intro-end/.test(line)) skip = false;
+    return out;
+  });
+};
 
 const hits = Object.fromEntries(Object.keys(BUDGET).map((k) => [k, []]));
 const add = (k, f, i, line) => hits[k].push(`${f.slice(WEB.length + 1)}:${i + 1}  ${line.trim().slice(0, 110)}`);
