@@ -70,13 +70,17 @@ export interface BuildTodayInput {
   hasAnalyzedGames: boolean;
   dueReviewCount: number;
   unredeemedCount: number;
+  /** What the themed puzzles are aimed at, in words ("Fortnight focus: Allowed a fork"). Shown in place of the theme list when given. */
+  focusName?: string;
 }
 
 export function buildToday(input: BuildTodayInput): TodayState {
   const themes = input.focusThemes.length ? input.focusThemes : ["fork", "pin", "hangingPiece"];
-  const themedLabel = input.focusThemes.length
-    ? `${input.focusThemes.length === 1 ? "Theme" : "Themes"}: ${describeThemes(input.focusThemes.join(" ")) || input.focusThemes.join(", ")}`
-    : "Mixed tactics";
+  const themedLabel = input.focusName && input.focusThemes.length
+    ? input.focusName
+    : input.focusThemes.length
+      ? `${input.focusThemes.length === 1 ? "Theme" : "Themes"}: ${describeThemes(input.focusThemes.join(" ")) || input.focusThemes.join(", ")}`
+      : "Mixed tactics";
 
   const items: TodayItem[] = [];
 
@@ -94,6 +98,19 @@ export function buildToday(input: BuildTodayInput): TodayState {
   }
 
   return { date: todayLocalDate(), items, streakCounted: false };
+}
+
+/** Re-aims today's themed puzzles at a new focus without losing what has been
+ * done: the themed item takes `fresh`'s label and themes, every item keeps its
+ * progress. Used when a focus is started, changed or dropped mid-day. */
+export function rethemeToday(state: TodayState, fresh: TodayState): TodayState {
+  const f = fresh.items.find((i) => i.kind === "themed");
+  return {
+    ...state,
+    items: state.items.map((i) =>
+      i.kind === "themed" && f ? { ...i, label: f.label, themes: f.themes, ratingMin: f.ratingMin, ratingMax: f.ratingMax } : i,
+    ),
+  };
 }
 
 /** Returns today's set if one exists for the current local date, else
