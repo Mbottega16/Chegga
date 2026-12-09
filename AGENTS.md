@@ -124,15 +124,15 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-12-09, Mac, Claude):** the heat map and palette task lists, on two side branches. Full entry: `HISTORY.md`.
-  - `heatmap-build-2026-12-09` (head `b838437`): key, pawns given up, stacked marks, tap a square, grade edge, one-tab-stop move list, lint hex 78 → 27, new tests. Look-changing, so **not on `main`**.
-  - `insights-accuracy-2026-12-09` (`b199686`): Insights' average accuracy is the mean of the review screen's scores.
-- **Current State:** `main` is the 44 px tap-target commit `f495263` plus this docs commit, local and **not pushed** (a push deploys the live site; the two side branches start at `f495263`). Neither branch is merged or pushed. Vitest 522/522 (heat map branch), 488/488 (Insights branch); Playwright full run `main` 219 passed / 0 failed / 18 skipped, heat map branch 218 / 1 / 18, Insights branch 221 / 1 / 18 (the one failure is the WebKit `review-picker.spec.ts:89` flake, 24 of 24 passes alone). The accuracy bug (share card 62.4 vs review 86.1) was already fixed and live (`6d6593b`); `tests/unit/accuracyMatch.test.ts` fails if any surface goes back to the old formula.
-  - Eight CSS variables are used but undefined (`--bad`, `--bg-surface`, `--blunder`, `--border-subtle`, `--pill-color`, `--text-muted`, `--text-normal`, `--text-strong`); listed in `tests/unit/cssVariables.test.ts` (heat map branch), not changed (defining them changes how those elements look).
-  - `sw.js` closed-app sync is not proven on a real device. Do not merge `origin/polish-2026-11-29` (old palette). On a phone the achievement banner covers a list for 4 seconds (taps pass through).
-  - The sandbox that ran this session cannot open a local port; browser tests need `sandbox.network.allowLocalBinding: true` or an unsandboxed run.
+- **Last Worked On (2026-12-09, Mac, Claude):** the heat map and palette task lists, on two side branches (entry in `HISTORY.md`).
+  - `heatmap-build-2026-12-09` (`b838437`): key, pawns given up, stacked marks, tap a square, grade edge, one-tab-stop move list, lint hex 78 → 27. Changes the look, so **not on `main`**.
+  - `insights-accuracy-2026-12-09` (`b199686`): Insights' accuracy is the mean of the review's scores.
+- **Current State:** `main` = `f495263` (44 px tap targets) + this docs commit, **not pushed** (a push deploys). Neither branch merged or pushed. Vitest 522/522 and 488/488; Playwright `main` 219 passed / 0 failed, branches 218 and 221 passed with one WebKit flake (`review-picker.spec.ts:89`, 24/24 alone). The share-card accuracy bug was already fixed (`6d6593b`); `accuracyMatch.test.ts` guards it.
+  - Eight CSS variables are used but undefined (named in `cssVariables.test.ts`, heat map branch); not changed, since defining them changes the look.
+  - `sw.js` closed-app sync unproven on a real device. Do not merge `origin/polish-2026-11-29`. On a phone the achievement banner covers a list for 4 s.
+  - Browser tests need a local port: set `sandbox.network.allowLocalBinding: true` or run unsandboxed.
 - **Next Up:**
-  1. Owner: look at the heat map pictures (vault `assets/heatmap-review-2026-12-09/`), say what is unclear (task A0) and whether to merge `heatmap-build-2026-12-09`; merge `insights-accuracy-2026-12-09`; say whether to push `main`.
-  2. Real-phone check, with the vault's `plans/chegga-phone-checklist-2026-11-29.md` (heat map tap, on-board numbers at 390 px).
-  3. Owner: merge the accounts backend or not; push `launch/bio-ready-2026-12-02` from the PC as a side branch.
-  4. `REQUIREMENTS.md` work, in the order `PLAN.md` sets (accounts and sync wait on the owner's decision).
+  1. Owner: look at the heat map pictures (vault `assets/heatmap-review-2026-12-09/`), say what is unclear, merge or not; merge the Insights branch; push `main` or not.
+  2. Real-phone check (vault `plans/chegga-phone-checklist-2026-11-29.md`).
+  3. Owner: accounts backend yes or no; push `launch/bio-ready-2026-12-02` from the PC.
+  4. `REQUIREMENTS.md` work in `PLAN.md` order (accounts wait on the owner).
