@@ -263,7 +263,7 @@ import {
   nextTierIndex,
   playerSides,
 } from "./reviewBoardView";
-import { summarizeGame, finishLine, averageReviewerAccuracy, formatAccuracy } from "./reviewInsights";
+import { summarizeGame, finishLine, reviewScoresPerGame, meanAccuracy, phaseScoresFromReviews, formatAccuracy, type GameScore } from "./reviewInsights";
 import {
   chooseReviewSide,
   decodeSharedReview,
@@ -4299,6 +4299,8 @@ const focusOutput = document.querySelector<HTMLDivElement>("#focus-output")!;
 // Shared state for the spine features (Today / Redemption / Achievements),
 // populated by refreshProfile once per data load.
 let lastAssessment: ReturnType<typeof assessSkills> | null = null;
+/** Every analyzed game scored the way its review scores it, oldest first. */
+let lastGameScores: GameScore[] = [];
 let lastGamesAnalyzed = 0;
 let lastGamesSynced = 0;
 let redemptionRows: RedemptionRow[] = [];
@@ -4450,6 +4452,9 @@ function suggestedBotElo(): number {
  * upserts on the [username, dateStamp] key, so same-day calls just
  * overwrite with the latest number rather than duplicating). */
 async function saveSkillSnapshot(username: string, scores: Record<string, number | undefined>, weakestCategory: string | undefined, gamesAnalyzed: number) {
+  // The scores are the review's own accuracy per phase (reviewInsights.ts's
+  // phaseScoresFromReviews), so a snapshot says "review" on its scale; older
+  // snapshots lack the field and are the centipawn formula.
   const cleanScores: Record<string, number> = {};
   for (const [k, v] of Object.entries(scores)) if (v !== undefined) cleanScores[k] = v;
   if (Object.keys(cleanScores).length === 0) return; // nothing scoreable yet -- don't save an empty snapshot
@@ -4458,7 +4463,7 @@ async function saveSkillSnapshot(username: string, scores: Record<string, number
   const dateStamp = now.toISOString().slice(0, 10);
   const db = await openDb();
   try {
-    await putSkillSnapshot(db, { username, dateStamp, timestamp: now.getTime(), scores: cleanScores, weakestCategory, gamesAnalyzed });
+    await putSkillSnapshot(db, { username, dateStamp, timestamp: now.getTime(), scores: cleanScores, scale: "review", weakestCategory, gamesAnalyzed });
   } finally {
     db.close();
   }
@@ -4578,9 +4583,8 @@ async function refreshProfile() {
 
   const assessment = assessSkills(ownMoves);
   lastAssessment = assessment;
-  const scoreMap: Record<string, number | undefined> = {};
-  for (const s of assessment.scores) scoreMap[s.category] = s.score;
-  await saveSkillSnapshot(currentUsername, scoreMap, assessment.weakest?.category, profile.gamesAnalyzed);
+  lastGameScores = reviewScoresPerGame(analyzedGames, allMoves);
+  await saveSkillSnapshot(currentUsername, { ...phaseScoresFromReviews(lastGameScores) }, assessment.weakest?.category, profile.gamesAnalyzed);
   const snapshotDb = await openDb();
   let snapshots: Awaited<ReturnType<typeof getSkillSnapshots>> = [];
   try {
@@ -4594,7 +4598,7 @@ async function refreshProfile() {
   focusOutput.innerHTML = renderSkillProfile(assessment, snapshots);
 
   clearEmptyFor("insights-section");
-  renderInsights(profile, analyzedGames, ownMoves, averageReviewerAccuracy(analyzedGames, allMoves));
+  renderInsights(profile, analyzedGames, ownMoves, meanAccuracy(lastGameScores));
 
   lastOpeningFrequency = openingFrequency;
   if (openingFrequency.white.length > 0 || openingFrequency.black.length > 0) {
@@ -4820,7 +4824,7 @@ function renderInsights(
   profile: Awaited<ReturnType<typeof computeProfileForUsername>>["profile"],
   games: Awaited<ReturnType<typeof computeProfileForUsername>>["analyzedGames"],
   ownMoves: Awaited<ReturnType<typeof computeProfileForUsername>>["ownMoves"],
-  accuracy: ReturnType<typeof averageReviewerAccuracy>,
+  accuracy: ReturnType<typeof meanAccuracy>,
 ) {
   const items: string[] = [];
 
