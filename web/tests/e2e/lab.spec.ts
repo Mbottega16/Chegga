@@ -34,11 +34,11 @@ const loadSampleGames = async (page: Page) => {
 const tile = (page: Page, tool: string) => page.locator(`.lab-tile[data-tool="${tool}"]`);
 
 test.describe("Studio Lab", () => {
-  test("lists 19 tools in four groups, each with a visible description", async ({ page }) => {
+  test("lists 20 tools in four groups, each with a visible description", async ({ page }) => {
     await page.goto("/");
     await openLab(page);
     await expect(page.locator(".lab-group")).toHaveCount(4);
-    await expect(page.locator(".lab-tile")).toHaveCount(19);
+    await expect(page.locator(".lab-tile")).toHaveCount(20);
     await expect(page.locator(".lab-tile-blurb").first()).toBeVisible(); // not only on hover
     await expect(page.locator("#lab-view")).not.toContainText(/coming soon/i);
     // Tools that need no account say so before any game is synced.

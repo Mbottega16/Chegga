@@ -169,6 +169,8 @@ import {
   themesForToday,
 } from "./focusPlan";
 import { computeFocusProgress } from "./focusProgress";
+import { buildTrendSeries } from "./trends";
+import { renderTrends } from "./trendsView";
 import { renderRedemptionList, type RedemptionRow } from "./redemptionView";
 import { ACHIEVEMENTS, checkAchievements, getUnlocked, type AchievementStats } from "./achievements";
 import { recordBotResult, bestWinElo } from "./botStats";
@@ -909,6 +911,14 @@ app.innerHTML = `
         clock times stored with your games.
       </p>
       <div id="time-output"></div>
+    </section>
+
+    <section class="card lab-tool-card" id="trends-section" data-lab-tool="trends" data-non-collapsible="true" style="display:none">
+      <h2>Trends over time</h2>
+      <p class="tagline" style="margin-bottom:16px">
+        Your review accuracy and focus mistake rate, game by game, from stored analysis.
+      </p>
+      <div id="trends-output"></div>
     </section>
 
     <section class="card lab-tool-card" id="blunder-rate-section" data-lab-tool="blunder-rate" data-non-collapsible="true" style="display:none">
@@ -4355,6 +4365,8 @@ const weeklyPlanSection = document.querySelector<HTMLElement>("#weekly-plan-sect
 const weeklyPlanOutput = document.querySelector<HTMLDivElement>("#weekly-plan-output")!;
 const blunderRateSection = document.querySelector<HTMLElement>("#blunder-rate-section")!;
 const blunderRateOutput = document.querySelector<HTMLDivElement>("#blunder-rate-output")!;
+const trendsSection = document.querySelector<HTMLElement>("#trends-section")!;
+const trendsOutput = document.querySelector<HTMLDivElement>("#trends-output")!;
 const consistencySection = document.querySelector<HTMLElement>("#consistency-section")!;
 const consistencyOutput = document.querySelector<HTMLDivElement>("#consistency-output")!;
 const convertSection = document.querySelector<HTMLElement>("#convert-section")!;
@@ -4584,6 +4596,8 @@ async function refreshProfile() {
     // These need analyzed moves -- keep them hidden until analysis runs.
     roadSection.style.display = "none";
     weeklyPlanSection.style.display = "none";
+    trendsSection.style.display = "none";
+    trendsOutput.innerHTML = "";
     blunderRateSection.style.display = "none";
     convertSection.style.display = "none";
     motifsSection.style.display = "none";
@@ -4748,6 +4762,7 @@ function updateLabNotes() {
   const unredeemed = redemptionRows.filter((r) => !r.redeemed).length;
   setLabToolNote("redeem", redemptionRows.length ? (unredeemed ? `${n(unredeemed, "position", "positions")} to redeem` : "All redeemed") : null);
   setLabToolNote("motifs", lastMotifs ? `${n(lastMotifs.total, "mistake", "mistakes")} sorted` : null);
+  setLabToolNote("trends", lastGameScores.length ? n(lastGameScores.length, "game", "games") : null);
 }
 
 /** Work a Studio Lab tool does only when it is opened (labView.ts's onOpen). */
@@ -4803,6 +4818,9 @@ function renderGrowthCards(
   });
   weeklyPlanSection.style.display = "";
   weeklyPlanOutput.innerHTML = renderWeeklyPlan(plan, getDoneTasks(lcUser(), plan.isoWeek));
+
+  // Trends over time (per-game review accuracy and focus rate).
+  renderTrendsSection();
 
   // Blunder rate over time.
   const blunderRate = computeBlunderRate(analyzedGames, ownMoves);
@@ -5548,6 +5566,18 @@ function maybeUpgradeToday() {
   saveToday(user, fresh);
 }
 
+function renderTrendsSection() {
+  if (!lastGameScores.length) {
+    trendsSection.style.display = "none";
+    trendsOutput.innerHTML = "";
+    return;
+  }
+  const ctx = currentFocusContext();
+  const series = buildTrendSeries(lastGameScores, lastAnalyzedGames, lastOwnMoves, ctx.active, ctx.pick.motifId);
+  trendsOutput.innerHTML = renderTrends(series, ctx.active);
+  trendsSection.style.display = "";
+}
+
 function renderTodaySection() {
   const user = lcUser();
   const state = ensureTodayForUser();
@@ -5579,12 +5609,14 @@ todayOutput.addEventListener("click", (e) => {
     startFocus(lcUser(), startFocusBtn.dataset.focusStart!);
     syncTodayFocus();
     renderTodaySection();
+    renderTrendsSection();
     return;
   }
   if (target.closest("[data-focus-drop]")) {
     dropFocus(lcUser());
     syncTodayFocus();
     renderTodaySection();
+    renderTrendsSection();
     return;
   }
   if (target.closest("[data-open-trends]")) {
@@ -5629,6 +5661,7 @@ todayOutput.addEventListener("change", (e) => {
   startFocus(lcUser(), select.value);
   syncTodayFocus();
   renderTodaySection();
+  renderTrendsSection();
 });
 
 renderTodaySection();
