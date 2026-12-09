@@ -124,15 +124,16 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-12-09, Mac, Claude):** the heat map and palette task lists, on two side branches (entry in `HISTORY.md`).
-  - `heatmap-build-2026-12-09` (`b838437`): key, pawns given up, stacked marks, tap a square, grade edge, one-tab-stop move list, lint hex 78 → 27. Changes the look, so **not on `main`**.
-  - `insights-accuracy-2026-12-09` (`b199686`): Insights' accuracy is the mean of the review's scores.
-- **Current State:** `main` = `f495263` (44 px tap targets) + this docs commit, **not pushed** (a push deploys). Neither branch merged or pushed. Vitest 522/522 and 488/488; Playwright `main` 219 passed / 0 failed, branches 218 and 221 passed with one WebKit flake (`review-picker.spec.ts:89`, 24/24 alone). The share-card accuracy bug was already fixed (`6d6593b`); `accuracyMatch.test.ts` guards it.
-  - Eight CSS variables are used but undefined (named in `cssVariables.test.ts`, heat map branch); not changed, since defining them changes the look.
-  - `sw.js` closed-app sync unproven on a real device. Do not merge `origin/polish-2026-11-29`. On a phone the achievement banner covers a list for 4 s.
+- **Last Worked On (2026-12-09, Mac, Claude):** the owner answered the session report. `insights-accuracy-2026-12-09` merged into `main` (rule: a number visitors see matches the review) and `main` pushed with the 44 px tap targets (owner's yes). Entry in `HISTORY.md`.
+  - `heatmap-build-2026-12-09` (`b838437`) stays **unmerged** until the owner has looked at the pictures (vault `assets/heatmap-review-2026-12-09/`). The cap stays at 10 candidate lines ("depth over count").
+  - Next branches, none merged without the owner's look: the eight undefined CSS variables plus the phone achievement banner, with before and after pictures; then the player-model program (Today and a Lab trends tool, 8-game floor).
+- **Current State:** Vitest 484/484 on `main` before the merge, 488 after; Playwright `main` 219 passed / 0 failed / 18 skipped. **Known flake, do not chase (owner, 2026-12-09):** WebKit `review-picker.spec.ts:89` (a page error from the engine script when the test reloads); passes 24 of 24 alone, failed once in a full run on each side branch.
+  - Eight CSS variables are used but undefined (`--bad`, `--bg-surface`, `--blunder`, `--border-subtle`, `--pill-color`, `--text-muted`, `--text-normal`, `--text-strong`); being fixed on a branch.
+  - `sw.js` closed-app sync unproven on a real device. Do not merge `origin/polish-2026-11-29`. Accounts and sync: not yet, launch first.
   - Browser tests need a local port: set `sandbox.network.allowLocalBinding: true` or run unsandboxed.
 - **Next Up:**
-  1. Owner: look at the heat map pictures (vault `assets/heatmap-review-2026-12-09/`), say what is unclear, merge or not; merge the Insights branch; push `main` or not.
-  2. Real-phone check (vault `plans/chegga-phone-checklist-2026-11-29.md`).
-  3. Owner: accounts backend yes or no; push `launch/bio-ready-2026-12-02` from the PC.
-  4. `REQUIREMENTS.md` work in `PLAN.md` order (accounts wait on the owner).
+  1. **Next session: run the anti-slop audit** (`Chegga/Final Pass (Nov 26)/audit/audit.py` in the vault; floor 85, last score 64) before any design work merges.
+  2. Owner: look at the heat map pictures, say what is unclear, merge or not.
+  3. Real-phone check (vault `plans/chegga-phone-checklist-2026-11-29.md`).
+  4. Push `launch/bio-ready-2026-12-02` from the PC as a side branch (the privacy page needs it).
+  5. `REQUIREMENTS.md` work in `PLAN.md` order; accounts are the next big build after launch.
