@@ -27,6 +27,17 @@
   --loss: #f2555a;
   --draw: #8c8c91;
 
+  /* Names older rules still ask for, now defined. Each one follows an existing
+     token, so it changes with the display mode like everything else. */
+  --bg-surface: var(--panel);
+  --border-subtle: var(--border);
+  --text-normal: var(--text);
+  --text-strong: var(--text);
+  --text-muted: var(--muted);
+  --bad: var(--loss);
+  --blunder: var(--loss);
+  --pill-color: var(--muted);
+
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: var(--font-sans);
   --font-body: var(--font-sans);
@@ -97,6 +108,7 @@
   --accent-wash: rgba(0, 0, 0, 0.06);
   --brand: #9a5f0c;
   --win: #15803d;
+  --blunder: #b91c1c; /* the loss red is too pale for small text on light */
   --board-frame: #4a6842;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.05);
   --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.1);
