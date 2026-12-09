@@ -63,3 +63,32 @@ test("heat map: key, pawns given up, and a tap on a shaded square", async ({ pag
   await expect(legend).toBeHidden();
   expect(problems, problems.join("\n")).toEqual([]);
 });
+
+// The move list is one tab stop (it was 48 in a sample game); arrows move within it.
+test("review move list: one tab stop, arrows move through it", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/");
+  await page.waitForTimeout(800);
+  await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+  await page.locator("#recent-list li").first().click({ timeout: 30_000 });
+  await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
+
+  const moves = page.locator("#review-moves-host button.rml-move"); // not the empty placeholder cells
+  expect(await moves.count()).toBeGreaterThan(10);
+  await expect(page.locator('#review-moves-host .rml-move[tabindex="0"]')).toHaveCount(1);
+  expect(await page.locator('#review-moves-host .rml-move[tabindex="-1"]').count()).toBe((await moves.count()) - 1);
+
+  const current = () => page.locator('#review-moves-host .rml-move[aria-current="step"]').getAttribute("data-review-index", { timeout: 2_000 }).then(Number);
+  await page.keyboard.press("Home"); // before the first move: no current move yet
+  await page.locator('#review-moves-host .rml-move[tabindex="0"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(current).toBe(0);
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(current).toBe(1);
+  await page.keyboard.press("ArrowDown"); // one full move: two plies
+  await expect.poll(current).toBe(3);
+  await page.keyboard.press("ArrowUp");
+  await expect.poll(current).toBe(1);
+  // focus follows the current move, so the next key press still lands in the list
+  await expect(page.locator('#review-moves-host .rml-move[tabindex="0"]')).toBeFocused();
+});
