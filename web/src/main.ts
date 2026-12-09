@@ -130,7 +130,6 @@ import { hasHangingPiece } from "./blunderTagger";
 import { Chess, type Square } from "chess.js";
 import { getClassColor, getClassGlyph } from "./classificationColors";
 import {
-  accuracyFromCpLoss,
   leakHeadline,
   weakestPhase,
   weakestOpening,
@@ -264,7 +263,7 @@ import {
   nextTierIndex,
   playerSides,
 } from "./reviewBoardView";
-import { summarizeGame, finishLine } from "./reviewInsights";
+import { summarizeGame, finishLine, averageReviewerAccuracy, formatAccuracy } from "./reviewInsights";
 import {
   chooseReviewSide,
   decodeSharedReview,
@@ -4188,7 +4187,7 @@ async function computeProfileForUsername(username: string) {
         }
       : undefined;
 
-    return { profile, strength, openingFrequency, depthFrequency, analyzedGames, ownMoves, allGames };
+    return { profile, strength, openingFrequency, depthFrequency, analyzedGames, ownMoves, allMoves, allGames };
   } finally {
     db.close();
   }
@@ -4467,7 +4466,7 @@ async function saveSkillSnapshot(username: string, scores: Record<string, number
 
 async function refreshProfile() {
   if (!currentUsername) return;
-  const { profile, strength, openingFrequency, depthFrequency, analyzedGames, ownMoves, allGames } =
+  const { profile, strength, openingFrequency, depthFrequency, analyzedGames, ownMoves, allMoves, allGames } =
     await computeProfileForUsername(currentUsername);
   lastProfileGames = analyzedGames;
   lastProfileOwnMoves = ownMoves;
@@ -4595,7 +4594,7 @@ async function refreshProfile() {
   focusOutput.innerHTML = renderSkillProfile(assessment, snapshots);
 
   clearEmptyFor("insights-section");
-  renderInsights(profile, analyzedGames, ownMoves);
+  renderInsights(profile, analyzedGames, ownMoves, averageReviewerAccuracy(analyzedGames, allMoves));
 
   lastOpeningFrequency = openingFrequency;
   if (openingFrequency.white.length > 0 || openingFrequency.black.length > 0) {
@@ -4821,10 +4820,12 @@ function renderInsights(
   profile: Awaited<ReturnType<typeof computeProfileForUsername>>["profile"],
   games: Awaited<ReturnType<typeof computeProfileForUsername>>["analyzedGames"],
   ownMoves: Awaited<ReturnType<typeof computeProfileForUsername>>["ownMoves"],
+  accuracy: ReturnType<typeof averageReviewerAccuracy>,
 ) {
   const items: string[] = [];
 
-  items.push(`<div class="insight-item insight-lead"><span class="insight-num">${accuracyFromCpLoss(profile.avgCentipawnLoss)}</span> <span>average accuracy out of 100, across ${profile.gamesAnalyzed} analyzed games</span></div>`);
+  // The mean of the review screen's own scores, so it never disagrees with them.
+  if (accuracy) items.push(`<div class="insight-item insight-lead"><span class="insight-num">${formatAccuracy(accuracy.accuracy)}</span> <span>average accuracy out of 100, across ${accuracy.games} analyzed ${accuracy.games === 1 ? "game" : "games"}</span></div>`);
 
   const leak = leakHeadline(profile);
   if (leak) items.push(`<div class="insight-item">${leak.text}</div>`);

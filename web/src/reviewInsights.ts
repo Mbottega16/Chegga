@@ -7,7 +7,8 @@
 
 import { Chess } from "chess.js";
 import { gameAccuracy, moveAccuracy, sliceAccuracy } from "./accuracy";
-import { positionWinChances, type ReviewGame } from "./gameReview";
+import { buildReview, positionWinChances, type ReviewGame } from "./gameReview";
+import type { GameRecord, MoveAnalysisRecord } from "./db";
 
 export type Side = "white" | "black";
 export type Phase = "opening" | "middlegame" | "endgame";
@@ -77,6 +78,30 @@ export function summarizeGame(review: ReviewGame): GameSummary {
  * from here, so they can't disagree. Undefined when nothing was graded. */
 export function reviewerAccuracy(review: ReviewGame): number | undefined {
   return summarizeGame(review)[review.humanColor].accuracy;
+}
+
+/** The mean of the reviewer's accuracy over `games`, each game scored exactly
+ * as its review screen scores it, so the Insights number is the average of the
+ * numbers a visitor sees. `moves` must hold both sides' analysis. A game with
+ * nothing graded, or whose PGN will not load, is left out; undefined when no
+ * game counts. */
+export function averageReviewerAccuracy(
+  games: GameRecord[],
+  moves: MoveAnalysisRecord[],
+): { accuracy: number; games: number } | undefined {
+  const byGame = new Map<string, MoveAnalysisRecord[]>();
+  for (const m of moves) (byGame.get(m.gameId) ?? byGame.set(m.gameId, []).get(m.gameId)!).push(m);
+  const scores: number[] = [];
+  for (const g of games) {
+    try {
+      const acc = reviewerAccuracy(buildReview(g.pgn, byGame.get(g.chessComUuid) ?? [], g.userColor, g.chessComUuid));
+      if (acc !== undefined) scores.push(acc);
+    } catch {
+      // a PGN that will not load has no review, so it has no score either
+    }
+  }
+  if (!scores.length) return undefined;
+  return { accuracy: scores.reduce((a, b) => a + b, 0) / scores.length, games: scores.length };
 }
 
 /** How a game's accuracy is printed, wherever it appears. */
