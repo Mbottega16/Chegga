@@ -209,8 +209,10 @@ textarea,
 
 /* ---- Achievement banners: one at a time, clear of the controls. On a wide
    screen that is the top of the board column (the bottom right holds the
-   review's step buttons); on a phone, the bottom (the top holds Sync and the
-   theme button). ---- */
+   review's step buttons). On a phone the banner sits at the top and the page
+   makes room for it: juice.ts sets --banner-h to the banner's height, the body
+   takes that much top padding and the sticky jump nav steps down, so the
+   banner never lies over the games list or anything else being read. ---- */
 #juice-banner-host {
   top: 10px;
   right: auto;
@@ -230,11 +232,25 @@ textarea,
 }
 @media (max-width: 600px) {
   #juice-banner-host {
-    top: auto;
+    top: calc(8px + env(safe-area-inset-top, 0px));
     right: 12px;
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    bottom: auto;
     left: 12px;
     transform: none;
+  }
+  body {
+    padding-top: var(--banner-h, 0px);
+    transition: padding-top 200ms ease-out;
+  }
+  /* Without this the browser scrolls to keep the text in place, which would
+     slide the page up under the banner instead of moving it down. */
+  html.has-banner,
+  html.has-banner body {
+    overflow-anchor: none;
+  }
+  .section-nav {
+    top: var(--banner-h, 0px);
+    transition: top 200ms ease-out;
   }
 }
 .juice-banner-medal {
@@ -300,5 +316,9 @@ textarea,
   .review-shortcuts-help,
   .stagger-once :is(.today-item, .lab-tile-item, .insight-item) {
     animation: none;
+  }
+  body,
+  .section-nav {
+    transition: none;
   }
 }
