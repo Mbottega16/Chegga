@@ -79,7 +79,7 @@ Run from `web/` (or use root `npm test` / `npm run build` which proxy to `web/`)
 
 ```powershell
 cd web
-npm test               # Vitest unit suite (466 tests) — MUST pass before any commit
+npm test               # Vitest unit suite (~490 tests) — MUST pass before any commit
 npm run build          # TypeScript typecheck (tsc) + Vite production build
 npm run test:smoke     # Playwright E2E smoke suite (review picker, tutorial, sync, mobile)
 npm run lint:design    # design budgets (fonts, emoji, type scale, glows, raw colors) — in pre-push
@@ -124,17 +124,15 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-12-01, Mac, Claude):** the final design pass (design, motion and copy only). Full record: [`FINAL-PASS-REPORT.md`](FINAL-PASS-REPORT.md).
-  - Flat surfaces, two radii, 4px grid, no gradients, blur or neon. Nothing animates on moves, board taps or review stepping; other CSS motion is under 300 ms. Review finish line. Share card and social image redrawn.
-  - Logo proposal in `proposals/logo/` (live logo unchanged). pixelfx: not used.
-- **Current State:** these commits are local on `main`, **not pushed** (a push deploys the live site). Vitest 466/466; build and design lint clean; Playwright desktop + phone + WebKit 195 passed, 9 skipped (3 workers, Mac). Audit score 27 → 64; the 85 target was not reached, and the five remaining findings are justified in the report.
-  - **Bug, not fixed:** the share card's accuracy (`accuracyFromCpLoss`) disagrees with the review's (`gameAccuracy`): 62.4 vs 86.1 on one sample game. Insights uses the older formula too; the card falls back to 85 when no move is scored.
-  - `main.ts` still sets `--stage-aura`, which no CSS reads.
-  - `sw.js` closed-app sync is not yet proven on a real device. Do not merge `origin/polish-2026-11-29` (old palette).
-  - On a phone the achievement banner covers a list for 4 seconds (taps pass through).
+- **Last Worked On (2026-12-09, Mac, Claude):** the heat map and palette task lists, on two side branches. Full entry: `HISTORY.md`.
+  - `heatmap-build-2026-12-09` (head `b838437`): key, pawns given up, stacked marks, tap a square, grade edge, one-tab-stop move list, lint hex 78 → 27, new tests. Look-changing, so **not on `main`**.
+  - `insights-accuracy-2026-12-09` (`b199686`): Insights' average accuracy is the mean of the review screen's scores.
+- **Current State:** `main` is the 44 px tap-target commit `f495263` plus this docs commit, local and **not pushed** (a push deploys the live site; the two side branches start at `f495263`). Neither branch is merged or pushed. Vitest 522/522 (heat map branch), 488/488 (Insights branch); Playwright full run `main` 219 passed / 0 failed / 18 skipped, heat map branch 218 / 1 / 18, Insights branch 221 / 1 / 18 (the one failure is the WebKit `review-picker.spec.ts:89` flake, 24 of 24 passes alone). The accuracy bug (share card 62.4 vs review 86.1) was already fixed and live (`6d6593b`); `tests/unit/accuracyMatch.test.ts` fails if any surface goes back to the old formula.
+  - Eight CSS variables are used but undefined (`--bad`, `--bg-surface`, `--blunder`, `--border-subtle`, `--pill-color`, `--text-muted`, `--text-normal`, `--text-strong`); listed in `tests/unit/cssVariables.test.ts` (heat map branch), not changed (defining them changes how those elements look).
+  - `sw.js` closed-app sync is not proven on a real device. Do not merge `origin/polish-2026-11-29` (old palette). On a phone the achievement banner covers a list for 4 seconds (taps pass through).
+  - The sandbox that ran this session cannot open a local port; browser tests need `sandbox.network.allowLocalBinding: true` or an unsandboxed run.
 - **Next Up:**
-  1. Owner: answer the report's five decisions, then say whether to push (deploy).
-  2. Fix the share card accuracy.
-  3. Real-phone check, with the vault's `plans/chegga-phone-checklist-2026-11-29.md`.
-  4. Owner: merge the accounts backend or not?
-  5. `REQUIREMENTS.md` work, in the order `PLAN.md` sets.
+  1. Owner: look at the heat map pictures (vault `assets/heatmap-review-2026-12-09/`), say what is unclear (task A0) and whether to merge `heatmap-build-2026-12-09`; merge `insights-accuracy-2026-12-09`; say whether to push `main`.
+  2. Real-phone check, with the vault's `plans/chegga-phone-checklist-2026-11-29.md` (heat map tap, on-board numbers at 390 px).
+  3. Owner: merge the accounts backend or not; push `launch/bio-ready-2026-12-02` from the PC as a side branch.
+  4. `REQUIREMENTS.md` work, in the order `PLAN.md` sets (accounts and sync wait on the owner's decision).

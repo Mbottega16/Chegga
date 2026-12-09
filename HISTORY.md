@@ -19,6 +19,20 @@ This repo is public, so private planning notes stay in the owner's vault, not he
 
 ---
 
+## 2026-12-09 — Heat map built on a side branch; Insights accuracy; grade-colour and design-lint checks
+*Mac · Claude · branches `heatmap-build-2026-12-09` (head `b838437`) and `insights-accuracy-2026-12-09` (`b199686`); nothing pushed or merged*
+- **Changed (heat map branch):** the review's candidate-move heat map gets a key with each grade's glyph, the pawns each move gives up on every arrow and empty square ("best", "−0.4", "no mate", "−M3"), stacked marks when two moves share a square, tap a shaded square to see that move and its engine line, a dark edge around every grade colour, one tab stop for the move list with up and down arrows, and the dead `--stage-aura` hook removed. Design lint raw hex 78 → 27 (budget 81 → 30), same pixels. Carried over from an unfinished 2026-12-07 session, then tested.
+- **Changed (Insights branch):** Insights' "average accuracy" is now the mean of the review screen's own scores (`averageReviewerAccuracy`), not the centipawn formula (the sample games read 58.7 against 70.6–86.1 in their reviews; now 78.1). The share-card, summary and bot-report fix (`6d6593b`) was already live.
+- **Fixed on the way:** `--pure-white` was used and never defined (the on-board numbers would have drawn black on black). A unit test now fails on any undefined CSS variable; eight older ones on `main` are listed in it, not changed.
+- **Verified:** Vitest 522/522 on the heat map branch (488 on the Insights branch). Playwright, full run: `main` 219 passed, 0 failed, 18 skipped; heat map branch 218 passed, 1 failed, 18 skipped; Insights branch 221 passed, 1 failed, 18 skipped. The one failure both times is the WebKit last-10 picture test (`review-picker.spec.ts:89`, a page error from the engine script when the test reloads); it passed 24 of 24 when run alone on both builds. New tests were each shown to fail when the code they cover is broken. Screenshots at 3 sizes, dark and light, identical before and after the token change except the achievement banner (timing). Real phone: not checked.
+- **Left open:** the owner's look at the heat map (pictures in the owner's vault) before anything merges; on a 390 px phone the on-board numbers are about 8 px tall; the eight undefined variables; `sw.js` sync on a real device.
+
+## 2026-12-01 to 2026-12-07 — final design pass, share-card accuracy, icons and logo, three looks, Share menu
+*Mac · Claude · commits `a89b539`…`f495263` (summary written 2026-12-09; the sessions did not file entries)*
+- **Changed:** flat surfaces and motion rules (`FINAL-PASS-REPORT.md`); share card, copied summary and bot report print the review's accuracy (`6d6593b`, live 2026-12-03); knight-and-bars logo back everywhere with the full animated intro; drawn book icon (the CLAUDE.md rule now names `BOOK_ICON_SVG`); one Share menu for the five export actions; GoatCounter visit counter; a place for a sponsor (`ad-slot-2026-12-05`, unmerged); pieces and board follow the account (Chegga/Harbor, Chess.com/Meadow, Lichess/Tan); 44 px phone tap targets and `scripts/a11y-check.mjs` (`f495263`, local, not pushed).
+- **Verified:** see `FINAL-PASS-REPORT.md` and the 2026-12-09 entry above for the counts.
+- **Left open:** `f495263` not pushed; `launch/bio-ready-2026-12-02` exists only on the Windows PC.
+
 ## 2026-11-29 — Anti-slop polish pass and background-sync fix, pushed live
 *PC · Claude · 2026-11-27 to 11-29 · commits include `2dc5acc`, `f75b563`*
 - **Changed:** IBM Plex self-hosted, 7-step type scale, neutral black chrome, ink accent, no emoji or glows, flat review panel, Studio Lab as grouped lists, costs in pawns, turning point only on a 20-point swing, design lint in `verify` and pre-push. Emerald, ruby, amethyst and cyan accents removed; a new storage key put every visitor on ink. `sw.js` opens whatever IndexedDB version the app made; cache `chegga-cache-v4`.
