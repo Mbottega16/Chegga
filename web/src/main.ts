@@ -149,6 +149,7 @@ import { getRating, seedRating, applyResult, ratingSparkline } from "./puzzleRat
 import { isRedeemed, markRedeemed, redeemedCount } from "./redemptionProgress";
 import {
   buildToday,
+  rethemeToday,
   getToday,
   saveToday,
   bumpToday,
@@ -157,7 +158,17 @@ import {
   recordTodayComplete,
   type TodayKind,
 } from "./today";
-import { renderToday } from "./todayView";
+import { renderToday, type TodayFocusView } from "./todayView";
+import {
+  pickFocus,
+  themesForAssessment,
+  getFocus,
+  startFocus,
+  dropFocus,
+  focusDay,
+  themesForToday,
+} from "./focusPlan";
+import { computeFocusProgress } from "./focusProgress";
 import { renderRedemptionList, type RedemptionRow } from "./redemptionView";
 import { ACHIEVEMENTS, checkAchievements, getUnlocked, type AchievementStats } from "./achievements";
 import { recordBotResult, bestWinElo } from "./botStats";
@@ -172,7 +183,7 @@ import {
   effectsEnabled,
   setEffectsEnabled,
 } from "./juice";
-import { assessSkills, type PrescriptionAction } from "./skillProfile";
+import { assessSkills, SKILL_CATEGORY_LABELS, type PrescriptionAction } from "./skillProfile";
 import { renderSkillProfile } from "./skillProfileView";
 import { computeRoadToTarget, averageFeatures, type RoadAction } from "./roadTo2000";
 import { renderRoadToTarget, ROAD_TARGET_OPTIONS } from "./roadTo2000View";
@@ -186,7 +197,7 @@ import { findThrownGames } from "./convertTheWin";
 import { renderThrownGames } from "./convertTheWinView";
 import { computeMotifSummary, motifFor, type MotifSummary } from "./tacticalMotifs";
 import { renderTacticalMotifs } from "./tacticalMotifsView";
-import { computeBlunderDnaProfile } from "./blunderDnaProfile";
+import { computeBlunderDnaProfile, type BlunderDnaProfile } from "./blunderDnaProfile";
 import { renderBlunderDnaProfile } from "./blunderDnaView";
 import { computeClockLeaks } from "./clockLeaks";
 import { renderClockLeaks } from "./clockLeaksView";
@@ -4303,6 +4314,9 @@ let lastAssessment: ReturnType<typeof assessSkills> | null = null;
 let lastGameScores: GameScore[] = [];
 let lastGamesAnalyzed = 0;
 let lastGamesSynced = 0;
+let lastDna: BlunderDnaProfile | null = null;
+let lastAnalyzedGames: GameRecord[] = [];
+let lastOwnMoves: MoveAnalysisRecord[] = [];
 let redemptionRows: RedemptionRow[] = [];
 
 // One listener on the whole output, not one per render -- focus-output's
@@ -4557,6 +4571,11 @@ async function refreshProfile() {
     emptyFor("vision-section");
     emptyFor("focus-section");
     lastGamesAnalyzed = 0;
+    lastGameScores = [];
+    lastMotifs = null;
+    lastDna = null;
+    lastAnalyzedGames = [];
+    lastOwnMoves = [];
     redemptionRows = [];
     renderRedemptionSection();
     updateLichessRatingReadout();
@@ -4570,7 +4589,6 @@ async function refreshProfile() {
     motifsSection.style.display = "none";
     dnaSection.style.display = "none";
     timeSection.style.display = "none";
-    lastMotifs = null;
     // Consistency only needs synced game results.
     renderGrowthConsistency(allGames, []);
     updateLabNotes();
@@ -4584,6 +4602,10 @@ async function refreshProfile() {
   const assessment = assessSkills(ownMoves);
   lastAssessment = assessment;
   lastGameScores = reviewScoresPerGame(analyzedGames, allMoves);
+  lastAnalyzedGames = analyzedGames;
+  lastOwnMoves = ownMoves;
+  lastMotifs = computeMotifSummary(analyzedGames, ownMoves);
+  lastDna = computeBlunderDnaProfile(analyzedGames, ownMoves);
   await saveSkillSnapshot(currentUsername, { ...phaseScoresFromReviews(lastGameScores) }, assessment.weakest?.category, profile.gamesAnalyzed);
   const snapshotDb = await openDb();
   let snapshots: Awaited<ReturnType<typeof getSkillSnapshots>> = [];
@@ -4668,7 +4690,6 @@ let selectedMotif: string | undefined;
 /** Tactical motifs, Blunder DNA and Time trouble: plain counting over the
  * moves refreshProfile already loaded, so they render with everything else. */
 function renderLeakTools(analyzedGames: GameRecord[], ownMoves: MoveAnalysisRecord[], allGames: GameRecord[]) {
-  lastMotifs = computeMotifSummary(analyzedGames, ownMoves);
   if (lastMotifs) {
     if (selectedMotif && !lastMotifs.rows.some((r) => r.motif.id === selectedMotif)) selectedMotif = undefined;
     motifsOutput.innerHTML = renderTacticalMotifs(lastMotifs, selectedMotif);
@@ -4677,9 +4698,8 @@ function renderLeakTools(analyzedGames: GameRecord[], ownMoves: MoveAnalysisReco
     motifsSection.style.display = "none";
   }
 
-  const dna = computeBlunderDnaProfile(analyzedGames, ownMoves);
-  if (dna) {
-    dnaOutput.innerHTML = renderBlunderDnaProfile(dna);
+  if (lastDna) {
+    dnaOutput.innerHTML = renderBlunderDnaProfile(lastDna);
     dnaSection.style.display = "";
   } else {
     dnaSection.style.display = "none";
@@ -5449,49 +5469,64 @@ function showToast(text: string) {
 
 const todayOutput = document.querySelector<HTMLDivElement>("#today-output")!;
 
-/** Maps the skill assessment's weakest category to Lichess puzzle themes
- * for Today's focus, reusing the PK map where a specific node fits. */
-function focusThemesFromAssessment(): string[] {
-  const a = lastAssessment;
-  if (!a || !a.weakest) return [];
-  const cat = a.weakest.category;
-  const action = a.prescription?.action;
-  if (action && action.kind === "puzzle" && action.blunderTag) {
-    const map: Record<string, string[]> = {
-      hung_material: ["hangingPiece"],
-      missed_capture: ["capturingDefender", "hangingPiece"],
-      missed_mate: ["mate", "mateIn2"],
-      allowed_mate: ["defensiveMove"],
-      positional: ["quietMove"],
-    };
-    if (map[action.blunderTag]) return map[action.blunderTag];
-  }
-  if (cat === "endgame") return ["endgame", "rookEndgame", "pawnEndgame"];
-  if (cat === "opening") return ["opening"];
-  if (cat === "timeManagement") return ["fork", "hangingPiece"];
-  return ["fork", "pin", "discoveredAttack"]; // middlegame default
+function currentFocusContext(): TodayFocusView & { todayFocus: { themes: string[]; name: string } } {
+  const user = lcUser();
+  const phaseThemes = themesForAssessment(lastAssessment);
+  const phaseLabel = lastAssessment?.weakest ? SKILL_CATEGORY_LABELS[lastAssessment.weakest.category] : undefined;
+  const pick = pickFocus({ motifs: lastMotifs, dna: lastDna, phaseThemes, phaseLabel });
+  const active = getFocus(user);
+  const todayFocus = themesForToday(active, pick);
+  const progress = active ? computeFocusProgress(active, lastAnalyzedGames, lastOwnMoves) : null;
+  return {
+    pick,
+    active,
+    day: active ? focusDay(active) : null,
+    todayFocus,
+    progress,
+    hasAnalyzedGames: lastGamesAnalyzed > 0,
+  };
 }
 
 function dueReviewCount(): number {
   return currentPuzzles.filter((p) => isDue(lcUser(), p.id)).length;
 }
 
+function buildFreshTodayForUser() {
+  const r = getRating(lcUser()).rating;
+  const ctx = currentFocusContext();
+  return buildToday({
+    focusThemes: ctx.todayFocus.themes,
+    focusName: ctx.todayFocus.name || undefined,
+    ratingMin: r - 120,
+    ratingMax: r + 120,
+    hasAnalyzedGames: lastGamesAnalyzed > 0,
+    dueReviewCount: dueReviewCount(),
+    unredeemedCount: redemptionRows.filter((row) => !row.redeemed).length,
+  });
+}
+
 function ensureTodayForUser() {
   const user = lcUser();
   let state = getToday(user);
   if (!state) {
-    const r = getRating(user).rating;
-    state = buildToday({
-      focusThemes: focusThemesFromAssessment(),
-      ratingMin: r - 120,
-      ratingMax: r + 120,
-      hasAnalyzedGames: lastGamesAnalyzed > 0,
-      dueReviewCount: dueReviewCount(),
-      unredeemedCount: redemptionRows.filter((row) => !row.redeemed).length,
-    });
+    state = buildFreshTodayForUser();
     saveToday(user, state);
   }
   return state;
+}
+
+/** Re-aims today's themed puzzles at the current focus without losing progress. */
+function syncTodayFocus() {
+  const user = lcUser();
+  const state = getToday(user);
+  if (!state) return;
+  const fresh = buildFreshTodayForUser();
+  const next = rethemeToday(state, fresh);
+  const oldThemed = state.items.find((i) => i.kind === "themed");
+  const newThemed = next.items.find((i) => i.kind === "themed");
+  if (oldThemed?.label !== newThemed?.label || JSON.stringify(oldThemed?.themes) !== JSON.stringify(newThemed?.themes)) {
+    saveToday(user, next);
+  }
 }
 
 /** If today's set was built before any analysis data was available (only
@@ -5502,17 +5537,12 @@ function maybeUpgradeToday() {
   const state = getToday(user);
   if (!state) return;
   const hasNonThemed = state.items.some((i) => i.kind !== "themed");
-  if (hasNonThemed || lastGamesAnalyzed === 0) return;
+  if (hasNonThemed || lastGamesAnalyzed === 0) {
+    syncTodayFocus();
+    return;
+  }
   const themedDone = state.items.find((i) => i.kind === "themed")?.done ?? 0;
-  const r = getRating(user).rating;
-  const fresh = buildToday({
-    focusThemes: focusThemesFromAssessment(),
-    ratingMin: r - 120,
-    ratingMax: r + 120,
-    hasAnalyzedGames: true,
-    dueReviewCount: dueReviewCount(),
-    unredeemedCount: redemptionRows.filter((row) => !row.redeemed).length,
-  });
+  const fresh = buildFreshTodayForUser();
   const t = fresh.items.find((i) => i.kind === "themed");
   if (t) t.done = Math.min(themedDone, t.target);
   saveToday(user, fresh);
@@ -5530,7 +5560,7 @@ function renderTodaySection() {
     playFanfareSound();
     showToast(`Today complete — ${streak.current}-day streak`);
   }
-  todayOutput.innerHTML = renderToday(state, getTodayStreak(user));
+  todayOutput.innerHTML = renderToday(state, getTodayStreak(user), currentFocusContext());
 }
 
 function onThemedPuzzleResolved(solved: boolean) {
@@ -5541,9 +5571,27 @@ function onThemedPuzzleResolved(solved: boolean) {
   refreshAchievements();
 }
 
-// "Start" buttons inside Today: configure + scroll to the right card.
+// "Start" buttons and fortnight focus controls inside Today.
 todayOutput.addEventListener("click", (e) => {
   const target = e.target as HTMLElement;
+  const startFocusBtn = target.closest<HTMLButtonElement>("[data-focus-start]");
+  if (startFocusBtn) {
+    startFocus(lcUser(), startFocusBtn.dataset.focusStart!);
+    syncTodayFocus();
+    renderTodaySection();
+    return;
+  }
+  if (target.closest("[data-focus-drop]")) {
+    dropFocus(lcUser());
+    syncTodayFocus();
+    renderTodaySection();
+    return;
+  }
+  if (target.closest("[data-open-trends]")) {
+    expandCard("trends-section");
+    document.getElementById("trends-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
+    return;
+  }
   if (target.id === "today-keep-going") {
     expandCard("lichess-puzzle-section");
     document.getElementById("lichess-puzzle-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
@@ -5573,6 +5621,14 @@ todayOutput.addEventListener("click", (e) => {
     const next = redemptionRows.find((r) => !r.redeemed);
     if (next) loadRedemption(next);
   }
+});
+
+todayOutput.addEventListener("change", (e) => {
+  const select = (e.target as HTMLElement).closest<HTMLSelectElement>("[data-focus-select]");
+  if (!select) return;
+  startFocus(lcUser(), select.value);
+  syncTodayFocus();
+  renderTodaySection();
 });
 
 renderTodaySection();

@@ -368,8 +368,10 @@ body {
     flex-wrap: wrap;
   }
   .today-start-btn,
+  .today-focus-btn,
+  .today-focus-select,
   .redeem-btn {
-    min-height: 36px;
+    min-height: 44px;
   }
   .achv-grid {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));

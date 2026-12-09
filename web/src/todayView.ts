@@ -3,14 +3,71 @@
 // handles what they do (scroll to + configure the relevant card).
 
 import { iconCheck } from "./icons";
+import { FOCUS_MOTIFS, focusMotif, type FocusDay, type FocusPick, type FocusRecord } from "./focusPlan";
+import type { FocusProgress } from "./focusProgress";
 import type { TodayState, TodayStreak } from "./today";
 import { isTodayComplete } from "./today";
+
+export interface TodayFocusView {
+  active: FocusRecord | null;
+  day: FocusDay | null;
+  pick: FocusPick;
+  progress: FocusProgress | null;
+  hasAnalyzedGames: boolean;
+}
 
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-export function renderToday(state: TodayState, streak: TodayStreak): string {
+function renderFocusBlock(focus?: TodayFocusView): string {
+  if (!focus) return "";
+  if (focus.active && focus.day) {
+    const m = focusMotif(focus.active);
+    const dayText = focus.day.over ? "14 days complete" : `Day ${focus.day.day} of ${focus.day.of}`;
+    const options = FOCUS_MOTIFS.map(
+      (opt) => `<option value="${esc(opt.id)}"${opt.id === m.id ? " selected" : ""}>${esc(opt.label)}</option>`,
+    ).join("");
+    const progressLine = focus.progress ? `<p class="today-focus-progress">${esc(focus.progress.text)}</p>` : "";
+    const trendsBtn = focus.hasAnalyzedGames
+      ? `<button type="button" class="btn-quiet today-focus-btn" data-open-trends>See trends</button>`
+      : "";
+    return `
+      <div class="today-focus" data-focus-active="${esc(m.id)}">
+        <p class="today-focus-head"><strong>Fortnight focus: ${esc(m.label)}</strong> · <span class="today-focus-day">${dayText}</span></p>
+        ${progressLine}
+        <div class="today-focus-actions">
+          <label class="sr-only" for="today-focus-select">Change fortnight focus</label>
+          <select id="today-focus-select" class="today-focus-select" data-focus-select>${options}</select>
+          <button type="button" class="btn-quiet today-focus-btn" data-focus-drop>Drop focus</button>
+          ${trendsBtn}
+        </div>
+      </div>`;
+  }
+  if (focus.pick.motifId) {
+    const trendsBtn = focus.hasAnalyzedGames
+      ? `<button type="button" class="btn-quiet today-focus-btn" data-open-trends>See trends</button>`
+      : "";
+    return `
+      <div class="today-focus">
+        <p class="today-focus-head"><strong>Suggested 14-day focus: ${esc(focus.pick.label)}</strong></p>
+        <p class="status-line">Picked from ${esc(focus.pick.why)}.</p>
+        <div class="today-focus-actions">
+          <button type="button" class="today-focus-btn" data-focus-start="${esc(focus.pick.motifId)}">Start 14-day focus</button>
+          ${trendsBtn}
+        </div>
+      </div>`;
+  }
+  if (focus.pick.label) {
+    return `
+      <div class="today-focus">
+        <p class="status-line">Today's puzzles aim at <strong>${esc(focus.pick.label)}</strong> (${esc(focus.pick.why)}).</p>
+      </div>`;
+  }
+  return "";
+}
+
+export function renderToday(state: TodayState, streak: TodayStreak, focus?: TodayFocusView): string {
   const complete = isTodayComplete(state);
   const total = Math.max(1, state.items.length);
   const doneCount = state.items.filter((i) => i.done >= i.target).length;
@@ -56,6 +113,7 @@ export function renderToday(state: TodayState, streak: TodayStreak): string {
 
   return `
     ${header}
+    ${renderFocusBlock(focus)}
     <ul class="today-list">${rows}</ul>
   `;
 }

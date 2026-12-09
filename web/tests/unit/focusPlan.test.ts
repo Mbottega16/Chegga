@@ -13,6 +13,7 @@ import {
   type FocusPick,
 } from "../../src/focusPlan";
 import { buildToday, rethemeToday } from "../../src/today";
+import { renderToday } from "../../src/todayView";
 import { computeMotifSummary, motifFor } from "../../src/tacticalMotifs";
 import { computeBlunderDnaProfile } from "../../src/blunderDnaProfile";
 import type { MoveAnalysisRecord } from "../../src/db";
@@ -166,5 +167,84 @@ describe("Today follows the focus", () => {
     expect(after.items[0].label).toContain("Allowed a pin");
     expect(after.items.map((i) => i.done)).toEqual(before.items.map((i) => i.done));
     expect(after.items.map((i) => i.kind)).toEqual(before.items.map((i) => i.kind));
+  });
+});
+
+describe("renderToday with fortnight focus", () => {
+  const state = buildToday({
+    focusThemes: ["fork"],
+    focusName: "Fortnight focus: Allowed a fork",
+    ratingMin: 1100,
+    ratingMax: 1300,
+    hasAnalyzedGames: true,
+    dueReviewCount: 1,
+    unredeemedCount: 0,
+  });
+  const streak = { current: 2, best: 4, lastCompletedDate: "2026-12-08" };
+  const pick: FocusPick = {
+    source: "motif",
+    label: "Allowed a fork",
+    why: "your most common kind of mistake: 4 of your 10",
+    themes: ["fork"],
+    motifId: "fork",
+  };
+
+  it("shows Day 3 of 14, progress with counts, select, and drop button when active", () => {
+    const html = renderToday(state, streak, {
+      active: { motifId: "fork", startDate: "2026-12-01" },
+      day: { day: 3, of: 14, over: false },
+      pick,
+      progress: {
+        motifId: "fork",
+        since: { games: 3, moves: 90, mistakes: 2 },
+        before: { games: 10, moves: 300, mistakes: 12 },
+        verdict: "not_enough",
+        text: "Not enough games yet: 3 of 8 played since you started.",
+      },
+      hasAnalyzedGames: true,
+    });
+    expect(html).toContain("Fortnight focus: Allowed a fork");
+    expect(html).toContain("Day 3 of 14");
+    expect(html).toContain("Not enough games yet: 3 of 8 played since you started.");
+    expect(html).toContain("data-focus-select");
+    expect(html).toContain("data-focus-drop");
+    expect(html).toContain("data-open-trends");
+  });
+
+  it("shows 14 days complete once the fortnight finishes", () => {
+    const html = renderToday(state, streak, {
+      active: { motifId: "fork", startDate: "2026-11-20" },
+      day: { day: 14, of: 14, over: true },
+      pick,
+      progress: null,
+      hasAnalyzedGames: true,
+    });
+    expect(html).toContain("14 days complete");
+  });
+
+  it("shows a suggested focus with a Start 14-day focus button when none is active", () => {
+    const html = renderToday(state, streak, {
+      active: null,
+      day: null,
+      pick,
+      progress: null,
+      hasAnalyzedGames: true,
+    });
+    expect(html).toContain("Suggested 14-day focus: Allowed a fork");
+    expect(html).toContain('data-focus-start="fork"');
+    expect(html).toContain("Start 14-day focus");
+  });
+
+  it("shows a plain reason line for DNA or phase fallback without a motif start button", () => {
+    const html = renderToday(state, streak, {
+      active: null,
+      day: null,
+      pick: { source: "dna", label: "Endgame", why: "your mistakes run 2.4 times your usual rate here", themes: ["endgame"] },
+      progress: null,
+      hasAnalyzedGames: true,
+    });
+    expect(html).toContain("Endgame");
+    expect(html).toContain("2.4 times your usual rate");
+    expect(html).not.toContain("data-focus-start");
   });
 });
