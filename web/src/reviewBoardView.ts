@@ -237,6 +237,8 @@ export function nextTierIndex(review: ReviewGame, side: Side, tier: string, from
  * move wearing its tier's glyph. The opponent's glyphs are quieter. */
 export function renderMoveList(review: ReviewGame, currentIndex: number): string {
   if (!review.steps.length) return "";
+  // One tab stop for the whole list; arrow keys move within it.
+  const tabStop = Math.max(0, currentIndex);
   const cell = (i: number) => {
     const step = review.steps[i];
     const tier = step.tier ?? step.classification;
@@ -246,7 +248,7 @@ export function renderMoveList(review: ReviewGame, currentIndex: number): string
     const classes = ["rml-move", step.isHuman ? "rml-mine" : "rml-theirs", i === currentIndex ? "rml-current" : "", tier ? `rml-tier-${tier}` : ""]
       .filter(Boolean)
       .join(" ");
-    return `<button type="button" class="${classes}" data-review-index="${i}"${color ? ` style="--tier-color:${color}"` : ""} aria-label="${esc(`${step.moveNumber}${step.side === "white" ? "." : "..."} ${step.san}, ${title}`)}"${i === currentIndex ? ' aria-current="step"' : ""}><span class="rml-san">${esc(step.san)}</span>${glyph ? `<span class="rml-glyph" aria-hidden="true">${glyph}</span>` : ""}</button>`;
+    return `<button type="button" class="${classes}" data-review-index="${i}" tabindex="${i === tabStop ? 0 : -1}"${color ? ` style="--tier-color:${color}"` : ""} aria-label="${esc(`${step.moveNumber}${step.side === "white" ? "." : "..."} ${step.san}, ${title}`)}"${i === currentIndex ? ' aria-current="step"' : ""}><span class="rml-san">${esc(step.san)}</span>${glyph ? `<span class="rml-glyph" aria-hidden="true">${glyph}</span>` : ""}</button>`;
   };
   const rows: string[] = [];
   let i = 0;

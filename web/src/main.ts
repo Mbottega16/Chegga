@@ -253,6 +253,7 @@ import {
   renderEvalGraph,
   renderTurningPoint,
   renderCandidateList,
+  renderHeatmapLegend,
   renderBlunderDna,
 } from "./gameReviewView";
 import {
@@ -278,6 +279,8 @@ import { explainMove, explainInputFromStep, explainInputFromPuzzle } from "./mov
 import {
   buildCandidates,
   buildOverlay,
+  candidateForSquare,
+  legendTiers,
   isSacrifice,
   quickArrows,
   type Candidate,
@@ -571,12 +574,7 @@ app.innerHTML = `
                     <button type="button" class="icon-btn" id="review-kbd-help-btn" aria-label="Keyboard shortcuts" data-tip="Keyboard shortcuts" data-tip-below>${iconKeyboard}</button>
                   </div>
                 </div>
-                <p class="heatmap-legend" id="heatmap-legend" hidden>
-                  ${["brilliant", "best", "excellent", "good", "inaccuracy", "mistake", "blunder"]
-                    .map((t) => `<span class="hm-key" data-tier="${t}"><i></i>${t[0].toUpperCase() + t.slice(1)}</span>`)
-                    .join("")}
-                  <span class="hm-hint">Point at or tap a piece to bring its moves to the front. The dashed edge marks the move played.</span>
-                </p>
+                <p class="heatmap-legend" id="heatmap-legend" hidden></p>
                 <div id="review-summary-host"></div>
                 <div id="review-strip-host"></div>
                 <p id="review-finish" class="review-finish" role="status" hidden></p>
@@ -1417,25 +1415,6 @@ const MOVE_QUALITY_LABELS: Record<string, string> = {
   book: "Book",
 };
 
-/** Classifies the human move that just landed on `toSquare` (centipawn
- * loss vs. the pre-move best line, same math as engineAnalysis.ts's
- * classify()) and flashes the result on whichever boards are live. A move
- * graded "best" that is also a real sacrifice shows as "brilliant" -- the
- * same display-time refinement the candidate heatmap applies to the
- * engine's top line, never a stored classification. Only called for the
- * human's own move -- see updateAnalysisPanel's caller. */
-function setStageAura(tier?: string | null, color?: string | null) {
-  const stageEl = document.getElementById("play-section");
-  if (!stageEl) return;
-  if (tier && color) {
-    stageEl.dataset.stageAura = tier;
-    stageEl.style.setProperty("--stage-aura", color);
-  } else {
-    delete stageEl.dataset.stageAura;
-    stageEl.style.removeProperty("--stage-aura");
-  }
-}
-
 function applyMoveQualityJuice(
   board: PlayBoard,
   toSquare: Square,
@@ -1454,7 +1433,6 @@ function applyMoveQualityJuice(
   const color = getClassColor(classification);
   const glyph = getClassGlyph(classification);
   const fromSquare = playedUci ? (playedUci.slice(0, 2) as Square) : undefined;
-  setStageAura(classification, color);
   board.showMoveQuality(toSquare, color, MOVE_QUALITY_LABELS[classification], 1100, {
     glyph,
     tier: classification,
@@ -1640,6 +1618,7 @@ const reviewAutoplayBtn = document.querySelector<HTMLButtonElement>("#review-aut
 const reviewWhy = document.querySelector<HTMLParagraphElement>("#review-why")!;
 const reviewBlunderDnaHost = document.querySelector<HTMLDivElement>("#review-blunder-dna-host")!;
 const reviewCandidatesHost = document.querySelector<HTMLDivElement>("#review-candidates")!;
+const heatmapLegend = document.querySelector<HTMLParagraphElement>("#heatmap-legend")!;
 const reviewPunishmentBtn = document.querySelector<HTMLButtonElement>("#review-punishment")!;
 const reviewThreatRadarBtn = document.querySelector<HTMLButtonElement>("#review-threat-radar")!;
 const reviewTryBtn = document.querySelector<HTMLButtonElement>("#review-try")!;
@@ -1742,6 +1721,7 @@ function applyOverlay(arrows: OverlayArrow[], tints: OverlayTint[], trails: Over
   );
   playBoard.setCandidateTints(tints, { animate });
   playBoard.setCandidateTrails(trails, { animate });
+  heatmapLegend.innerHTML = renderHeatmapLegend(legendTiers(trails));
   board3dInstance?.setOverlays(tints, arrows, trails);
 }
 
@@ -1849,6 +1829,7 @@ function showReviewStep(index: number) {
     candidateRequestId += 1; // any search still in flight is now for a view that isn't showing
     reviewCandidates = [];
     reviewCandidatesHost.innerHTML = "";
+    heatmapLegend.innerHTML = renderHeatmapLegend([]);
     clearOverlayState();
     playBoard.showPosition(step ? step.fenAfter : review.startFen, step ? { from: step.from, to: step.to } : undefined);
     if (step?.tier) {
@@ -1905,12 +1886,10 @@ function showReviewStep(index: number) {
     reviewWhy.innerHTML = badgeHtml + why.join(" ");
     reviewPanel.dataset.moveTier = effectiveTier;
     reviewPanel.style.setProperty("--review-tier-color", color);
-    setStageAura(effectiveTier, color);
   } else {
     reviewWhy.textContent = why.join(" ");
     delete reviewPanel.dataset.moveTier;
     reviewPanel.style.removeProperty("--review-tier-color");
-    setStageAura(null, null);
   }
   reviewWhy.style.display = why.length ? "" : "none";
 
@@ -1923,7 +1902,9 @@ function showReviewStep(index: number) {
   }
   updateReviewActions(step);
   reviewStripHost.innerHTML = renderEvalGraph(review, clamped);
+  const moveHadFocus = !!document.activeElement?.closest(".rml-move");
   reviewMovesHost.innerHTML = renderReviewMoveList(review, clamped) + renderTurningPoint(review, clamped);
+  if (moveHadFocus) reviewMovesHost.querySelector<HTMLElement>('.rml-move[tabindex="0"]')?.focus({ preventScroll: true });
   keepCurrentMoveInView();
   renderBoardFurniture(review, clamped);
   const atStart = clamped < 0;
@@ -1954,6 +1935,7 @@ function enterReview(next: ReviewGame) {
   reviewIndex = next.steps.length; // so landing on the last step counts as "forward"
   setReviewFinish("");
   const board = ensurePlayBoard();
+  board.onSquareTap = showCandidateOnSquare;
   board.reset(next.humanColor, next.startFen); // orientation follows whose review this is
   reviewPanel.style.display = "";
   reviewSummaryHost.innerHTML = renderGameSummary(next, summarizeGame(next));
@@ -2029,7 +2011,6 @@ function exitReview() {
   reviewPanel.style.display = "none";
   delete reviewPanel.dataset.moveTier;
   reviewPanel.style.removeProperty("--review-tier-color");
-  setStageAura(null, null);
   reviewShortcutsHelp.style.display = "none";
   reviewStripHost.innerHTML = "";
   reviewSummaryHost.innerHTML = "";
@@ -2081,6 +2062,16 @@ for (const host of [reviewStripHost, reviewMovesHost]) {
     showReviewStep(parseInt(chip.dataset.reviewIndex!, 10));
   });
 }
+
+// In the move list, up and down go one full move. Left and right already step
+// the review (the document handler), and focus follows the current move.
+reviewMovesHost.addEventListener("keydown", (e) => {
+  if ((e.key !== "ArrowUp" && e.key !== "ArrowDown") || !(e.target as HTMLElement).closest(".rml-move")) return;
+  e.preventDefault();
+  e.stopPropagation();
+  stopReviewAutoplay();
+  showReviewStep(reviewIndex + (e.key === "ArrowDown" ? 2 : -2));
+});
 
 // A count in the game summary jumps to that player's next move of that tier.
 reviewSummaryHost.addEventListener("click", (e) => {
@@ -2268,7 +2259,6 @@ window.addEventListener("pointercancel", () => {
 // --- Review: "before" view, tapping a candidate ---
 
 const heatmapBtn = document.querySelector<HTMLButtonElement>("#review-heatmap-btn")!;
-const heatmapLegend = document.querySelector<HTMLParagraphElement>("#heatmap-legend")!;
 heatmapBtn.addEventListener("click", () => {
   setReviewHeatmap(!reviewShowBefore);
   if (reviewShowBefore) showBoard();
@@ -2278,9 +2268,6 @@ function syncHeatmapControls() {
   heatmapBtn.setAttribute("aria-pressed", String(reviewShowBefore));
   setIconButtonLabel(heatmapBtn, reviewShowBefore ? "Hide the move heatmap" : "Move heatmap");
   heatmapLegend.hidden = !reviewShowBefore;
-  for (const key of heatmapLegend.querySelectorAll<HTMLElement>("[data-tier]")) {
-    key.style.setProperty("--hm", getClassColor(key.dataset.tier!)); // follows the colorblind toggle
-  }
 }
 
 /** The move heatmap shows the position the move was chosen in, with the
@@ -2292,6 +2279,17 @@ function setReviewHeatmap(on: boolean) {
     stopReviewAutoplay();
     showReviewStep(reviewIndex);
   }
+}
+
+/** A tap on a square of the heatmap shows the move landing there, with its
+ * line, in the panel. */
+function showCandidateOnSquare(square: Square) {
+  const step = currentReviewStep();
+  if (!reviewShowBefore || !step || playBoard?.getFen() !== step.fenBefore) return;
+  const next = candidateForSquare(reviewCandidates, square, reviewPreviewUci);
+  if (next === undefined) return;
+  reviewPreviewUci = next;
+  renderCandidates(step);
 }
 
 reviewCandidatesHost.addEventListener("click", (e) => {

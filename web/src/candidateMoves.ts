@@ -12,7 +12,7 @@
 
 import { Chess, type Square } from "chess.js";
 import type { AnalysisLine } from "./engine";
-import { classify, cpEquivalent } from "./engineAnalysis";
+import { classify, cpEquivalent, MATE_SCORE_CP } from "./engineAnalysis";
 import { getClassColor } from "./classificationColors";
 
 export interface Candidate {
@@ -25,6 +25,24 @@ export interface Candidate {
   mate?: number; // mover-relative moves to mate, when the line is a mate
   gapCp: number; // how far short of the best candidate this one falls
   tier: string; // brilliant / best / excellent / good / inaccuracy / mistake / blunder
+  line: string[]; // the engine's line in SAN, starting with this move
+}
+
+const LINE_PLIES = 6;
+
+/** The first few moves of an engine line in SAN, stopping at one that does
+ * not fit the position. */
+function sanLine(fen: string, pv: string[]): string[] {
+  const board = new Chess(fen);
+  const sans: string[] = [];
+  for (const uci of pv.slice(0, LINE_PLIES)) {
+    try {
+      sans.push(board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.slice(4) || undefined }).san);
+    } catch {
+      break;
+    }
+  }
+  return sans;
 }
 
 const PIECE_VALUES: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -87,6 +105,7 @@ export function buildCandidates(fen: string, lines: AnalysisLine[]): Candidate[]
         to: move.to,
         scoreCp: cpEquivalent(line.scoreCp, line.scoreMate),
         mate: line.scoreMate,
+        line: sanLine(fen, line.pv),
       });
     } catch {
       continue;
@@ -109,6 +128,44 @@ export function formatCandidateEval(c: Candidate): string {
   if (c.mate !== undefined) return c.mate > 0 ? `M${c.mate}` : `-M${Math.abs(c.mate)}`;
   const pawns = c.scoreCp / 100;
   return `${pawns >= 0 ? "+" : ""}${pawns.toFixed(1)}`;
+}
+
+/** True when one of this move and the best one forces mate and the other
+ * does not, so a count of pawns would be meaningless. */
+export function missesMate(c: Candidate): boolean {
+  return c.gapCp >= MATE_SCORE_CP / 2;
+}
+
+/** What a move gives up against the best one, short enough to sit on a
+ * square: "best", "−0.4" (pawns), "no mate", or "−M3" (gets mated in 3). */
+export function formatGap(c: Candidate): string {
+  if (c.rank === 1) return "best";
+  if (c.mate !== undefined && c.mate < 0) return `\u2212M${-c.mate}`;
+  if (missesMate(c)) return "no mate";
+  const pawns = (c.gapCp / 100).toFixed(1);
+  return pawns === "0.0" ? "best" : `\u2212${pawns}`;
+}
+
+const LEGEND_ORDER = ["brilliant", "best", "excellent", "good", "inaccuracy", "mistake", "blunder", "miss", "book"];
+
+/** The grades drawn on the board right now, strongest first. */
+export function legendTiers(trails: { tier: string }[]): string[] {
+  const drawn = new Set(trails.map((t) => t.tier));
+  return LEGEND_ORDER.filter((tier) => drawn.has(tier));
+}
+
+/** What a tap on `square` should show: the strongest move landing there, the
+ * next one on each further tap, then `null` (nothing). `undefined` when no
+ * ranked move lands there, so the tap is left alone. */
+export function candidateForSquare(
+  candidates: Candidate[],
+  square: Square,
+  currentUci: string | null,
+): string | null | undefined {
+  const landing = candidates.filter((c) => c.to === square);
+  if (!landing.length) return undefined;
+  const at = landing.findIndex((c) => c.uci === currentUci);
+  return landing[at + 1]?.uci ?? null;
 }
 
 export interface OverlayTint {
@@ -136,7 +193,8 @@ export interface OverlayTrail {
   to: Square;
   color: string;
   tier: string;
-  label?: string; // "Nf3 +0.4"
+  label?: string; // "Nf3 −0.4"
+  gap?: string; // "−0.4", shown on the destination square at rest
   played?: boolean;
   preview?: boolean;
 }
@@ -197,7 +255,8 @@ export function buildOverlay(
     to: c.to,
     color: getClassColor(c.tier),
     tier: c.tier,
-    label: `${c.san} ${formatCandidateEval(c)}`,
+    label: `${c.san} ${formatGap(c)}`,
+    gap: formatGap(c),
     ...(c.uci === playedUci ? { played: true } : {}),
     ...(c.uci === previewUci ? { preview: true } : {}),
   }));

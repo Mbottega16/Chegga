@@ -3,6 +3,7 @@
    language/tokens, new codebase, not a shared component library. */
 
 :root {
+  --grade-edge: #0e0e0f; /* the edge around grade colors on the board (classificationColors.ts) */
   color-scheme: dark;
 
   /* Neutral black chrome, no navy tint. The full system: web/DESIGN.md. */
@@ -1256,15 +1257,38 @@ td {
   stroke-width: 0.4;
   stroke-linejoin: round;
 }
-.hm-ring {
+.hm-ring,
+.hm-ring-edge {
   fill: none;
   stroke: var(--hm);
   stroke-width: 0.7;
-  opacity: 0.6;
+}
+.hm-ring-edge {
+  stroke: var(--grade-edge);
+  stroke-width: 1.5;
+}
+.hm-gap rect {
+  fill: var(--grade-edge);
+}
+.hm-gap text {
+  fill: var(--pure-white);
+  font-size: 2.4px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.hm-focusing .hm-gap {
+  display: none;
+}
+.play-candidate-edge {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--grade-edge);
+  pointer-events: none;
 }
 .hm-badge circle {
   fill: var(--hm);
-  stroke: #0e0e0f;
+  stroke: var(--grade-edge);
   stroke-width: 0.45;
 }
 .hm-badge text,
@@ -1274,11 +1298,11 @@ td {
   font-weight: 800;
 }
 .hm-badge text {
-  fill: #0e0e0f;
+  fill: var(--grade-edge);
   font-size: 2.7px;
 }
 .hm-badge-icon {
-  fill: #0e0e0f;
+  fill: var(--grade-edge);
 }
 .glyph-icon {
   display: inline-block;
@@ -1335,10 +1359,18 @@ td {
   gap: 4px;
 }
 .hm-key i {
-  width: 10px;
-  height: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 16px;
+  border: 1px solid var(--grade-edge);
   border-radius: var(--radius-sm);
   background: var(--hm);
+  color: var(--grade-edge);
+  font-size: var(--fs-xs);
+  font-style: normal;
+  font-weight: 800;
 }
 .hm-hint {
   flex-basis: 100%;
@@ -2489,6 +2521,7 @@ input[type="range"] {
   border-radius: 0;
   pointer-events: none;
   border: 2px solid var(--quality-color);
+  outline: 1px solid var(--grade-edge);
 
   image-rendering: pixelated;
   }
@@ -2898,6 +2931,13 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
   color: var(--chip-color);
   border-color: var(--chip-color);
   font-weight: 700;
+}
+.candidate-line {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+}
+.cand-pv {
+  font-family: var(--font-mono);
 }
 .candidate-note,
 .candidate-legend {

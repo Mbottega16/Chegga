@@ -138,3 +138,39 @@ export function splitTrail(from: Point, to: Point, headLen: number, bend: number
     dy,
   };
 }
+
+export interface Box {
+  x: number; // left
+  y: number; // top
+  w: number;
+  h: number;
+}
+
+const covered = (a: Box, b: Box) =>
+  Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
+  Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+/** The center for a `w` by `h` label: the spot nearest `anchor` that stays on
+ * the board and covers nothing in `blocked` (pieces, other labels). When every
+ * spot covers something, the one covering least. */
+export function placeLabel(anchor: Point, w: number, h: number, blocked: Box[]): Point {
+  const step = 100 / 32; // a quarter of a square
+  const clamp = (v: number, half: number) => Math.min(100 - half - 0.5, Math.max(half + 0.5, v));
+  let best: Point = { x: clamp(anchor.x, w / 2), y: clamp(anchor.y, h / 2) };
+  let bestScore = Infinity;
+  for (let i = -16; i <= 16; i++) {
+    for (let j = -16; j <= 16; j++) {
+      const x = clamp(anchor.x + i * step, w / 2);
+      const y = clamp(anchor.y + j * step, h / 2);
+      const box = { x: x - w / 2, y: y - h / 2, w, h };
+      const hidden = blocked.reduce((sum, b) => sum + covered(box, b), 0);
+      // Covering matters far more than distance; below the square wins a tie.
+      const score = hidden * 1000 + Math.hypot(x - anchor.x, y - anchor.y) - (y > anchor.y ? 0.1 : 0);
+      if (score < bestScore) {
+        bestScore = score;
+        best = { x: round(x), y: round(y) };
+      }
+    }
+  }
+  return best;
+}
