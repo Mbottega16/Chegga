@@ -112,7 +112,9 @@ function renderFocusSummary(series: TrendSeries, activeFocus: FocusRecord | null
 
 function renderTable(series: TrendSeries): string {
   const showFocusCol = !!series.focusMotifId;
-  const focusColHead = showFocusCol ? `<th class="trends-num-col">${esc(series.focusLabel ?? "Focus")} / 100</th>` : "";
+  const focusColHead = showFocusCol
+    ? `<th scope="col" class="trends-num-col" title="${esc(series.focusLabel ?? "Focus")} per 100 moves">Focus / 100</th>`
+    : "";
   const rows = [...series.points]
     .reverse()
     .map((p, idx) => {

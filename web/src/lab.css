@@ -619,6 +619,15 @@ button.motif-row[aria-pressed="true"] {
   max-width: 100%;
   overflow-x: auto;
 }
+.trends-table {
+  display: table;
+  width: 100%;
+  margin-bottom: 0;
+}
+.trends-table th,
+.trends-table td {
+  padding: 8px 4px;
+}
 .trends-table caption {
   text-align: left;
   font-size: var(--fs-sm);
@@ -631,7 +640,7 @@ button.motif-row[aria-pressed="true"] {
 }
 .trends-review-btn {
   min-height: 36px;
-  padding: 4px 12px;
+  padding: 4px 8px;
 }
 
 /* ---- Phones ---- */
@@ -648,6 +657,9 @@ button.motif-row[aria-pressed="true"] {
   .motif-example-board .mini-board-svg {
     width: 80px;
     height: 80px;
+  }
+  .trends-review-btn {
+    min-height: 44px;
   }
 }
 
