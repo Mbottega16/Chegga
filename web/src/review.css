@@ -44,7 +44,7 @@
   width: 28px;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #2c2c2e;
+  background: var(--side-black);
   border: 1px solid var(--border-strong);
 }
 .review-eval-fill {
@@ -52,7 +52,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: #f1f1ee;
+  background: var(--side-white);
   transition: none; /* the bar follows review stepping: no tween */
 }
 .review-eval-bar[data-orientation="black"] .review-eval-fill {
@@ -81,7 +81,7 @@
   color: #1e1e20;
 }
 .review-eval-label.on-black {
-  color: #f1f1ee;
+  color: var(--side-white);
 }
 @media (prefers-reduced-motion: reduce) {
   .review-eval-fill {
@@ -114,11 +114,11 @@
 }
 .rpb-white .rpb-swatch,
 .rs-white .rpb-swatch {
-  background: #f1f1ee;
+  background: var(--side-white);
 }
 .rpb-black .rpb-swatch,
 .rs-black .rpb-swatch {
-  background: #2c2c2e;
+  background: var(--side-black);
 }
 .rpb-name {
   font-weight: 650;
@@ -437,13 +437,13 @@ button.rs-count:focus-visible {
   display: block;
 }
 .eval-black-area {
-  fill: #2c2c2e;
+  fill: var(--side-black);
 }
 .eval-white-area {
   fill: #e9e8e4;
 }
 .eval-midline {
-  stroke: #8f8f94;
+  stroke: var(--chart-line);
   stroke-width: 1;
   stroke-dasharray: 3 3;
   opacity: 0.7;
@@ -455,7 +455,7 @@ button.rs-count:focus-visible {
   stroke-linejoin: round;
 }
 .eval-phase-line {
-  stroke: #8f8f94;
+  stroke: var(--chart-line);
   stroke-width: 1;
   stroke-dasharray: 2 3;
 }
@@ -515,7 +515,7 @@ button.rs-count:focus-visible {
 .eval-graph-plot .eval-graph-node:hover,
 .eval-graph-plot .eval-graph-node:focus-visible {
   transform: scale(1.5);
-  border-color: #fff;
+  border-color: var(--pure-white);
 }
 .eval-graph-cursor-dot {
   position: absolute;
@@ -524,7 +524,7 @@ button.rs-count:focus-visible {
   margin: -4px 0 0 -4px;
   border-radius: 50%;
   background: var(--accent);
-  border: 2px solid #fff;
+  border: 2px solid var(--pure-white);
   pointer-events: none;
   z-index: 3;
 
@@ -538,7 +538,7 @@ button.rs-count:focus-visible {
   padding: 1px 4px;
   border-radius: var(--radius-sm);
   background: rgba(11, 11, 12, 0.82);
-  color: #f1f1ee;
+  color: var(--side-white);
   pointer-events: none;
   white-space: nowrap;
   z-index: 3;
@@ -727,7 +727,7 @@ button.rs-count:focus-visible {
   border-radius: var(--radius);
   border: 1px solid var(--border-strong);
   background: #0d0d0e;
-  color: #f1f1ee;
+  color: var(--side-white);
   font-size: var(--fs-xs);
   font-weight: 600;
   line-height: 1.25;
