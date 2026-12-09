@@ -108,7 +108,7 @@ export function setupCollapsibleCards(): void {
     // one explicitly marked `data-card-teaser` element (if present) --
     // that one stays outside the collapsed body so a card can show a
     // one-line hook even while closed, instead of a bare header with
-    // nothing to say why you'd open it (e.g. "Coming soon").
+    // nothing to say why you'd open it (e.g. a placeholder label).
     let sibling = heading.nextSibling;
     while (sibling) {
       const next = sibling.nextSibling;

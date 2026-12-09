@@ -91,7 +91,7 @@ export function playFailSound(): void {
   tone(150, 160, "sine", 90);
 }
 
-/** A quick 4-note arpeggio flourish — achievement unlocked / rating
+/** A quick 4-note arpeggio flourish — achievement earned / rating
  * milestone crossed. */
 export function playLevelUpSound(): void {
   tone(523, 80, "triangle");
