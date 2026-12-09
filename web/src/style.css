@@ -4,6 +4,7 @@
 
 :root {
   --grade-edge: #0e0e0f; /* the edge around grade colors on the board (classificationColors.ts) */
+  --pure-white: #ffffff; /* white that does not change with the display mode (numbers on the dark grade edge) */
   color-scheme: dark;
 
   /* Neutral black chrome, no navy tint. The full system: web/DESIGN.md. */
