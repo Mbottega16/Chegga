@@ -85,6 +85,7 @@ test("narrow screens: the slot comes at the end of the review, not in the menu",
   await slot.scrollIntoViewIfNeeded();
   await expect(slot.locator(".ad-slot-body")).toContainText("Ad space");
   await expect(rail(page)).toBeHidden();
+  await expect(page.locator(".ad-slot-dock")).toBeHidden();
   // Below the review's own controls, never between the board and them.
   const tools = (await page.locator("#review-panel .review-tools").boundingBox())!;
   expect((await slot.boundingBox())!.y).toBeGreaterThanOrEqual(tools.y + tools.height - 1);
@@ -92,36 +93,62 @@ test("narrow screens: the slot comes at the end of the review, not in the menu",
   expect(sideways).toBeLessThanOrEqual(1);
 });
 
-test("wide screens: a second slot sits at the bottom of the right panel, under the moves and the review buttons", async ({ page }) => {
-  test.skip(!isWide(page), "the menu slot is for wide screens");
+test("wide screens: a second slot is pinned at the foot of the right panel, always on screen", async ({ page }) => {
+  test.skip(!isWide(page), "the dock slot is for wide screens");
   for (const [width, height] of [[1366, 768], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.locator("#splash").waitFor({ state: "detached", timeout: 30_000 });
+    const dock = page.locator(".ad-slot-dock");
+    const column = page.locator(".studio-right-column");
+    const inView = async () => {
+      // With sample games loaded a banner sits above the app and the page scrolls by its height.
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(300);
+      const box = (await dock.boundingBox())!;
+      const col = (await column.boundingBox())!;
+      expect(box.y, `${width}x${height}: dock starts inside the window`).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height, `${width}x${height}: dock ends inside the window`).toBeLessThanOrEqual(height + 1);
+      expect(box.y + box.height, "dock is at the foot of the column").toBeGreaterThanOrEqual(col.y + col.height - 14);
+      expect(box.x, "dock is in the right column, clear of the board").toBeGreaterThan((await page.locator("#play-board-wrap").boundingBox())!.x + 100);
+      return box;
+    };
+    // On the Games tab, with no review open.
+    await expect(dock).toBeVisible();
+    await expect(dock.locator(".ad-slot-label")).toHaveText("Sponsored");
+    await expect(dock.locator(".ad-slot-body")).toContainText("Ad space");
+    expect((await dock.locator(".ad-slot-body").boundingBox())!.height).toBeGreaterThanOrEqual(100);
+    await inView();
+    // With a review open, scrolled to the end of the panel: the dock has not moved, and the panel above it is not covered.
     await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
     await page.locator("#recent-list li").first().click({ timeout: 30_000 });
     await expect(page.locator("#review-panel")).toBeVisible({ timeout: 60_000 });
-    const board = (await page.locator("#play-board-wrap .play-board").boundingBox())!;
-    const slot = page.locator(".ad-slot-panel");
-    await slot.scrollIntoViewIfNeeded();
-    await expect(slot).toBeVisible();
-    await expect(slot.locator(".ad-slot-label")).toHaveText("Sponsored");
-    await expect(slot.locator(".ad-slot-body")).toContainText("Ad space");
-    const box = (await slot.boundingBox())!;
-    // In the right panel (right of the board), under the moves list and the review buttons, inside the window.
-    expect(box.x, `${width}px: the slot is not in the right panel`).toBeGreaterThanOrEqual(board.x + board.width);
-    const moves = (await page.locator("#review-moves-host").boundingBox())!;
-    const tools = (await page.locator("#review-panel .review-tools").boundingBox())!;
-    expect(box.y).toBeGreaterThanOrEqual(moves.y + moves.height - 1);
-    expect(box.y).toBeGreaterThanOrEqual(tools.y + tools.height - 1);
-    expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
-    expect((await slot.locator(".ad-slot-body").boundingBox())!.height).toBeGreaterThanOrEqual(100);
-    // The menu slot stays, the page does not scroll sideways, and one fold button empties both.
+    const before = await inView();
+    await page.locator(".side-panel-body").evaluate((el) => (el.scrollTop = el.scrollHeight));
+    const after = await inView();
+    expect(Math.round(after.y)).toBe(Math.round(before.y));
+    const body = (await page.locator(".side-panel-body").boundingBox())!;
+    expect(body.y + body.height).toBeLessThanOrEqual(after.y + 1);
+    // The in-review slot is for narrow screens only, so there are never two in the panel.
+    await expect(page.locator(".ad-slot-panel")).toBeHidden();
+    // The board is not squeezed, the page does not scroll sideways, and one fold button empties all of them.
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-    await slot.locator(".ad-slot-fold").click();
-    await expect(slot.locator(".ad-slot-body")).toBeEmpty();
+    await dock.locator(".ad-slot-fold").click();
+    await expect(dock.locator(".ad-slot-body")).toBeEmpty();
     await expect(rail(page).locator(".ad-slot-body")).toBeEmpty();
-    await slot.locator(".ad-slot-fold").click();
-    await expect(slot.locator(".ad-slot-body")).toContainText("Ad space");
+    await dock.locator(".ad-slot-fold").click();
+    await expect(dock.locator(".ad-slot-body")).toContainText("Ad space");
   }
+});
+
+test("wide screens: the dock slot gives way on a short window and when the side panel is collapsed", async ({ page }) => {
+  test.skip(!isWide(page), "the dock slot is for wide screens");
+  await page.setViewportSize({ width: 1366, height: 700 });
+  await page.goto("/");
+  await page.locator("#splash").waitFor({ state: "detached", timeout: 30_000 });
+  await expect(page.locator(".ad-slot-dock")).toBeHidden();
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect(page.locator(".ad-slot-dock")).toBeVisible();
+  await page.locator("#side-panel-toggle").click();
+  await expect(page.locator(".ad-slot-dock")).toBeHidden();
 });

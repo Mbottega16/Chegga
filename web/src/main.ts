@@ -703,6 +703,7 @@ app.innerHTML = `
           </div>
           </div>
         </div>
+        ${adSlotMarkup("dock")}
       </div>
 
       <div class="shell-view" data-shell-view="training">

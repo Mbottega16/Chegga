@@ -1,9 +1,11 @@
-/* The ad space (REQUIREMENTS item 6). Two slots:
+/* The ad space (REQUIREMENTS item 6). Three slots:
  *  - "rail": the left menu, under Get connected (wider than 1040 px). It takes the
  *    room left over and hides itself when that room is too short (ads.css).
- *  - "panel": the end of the review in the Analysis tab, under the moves and the
- *    review's buttons. It shows at every width; on 1040 px and narrower, where the
- *    menu is a closed drawer, it is the only slot.
+ *  - "dock": the foot of the right panel, pinned under its scrolling area so it is
+ *    always on screen, on every tab (wider than 1040 px). Hidden on a window shorter
+ *    than 720 px, where it would crowd the panel, and when the panel is collapsed.
+ *  - "panel": the end of the review in the Analysis tab (1040 px and narrower,
+ *    where the menu is a closed drawer).
  * Either can be folded. A folded slot holds nothing, so a future ad script is
  * never loaded into a hidden box (Google's ad rules count that as invalid).
  *
@@ -28,7 +30,7 @@ export interface Sponsor {
 /** Fill this in to show a sponsor; null shows the placeholder. */
 export const SPONSOR: Sponsor | null = null;
 
-export type AdPlacement = "rail" | "panel";
+export type AdPlacement = "rail" | "dock" | "panel";
 
 export const AD_FOLD_KEY = "chegga-web:ad-folded";
 
