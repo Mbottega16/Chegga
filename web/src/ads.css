@@ -1,6 +1,7 @@
 /* The ad space (adSlot.ts, REQUIREMENTS item 6). Flat, labelled, out of the board's way.
-   Wide screens: the left menu, in the room under Get connected.
-   1040 px and narrower: the end of the review in the Analysis tab. */
+   Wide screens: the left menu, in the room under Get connected, and the bottom of the
+   right panel under the moves and the review's buttons (while a review is open).
+   1040 px and narrower: the end of the review in the Analysis tab only. */
 
 .ad-slot {
   display: flex;
@@ -105,11 +106,18 @@
   color: var(--muted);
 }
 
+/* ---- The end of the review (every screen size): under the moves and the review's buttons ---- */
+.ad-slot-panel {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.ad-slot-panel .ad-slot-body {
+  min-height: 100px;
+}
+
 /* ---- Wide screens: the menu slot takes the room that is left ---- */
 @media (min-width: 1041px) {
-  .ad-slot-panel {
-    display: none;
-  }
   #studio-grid .shell-nav .ad-slot-rail {
     flex: 1 1 0;
     min-height: 0;
@@ -140,14 +148,6 @@
 @media (max-width: 1040px) {
   .ad-slot-rail {
     display: none;
-  }
-  .ad-slot-panel {
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
-  }
-  .ad-slot-panel .ad-slot-body {
-    min-height: 100px;
   }
 }
 

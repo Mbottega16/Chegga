@@ -1,8 +1,9 @@
-/* The ad space (REQUIREMENTS item 6). Two slots, one per screen size:
+/* The ad space (REQUIREMENTS item 6). Two slots:
  *  - "rail": the left menu, under Get connected (wider than 1040 px). It takes the
  *    room left over and hides itself when that room is too short (ads.css).
- *  - "panel": the end of the review in the Analysis tab (1040 px and narrower,
- *    where the menu is a closed drawer).
+ *  - "panel": the end of the review in the Analysis tab, under the moves and the
+ *    review's buttons. It shows at every width; on 1040 px and narrower, where the
+ *    menu is a closed drawer, it is the only slot.
  * Either can be folded. A folded slot holds nothing, so a future ad script is
  * never loaded into a hidden box (Google's ad rules count that as invalid).
  *
