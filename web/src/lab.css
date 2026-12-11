@@ -609,14 +609,35 @@ button.motif-row[aria-pressed="true"] {
 /* A lab board is sized to the window's height too, so on a 768px laptop the
    answer feedback sits beside the board and not under the fold. */
 @media (min-width: 1041px) {
+  /* The tool also sits in a column that is narrower than the board on a
+     1280 or 1366px laptop, so the squares follow the column's width too (the
+     stage board does the same in style.css). */
   #lab-view > section.lab-tool-card .play-layout {
     --sq: clamp(48px, calc((100vh - 232px) / 8), 84px);
+    container-type: inline-size;
   }
   #lab-view > section.lab-tool-card .play-layout .play-board {
-    grid-template-columns: repeat(8, var(--sq));
-    grid-template-rows: repeat(8, var(--sq));
+    grid-template-columns: repeat(8, min(var(--sq), calc((100cqi - 34px) / 8)));
+    grid-template-rows: repeat(8, min(var(--sq), calc((100cqi - 34px) / 8)));
   }
   #lab-view > section.lab-tool-card .play-layout .play-piece {
-    font-size: calc(var(--sq) * 0.69);
+    font-size: calc(min(var(--sq), (100cqi - 34px) / 8) * 0.69);
+  }
+}
+
+/* A button inside a narrow tool column wraps its words instead of running off the screen. */
+#lab-view .motif-detail button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+/* The motif list and its detail side by side need about 640px; in the
+   tool column of a laptop-width window they stack, as they do on a phone. */
+#motifs-section {
+  container-type: inline-size;
+}
+@container (max-width: 640px) {
+  .motif-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
