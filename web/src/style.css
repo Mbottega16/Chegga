@@ -2714,6 +2714,26 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
 }
 .site-footer a { color: var(--muted); }
 
+/* The one line a visitor gets when something breaks (errorOverlay.ts). */
+.app-error-note {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100000; /* above the start-up screen */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+.app-error-note button { min-height: 44px; }
+
 /* ── Designed empty / pre-data states (redesign note #5) ─────────────────
    Shown by emptyStates.ts wherever a data-dependent card used to be
    `display:none`. One line on what the card will hold, a decorative

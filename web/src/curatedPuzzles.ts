@@ -10,6 +10,7 @@
 // (public domain) -- no attribution required, but credited in the UI
 // anyway.
 
+import { UserError } from "./errorLog";
 import {
   bulkPutCuratedPuzzles,
   countCuratedPuzzles,
@@ -39,7 +40,7 @@ export async function ensureCuratedPuzzlesLoaded(
 
   onProgress?.(0, "Downloading the puzzle set (one-time)…");
   const res = await fetch(BUNDLE_URL);
-  if (!res.ok) throw new Error(`Couldn't load the puzzle set (${res.status}).`);
+  if (!res.ok) throw new UserError(`Couldn't load the puzzle set (${res.status}).`);
   const bundle = (await res.json()) as BundleShape;
 
   const idx = Object.fromEntries(bundle.fields.map((f, i) => [f, i]));

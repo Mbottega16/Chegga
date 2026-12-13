@@ -11,6 +11,7 @@
 // No DOM. fetch and CompressionStream are passed in or feature-checked, so
 // the logic is testable in Node.
 
+import { SHOW_ERROR_DETAILS, UserError } from "./errorLog";
 import { Chess } from "chess.js";
 
 export type Side = "white" | "black";
@@ -31,9 +32,9 @@ export function lichessExportUrl(id: string): string {
 
 export async function fetchLichessGame(id: string, fetchFn: typeof fetch = fetch): Promise<string> {
   const res = await fetchFn(lichessExportUrl(id), { headers: { Accept: "application/x-chess-pgn" } });
-  if (res.status === 404) throw new Error("Lichess has no game with that link.");
-  if (res.status === 429) throw new Error("Lichess is busy right now. Wait a minute and try again.");
-  if (!res.ok) throw new Error(`Lichess answered ${res.status}. Try again, or paste the PGN instead.`);
+  if (res.status === 404) throw new UserError("Lichess has no game with that link.");
+  if (res.status === 429) throw new UserError("Lichess is busy right now. Wait a minute and try again.");
+  if (!res.ok) throw new UserError(`Lichess answered ${res.status}. Try again, or paste the PGN instead.`);
   return await res.text();
 }
 
@@ -47,18 +48,19 @@ export function pgnHeader(pgn: string, tag: string): string | undefined {
  * act on. */
 export function readPgn(text: string): string {
   const pgn = text.trim();
-  if (!pgn) throw new Error("Paste a PGN or a Lichess game link first.");
+  if (!pgn) throw new UserError("Paste a PGN or a Lichess game link first.");
   const variant = pgnHeader(pgn, "Variant");
   if (variant && !/^(standard|from position)$/i.test(variant)) {
-    throw new Error(`That is a ${variant} game. Chegga reviews standard chess only.`);
+    throw new UserError(`That is a ${variant} game. Chegga reviews standard chess only.`);
   }
   const chess = new Chess();
   try {
     chess.loadPgn(pgn);
   } catch (err: any) {
-    throw new Error(`That PGN didn't read as a game (${String(err?.message ?? err).slice(0, 80)}).`);
+    const why = SHOW_ERROR_DETAILS ? ` (${String(err?.message ?? err).slice(0, 80)})` : "";
+    throw new UserError(`That PGN didn't read as a game${why}.`);
   }
-  if (chess.history().length === 0) throw new Error("That PGN has no moves to review.");
+  if (chess.history().length === 0) throw new UserError("That PGN has no moves to review.");
   return pgn;
 }
 
@@ -147,12 +149,12 @@ export async function decodeSharedReview(hash: string): Promise<{ pgn: string; s
   const bytes = fromBase64Url(packed.slice(1));
   let raw: Uint8Array;
   if (kind === "z") {
-    if (!canCompress()) throw new Error("This browser can't open shared reviews. Try a current Chrome, Safari or Firefox.");
+    if (!canCompress()) throw new UserError("This browser can't open shared reviews. Try a current Chrome, Safari or Firefox.");
     raw = await pipeThrough(bytes, new DecompressionStream("deflate-raw"));
   } else if (kind === "p") {
     raw = bytes;
   } else {
-    throw new Error("That review link is damaged.");
+    throw new UserError("That review link is damaged.");
   }
   return { pgn: readPgn(new TextDecoder().decode(raw)), side };
 }

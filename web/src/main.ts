@@ -12,6 +12,7 @@
 
 import { wireShareMenu } from "./shareMenu";
 import { installErrorOverlay } from "./errorOverlay";
+import { errorText } from "./errorLog";
 installErrorOverlay(); // first, before anything else can throw
 
 // IBM Plex, self-hosted (Fontsource, OFL): no font request leaves this site. web/DESIGN.md.
@@ -1504,7 +1505,7 @@ async function updateAnalysisPanel(board: PlayBoard, justMovedTo?: Square, justM
     analysisOutput.innerHTML = `<div class="eval-lines">${linesHtml}</div>`;
   } catch (err: any) {
     lastPositionEval = null;
-    analysisOutput.innerHTML = `<p class="status-line status-error">Analysis failed: ${err.message ?? err}</p>`;
+    analysisOutput.innerHTML = `<p class="status-line status-error">Analysis failed: ${errorText(err)}</p>`;
   }
 }
 
@@ -1789,7 +1790,7 @@ async function loadCandidatesFor(step: ReviewStep) {
       lines = (await analyzeCandidates(step.fenBefore)) ?? undefined;
     } catch (err: any) {
       if (!stale()) {
-        reviewCandidatesHost.innerHTML = `<p class="status-line status-error">Couldn't rank the moves: ${String(err.message ?? err).replace(/[<>&]/g, "")}</p>`;
+        reviewCandidatesHost.innerHTML = `<p class="status-line status-error">Couldn't rank the moves: ${errorText(err).replace(/[<>&]/g, "")}</p>`;
       }
       return;
     }
@@ -2374,7 +2375,7 @@ async function handleExportReviewCard(targetBtn: HTMLButtonElement, statusEl: HT
       statusEl.style.display = "none";
     }, 3500);
   } catch (err: any) {
-    statusEl.textContent = `Could not generate review card: ${err.message ?? err}`;
+    statusEl.textContent = `Could not generate review card: ${errorText(err)}`;
     statusEl.style.display = "";
   } finally {
     targetBtn.disabled = false;
@@ -2478,7 +2479,7 @@ async function saveReviewPuzzles(puzzles: NonNullable<ReturnType<typeof puzzleFr
         : `Saved ${puzzles.length} positions under “Review a game” → Saved positions.`,
     );
   } catch (err: any) {
-    showToast(`Couldn't save: ${err.message ?? err}`);
+    showToast(`Couldn't save: ${errorText(err)}`);
   }
 }
 
@@ -2506,7 +2507,7 @@ savedPositionsHost.addEventListener("click", async (e) => {
         db.close();
       }
     } catch (err: any) {
-      showToast(`Couldn't remove: ${err.message ?? err}`);
+      showToast(`Couldn't remove: ${errorText(err)}`);
       return;
     }
     await refreshSavedPositions();
@@ -3043,7 +3044,7 @@ async function openPickedGame(id: string, targetPly?: number) {
       db.close();
     }
   } catch (err: any) {
-    setStatus(pickerStatus, `Couldn't open that game: ${err.message ?? err}`, "error");
+    setStatus(pickerStatus, `Couldn't open that game: ${errorText(err)}`, "error");
   } finally {
     pickerBusyId = null;
     renderPicker();
@@ -3104,7 +3105,7 @@ async function runPostGameReport(board: PlayBoard) {
     };
     enterReview(botReview);
   } catch (err: any) {
-    postGameReportOutput.innerHTML = `<p class="status-line status-error">Report failed: ${err.message ?? err}</p>`;
+    postGameReportOutput.innerHTML = `<p class="status-line status-error">Report failed: ${errorText(err)}</p>`;
   }
 }
 
@@ -3203,7 +3204,7 @@ async function maybePlayBotMove(board: PlayBoard) {
     updateHeatmap(board);
     await maybePlayBotMove(board);
   } catch (err: any) {
-    setStatus(playStatus, `Bot move failed: ${err.message ?? err}`, "error");
+    setStatus(playStatus, `Bot move failed: ${errorText(err)}`, "error");
     board.setLocked(false);
     botEngine = null; // don't keep reusing a possibly half-initialized engine on the next attempt
   }
@@ -3368,8 +3369,8 @@ async function verifyDb() {
   db.close();
 }
 
-verifyEngine().catch((err) => (engineLog.textContent = `engine failed: ${err.message ?? err}`));
-verifyDb().catch((err) => (dbLog.textContent = `db failed: ${err.message ?? err}`));
+verifyEngine().catch((err) => (engineLog.textContent = `engine failed: ${errorText(err)}`));
+verifyDb().catch((err) => (dbLog.textContent = `db failed: ${errorText(err)}`));
 
 // --- Phase 1: sync ---
 
@@ -3528,7 +3529,7 @@ async function runLichessSync(username: string) {
     }
   } catch (err: any) {
     setHeaderSyncStatus("error");
-    setStatus(syncLog, `${err.message ?? err}`, "error");
+    setStatus(syncLog, `${errorText(err)}`, "error");
   } finally {
     syncBtn.disabled = false;
   }
@@ -3619,7 +3620,7 @@ async function runSync(username: string, site: Site = currentSite) {
     // instead of starting over. Said explicitly here so a mid-sync failure
     // (a real, observed Chess.com flakiness, not hypothetical) doesn't
     // read as "everything is lost, start again from scratch."
-    setStatus(syncLog, `Sync stopped partway: ${err.message ?? err}. Already-synced months are saved — click Sync again to resume.`, "error");
+    setStatus(syncLog, `Sync stopped partway: ${errorText(err)}. Already-synced months are saved — click Sync again to resume.`, "error");
   } finally {
     syncBtn.disabled = false;
   }
@@ -3657,7 +3658,7 @@ fullSyncBtn.addEventListener("click", async () => {
     await refreshProfile();
   } catch (err: any) {
     syncProgressBar.hide();
-    setStatus(syncLog, `Full sync stopped partway: ${err.message ?? err}. What's already synced is saved — click "Get my full history" again to resume.`, "error");
+    setStatus(syncLog, `Full sync stopped partway: ${errorText(err)}. What's already synced is saved — click "Get my full history" again to resume.`, "error");
     fullSyncPrompt.style.display = "";
   } finally {
     fullSyncBtn.disabled = false;
@@ -3738,7 +3739,7 @@ lichessHistoryBtn.addEventListener("click", async () => {
       showConnected(username);
     }
   } catch (err: any) {
-    setStatus(syncLog, `Full sync stopped partway: ${err.message ?? err}. What's already synced is saved — click "Get my full history" again to resume.`, "error");
+    setStatus(syncLog, `Full sync stopped partway: ${errorText(err)}. What's already synced is saved — click "Get my full history" again to resume.`, "error");
   } finally {
     db?.close();
     lichessHistoryAbort = null;
@@ -3792,7 +3793,7 @@ async function triggerDemoLoad() {
       "ok",
     );
   } catch (err: any) {
-    setStatus(syncLog, `Couldn't load the sample data: ${err.message ?? err}`, "error");
+    setStatus(syncLog, `Couldn't load the sample data: ${errorText(err)}`, "error");
   } finally {
     db?.close();
     if (demoLoadBtn) demoLoadBtn.disabled = false;
@@ -3815,7 +3816,7 @@ demoClearBtn.addEventListener("click", async () => {
     // (and restores a real account, if one was already synced).
     location.reload();
   } catch (err: any) {
-    setStatus(syncLog, `Couldn't clear the sample data: ${err.message ?? err}`, "error");
+    setStatus(syncLog, `Couldn't clear the sample data: ${errorText(err)}`, "error");
     demoClearBtn.disabled = false;
   } finally {
     db?.close();
@@ -3845,7 +3846,7 @@ demoClearBtn.addEventListener("click", async () => {
       try {
         await refreshProfile();
       } catch (err: any) {
-        setStatus(syncLog, `Couldn't load the sample data: ${err.message ?? err}`, "error");
+        setStatus(syncLog, `Couldn't load the sample data: ${errorText(err)}`, "error");
       }
       return; // no sync: this player does not exist on either site
     }
@@ -3866,7 +3867,7 @@ demoClearBtn.addEventListener("click", async () => {
       // Uncaught, this was a silent failure -- nothing on screen, only a
       // console error -- that looked exactly like "the page just doesn't
       // work," indistinguishable from every button being broken.
-      setStatus(syncLog, `Couldn't load your saved data: ${err.message ?? err}`, "error");
+      setStatus(syncLog, `Couldn't load your saved data: ${errorText(err)}`, "error");
       return;
     }
     splashReady(); // the catch-up below runs in the background
@@ -3950,7 +3951,7 @@ evictBtn.addEventListener("click", async () => {
   try {
     pendingEviction = await planEvictionFromDb({});
   } catch (err: any) {
-    setStatus(evictLog, `Could not read your games: ${err.message ?? err}`, "error");
+    setStatus(evictLog, `Could not read your games: ${errorText(err)}`, "error");
     evictBtn.disabled = false;
     return;
   }
@@ -3980,7 +3981,7 @@ evictYesBtn.addEventListener("click", async () => {
     const removed = await runEviction(ids);
     setStatus(evictLog, `Removed ${removed} game${removed === 1 ? "" : "s"} and their analysis.`, "ok");
   } catch (err: any) {
-    setStatus(evictLog, `Could not remove games: ${err.message ?? err}`, "error");
+    setStatus(evictLog, `Could not remove games: ${errorText(err)}`, "error");
   } finally {
     evictBtn.disabled = false;
   }
@@ -4020,7 +4021,7 @@ exportDataBtn.addEventListener("click", async () => {
     setStatus(dataIoLog, `Exported ${data.games.length} games, ${data.moveAnalysis.length} analyzed moves.`, "ok");
     void refreshStorageQuota();
   } catch (err: any) {
-    setStatus(dataIoLog, `Export failed: ${err.message ?? err}`, "error");
+    setStatus(dataIoLog, `Export failed: ${errorText(err)}`, "error");
   } finally {
     db.close();
     exportDataBtn.disabled = false;
@@ -4048,7 +4049,7 @@ importDataInput.addEventListener("change", async () => {
       db.close();
     }
   } catch (err: any) {
-    setStatus(dataIoLog, `Import failed: ${err.message ?? err} — is this a real export file from this app?`, "error");
+    setStatus(dataIoLog, `Import failed: ${errorText(err, "That file could not be read")} — is this a real export file from this app?`, "error");
   } finally {
     importDataInput.value = ""; // allow re-selecting the same file
   }
@@ -5194,7 +5195,7 @@ async function loadLichessPuzzle() {
   try {
     db = await openDb();
   } catch (err: any) {
-    setStatus(lichessStatus, `Couldn't open local storage: ${err.message ?? err}`, "error");
+    setStatus(lichessStatus, `Couldn't open local storage: ${errorText(err)}`, "error");
     lichessNextBtn.disabled = false;
     return;
   }
@@ -5236,7 +5237,7 @@ async function loadLichessPuzzle() {
     setStatus(lichessProgressEl, moves.length > 3 ? "Find the whole line." : "Find the move.");
   } catch (err: any) {
     lichessLoadBar.hide();
-    setStatus(lichessStatus, `Puzzle load failed: ${err.message ?? err}`, "error");
+    setStatus(lichessStatus, `Puzzle load failed: ${errorText(err)}`, "error");
   } finally {
     db.close();
     lichessNextBtn.disabled = false;
@@ -5817,7 +5818,7 @@ analyzeForm.addEventListener("submit", async (e) => {
     // game will take once there's a game picker to open one from.
     openReviewForPgn(pgn, moves, "white");
   } catch (err: any) {
-    analyzeLog.textContent = `Analysis failed: ${err.message ?? err}`;
+    analyzeLog.textContent = `Analysis failed: ${errorText(err, "Check that the PGN is complete and try again")}`;
   } finally {
     analyzeBtn.disabled = false;
   }
@@ -5876,7 +5877,7 @@ async function reviewOutsideGame(pgn: string, side: "white" | "black", label: st
     openReviewForPgn(pgn, moves, side, undefined, pgnHeader(pgn, "Opening"));
   } catch (err: any) {
     importProgress.hide();
-    setStatus(importStatus, String(err?.message ?? err), "error");
+    setStatus(importStatus, errorText(err), "error");
   } finally {
     importBusy = false;
     importBtn.disabled = false;
@@ -5901,7 +5902,7 @@ importForm.addEventListener("submit", async (e) => {
     setStatus(importStatus, "");
     await reviewOutsideGame(pgn, side, "the game");
   } catch (err: any) {
-    setStatus(importStatus, String(err?.message ?? err), "error");
+    setStatus(importStatus, errorText(err), "error");
   }
 });
 
@@ -5920,7 +5921,7 @@ reviewShareLinkBtn.addEventListener("click", async () => {
     if (copied) floatText(reviewShareLinkBtn, "Copied", "good");
   } catch (err: any) {
     reviewExportStatus.style.display = "";
-    reviewExportStatus.textContent = `Couldn't make a link: ${err?.message ?? err}`;
+    reviewExportStatus.textContent = `Couldn't make a link: ${errorText(err)}`;
   }
 });
 
@@ -5930,7 +5931,7 @@ async function openSharedReviewFromHash() {
   try {
     shared = await decodeSharedReview(location.hash);
   } catch (err: any) {
-    setStatus(importStatus, String(err?.message ?? err), "error");
+    setStatus(importStatus, errorText(err), "error");
     importStatus.scrollIntoView({ block: "center" });
     return;
   }
@@ -6024,7 +6025,7 @@ async function onTutorialDone(result: TutorialResult) {
   try {
     await refreshProfile();
   } catch (err: any) {
-    setStatus(syncLog, `Couldn't load your games: ${err.message ?? err}`, "error");
+    setStatus(syncLog, `Couldn't load your games: ${errorText(err)}`, "error");
     return;
   }
   showToast(
