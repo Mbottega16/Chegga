@@ -1052,6 +1052,9 @@ app.innerHTML = `
         <a href="https://www.gnu.org/licenses/gpl-2.0.txt" target="_blank" rel="noopener">GPLv2+</a>, and <strong>mpchess</strong> (© Maxime Chupin,
         <a href="https://www.gnu.org/licenses/gpl-3.0.txt" target="_blank" rel="noopener">GPLv3+</a>), via
         <a href="https://github.com/lichess-org/lila" target="_blank" rel="noopener">lichess-org/lila</a>.
+        Engine: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">Stockfish</a>
+        (<a href="/engine/Copying.txt" target="_blank" rel="noopener">GPLv3</a>), run in your browser as
+        <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js 18</a>.
         Not affiliated with Chess.com or Lichess.
         Visits are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a> (no cookies).
         <a href="?tutorial=1" id="replay-tutorial">Replay the tutorial</a>
