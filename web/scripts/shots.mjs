@@ -2,7 +2,7 @@
 // Screenshot the main screens at the house sizes, headless, for before/after
 // design checks. Serve a build first (vite preview on a free port).
 //
-//   node scripts/shots.mjs <base url> <out dir> [--webkit]
+//   node scripts/shots.mjs <base url> <out dir> [--webkit] [--light]
 //
 // Shots: first visit (tutorial), empty, sample games loaded, a game review,
 // the review 8 moves in, the Studio Lab, one lab tool. Prints page errors.
@@ -13,6 +13,7 @@ import { join } from "node:path";
 
 const [base = "http://127.0.0.1:5199/", out = "shots"] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const useWebkit = process.argv.includes("--webkit");
+const light = process.argv.includes("--light"); // the app's Light display mode
 const URL = base.endsWith("/") ? base : `${base}/`;
 mkdirSync(out, { recursive: true });
 
@@ -26,15 +27,16 @@ const browser = useWebkit
   ? await webkit.launch({ headless: true })
   : await chromium.launch({ headless: true, args: ["--use-angle=d3d11"] });
 const problems = [];
-const prefix = useWebkit ? "webkit-" : "";
+const prefix = `${useWebkit ? "webkit-" : ""}${light ? "light-" : ""}`;
 
 for (const s of SIZES) {
   const ctx = await browser.newContext({
     viewport: { width: s.width, height: s.height },
     isMobile: useWebkit ? undefined : !!s.mobile,
     hasTouch: !!s.mobile,
-    colorScheme: "dark",
+    colorScheme: light ? "light" : "dark",
   });
+  if (light) await ctx.addInitScript(() => localStorage.setItem("chegga:theme:mode", "light"));
   const page = await ctx.newPage();
   page.on("pageerror", (e) => problems.push(`${s.name} pageerror: ${e.message}`));
   page.on("console", (m) => {

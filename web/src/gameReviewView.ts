@@ -8,7 +8,7 @@
 //     neutral so the reviewer's own shape is what reads at a glance.
 //   - the tally: how many of their moves landed in each tier.
 
-import { getClassColor, getClassGlyph } from "./classificationColors";
+import { getClassColor, getClassGlyph, MOVE_QUALITY_TITLES } from "./classificationColors";
 import {
   moveLabel,
   tallyHumanQuality,
@@ -17,7 +17,7 @@ import {
   positionWinChances,
   type ReviewGame,
 } from "./gameReview";
-import { formatCandidateEval, isShadedTier, type Candidate } from "./candidateMoves";
+import { formatCandidateEval, isShadedTier, missesMate, type Candidate } from "./candidateMoves";
 import type { BlunderDna } from "./blunderTagger";
 import { iconZap, iconBurst } from "./icons";
 import { pawnsText } from "./labFormat";
@@ -204,6 +204,23 @@ export function renderQualityTally(review: ReviewGame): string {
   return `<div class="quality-tally">${items}</div>`;
 }
 
+/** The heatmap's key: one entry per grade drawn on the board, then how to
+ * read it. */
+export function renderHeatmapLegend(tiers: string[]): string {
+  const keys = tiers
+    .map((t) => `<span class="hm-key" data-tier="${t}" style="--hm:${getClassColor(t)}"><i aria-hidden="true">${getClassGlyph(t)}</i>${MOVE_QUALITY_TITLES[t] ?? t}</span>`)
+    .join("");
+  return `${keys}<span class="hm-hint">Thicker arrows are stronger moves, and each number is the pawns it gives up. Tap a shaded square for its line. The dashed edge marks the move played.</span>`;
+}
+
+/** How a candidate compares with the best move, in words. */
+function behindText(c: Candidate): string {
+  if (c.rank === 1) return "";
+  if (c.mate !== undefined && c.mate < 0) return `, gets mated in ${-c.mate}`;
+  if (missesMate(c)) return ", misses a forced mate";
+  return c.gapCp > 0 ? `, ${pawnsText(c.gapCp)} behind the best move` : "";
+}
+
 /** The ranked candidate moves for the position on the board. Each is a
  * button: tapping one draws it as an arrow. `playedUci` marks the move that
  * was actually played. */
@@ -220,7 +237,7 @@ export function renderCandidateList(
         .filter(Boolean)
         .join(" ");
       const label = REVIEW_QUALITY_LABELS[c.tier] ?? c.tier;
-      const title = `${c.san}: ${label}${c.gapCp > 0 ? `, ${pawnsText(c.gapCp)} behind the best move` : ""}${played ? " — the move you played" : ""}`;
+      const title = `${c.san}: ${label}${behindText(c)}${played ? " — the move you played" : ""}`;
       const glyph = getClassGlyph(c.tier);
       return `<button type="button" class="${classes}" data-candidate="${escapeAttr(c.uci)}" data-tier="${c.tier}" style="--chip-color:${color}" title="${escapeAttr(title)}" aria-label="${escapeAttr(title)}" aria-pressed="${c.uci === opts.previewUci ? "true" : "false"}"><span class="cand-pixel-glyph" style="background:${color}">${glyph}</span><span class="cand-san">${escapeAttr(c.san)}</span><span class="cand-eval">${escapeAttr(formatCandidateEval(c))}</span>${played ? `<span class="cand-tag cand-tag-played">played</span>` : ""}</button>`;
     })
@@ -230,8 +247,12 @@ export function renderCandidateList(
     !playedListed && opts.playedSan
       ? `<p class="candidate-note">Played <strong>${escapeAttr(opts.playedSan)}</strong> (outside top ${candidates.length})</p>`
       : "";
+  const shown = candidates.find((c) => c.uci === opts.previewUci);
+  const detail = shown
+    ? `<p class="candidate-line"><strong>${escapeAttr(shown.san)}</strong>: ${REVIEW_QUALITY_LABELS[shown.tier] ?? shown.tier}${behindText(shown)}. Engine line: <span class="cand-pv">${escapeAttr(shown.line.join(" "))}</span></p>`
+    : "";
   const shaded = candidates.filter((c) => isShadedTier(c.tier)).length;
-  return `<div class="candidate-list" role="group" aria-label="The engine's best moves in this position">${chips}</div>${outside}<p class="candidate-legend">${shaded} top move${shaded === 1 ? "" : "s"} shaded — tap to preview</p>`;
+  return `<div class="candidate-list" role="group" aria-label="The engine's best moves in this position">${chips}</div>${detail}${outside}<p class="candidate-legend">${shaded} top move${shaded === 1 ? "" : "s"} shaded — tap to preview</p>`;
 }
 
 export function renderBlunderDna(dna: BlunderDna): string {

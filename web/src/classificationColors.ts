@@ -42,6 +42,12 @@ const CLASS_COLOR_COLORBLIND: Record<string, string> = {
   book: "#b69c68", // tan
 };
 
+/** The dark edge around every grade color on the board (tint frame, arrow
+ * casing, ring). Several grade colors, the greens above all, sit close to a
+ * board square in lightness, so the edge is what keeps the shape readable
+ * (WCAG 1.4.11). Same value as `--grade-edge` in style.css. */
+export const GRADE_EDGE = "#0e0e0f";
+
 /** The book-move mark: an open book on a 16×16 grid, filled with the text
  * color. Drawn rather than an emoji so it looks the same on every device. */
 export const BOOK_ICON_PATH =

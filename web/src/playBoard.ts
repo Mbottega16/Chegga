@@ -21,8 +21,8 @@
 import { Chess, type Square } from "chess.js";
 import { playPieceHtml, pieceImgUrl, PIECE_GLYPH } from "./pieceSet";
 import { effectsEnabled } from "./juice";
-import { splitTrail, trailFadeStops } from "./trailGeometry";
-import { BOOK_ICON_PATH, getClassGlyph, MOVE_QUALITY_TITLES } from "./classificationColors";
+import { placeLabel, splitTrail, trailFadeStops, type Box } from "./trailGeometry";
+import { BOOK_ICON_PATH, GRADE_EDGE, getClassGlyph, MOVE_QUALITY_TITLES } from "./classificationColors";
 
 const SELECTED_COLOR = "#3a4a2e";
 const LAST_MOVE_COLOR = "rgba(227, 168, 87, 0.18)";
@@ -89,6 +89,7 @@ export interface CandidateTrail {
   label?: string;
   played?: boolean; // the move actually made in the game
   preview?: boolean; // a move tapped in the candidate list
+  gap?: string; // pawns given up, shown on an empty destination square
 }
 
 export type GameStatus =
@@ -173,6 +174,10 @@ export class PlayBoard {
     this.heatHover = null;
     this.applyHeatFocus();
   };
+
+  /** A tap (or Enter) on a square of a locked board: the review uses it to
+   * show the move landing there. */
+  onSquareTap: ((square: Square) => void) | null = null;
 
   constructor(container: HTMLElement, onPlayerMove: (uci: string, san: string) => void) {
     this.container = container;
@@ -590,10 +595,13 @@ export class PlayBoard {
       if (promoTarget) this.finishPromotion(promoTarget.dataset.promo!);
       return;
     }
-    if (this.locked) return;
-
     const squareEl = (e.target as HTMLElement).closest<HTMLElement>("[data-square]");
     if (!squareEl) return;
+    if (this.locked) {
+      this.focusedSquare = squareEl.dataset.square as Square;
+      this.onSquareTap?.(this.focusedSquare);
+      return;
+    }
     this.isKeyboardActive = false;
     this.focusedSquare = squareEl.dataset.square as Square;
     this.handleTap(squareEl.dataset.square as Square);
@@ -780,6 +788,7 @@ export class PlayBoard {
                style="background:${bg}">
             ${tint ? `<span class="play-heatmap-tint" style="background:${tint}"></span>` : ""}
             ${candidate ? `<span class="play-heatmap-tint play-candidate-tint${isBrilliant ? " play-candidate-tint-brilliant" : ""}${this.animateTintsOnce ? " play-candidate-tint-in" : ""}" style="background:${candidate.color};opacity:${candidate.opacity};--tint-opacity:${candidate.opacity}${this.animateTintsOnce ? `;animation-delay:${Math.min((this.tintOrder.get(square) ?? 0) * 30, 90)}ms` : ""}"></span>` : ""}
+            ${candidate ? `<span class="play-candidate-edge"></span>` : ""}
             ${pieceHtml}
             ${dot}
             ${quality ? `<span class="play-quality-ring${quality.hold ? " play-quality-hold" : ""}${quality.tier === "brilliant" ? " play-quality-ring-brilliant" : ""}" style="--quality-color:${quality.color}"></span>` : ""}
@@ -998,7 +1007,11 @@ export class PlayBoard {
         e.preventDefault();
         e.stopPropagation();
         this.isKeyboardActive = true;
-        if (this.locked) return;
+        if (this.locked) {
+          this.focusedSquare = currentSquare;
+          this.onSquareTap?.(currentSquare);
+          return;
+        }
         this.handleTap(currentSquare);
         if (this.focusedSquare) {
           this.focusSquare(this.focusedSquare);
@@ -1220,9 +1233,20 @@ export class PlayBoard {
     const sorted = [...this.candidateTrails].sort(
       (a, b) => (TRAIL_TIER_ORDER[a.tier] ?? 0) - (TRAIL_TIER_ORDER[b.tier] ?? 0),
     );
-    const badged = new Set<Square>();
-    // The strongest move into a square owns that square's resting badge.
-    const owners = new Set([...sorted].reverse().filter((t) => !badged.has(t.to) && badged.add(t.to)));
+    // Moves that share a destination stack their marks, strongest first.
+    const landing = new Map<Square, CandidateTrail[]>();
+    for (const t of [...sorted].reverse()) landing.set(t.to, [...(landing.get(t.to) ?? []), t]);
+    // A label may not cover a piece, nor another label from the same piece
+    // (those are the ones shown together).
+    const occupied: Box[] = this.chess
+      .board()
+      .flat()
+      .filter((cell) => cell !== null)
+      .map((cell) => {
+        const c = center(cell.square);
+        return { x: c.x - 5, y: c.y - 5, w: 10, h: 10 };
+      });
+    const placed = new Map<Square, Box[]>();
     const gradients: string[] = [];
     const moves = sorted.map((t, i) => {
       const from = center(t.from);
@@ -1242,34 +1266,59 @@ export class PlayBoard {
       gradients.push(
         `<linearGradient id="${gradientId}" gradientUnits="userSpaceOnUse" x1="${n(from.x)}" y1="${n(from.y)}" x2="${n(base.x)}" y2="${n(base.y)}">${stops}</linearGradient>`,
       );
+      const edgeId = `${gradientId}-edge`;
+      const edgeStops = trailFadeStops()
+        .map((s) => `<stop offset="${s.offset}" stop-color="${GRADE_EDGE}" stop-opacity="${s.opacity}"/>`)
+        .join("");
+      gradients.push(
+        `<linearGradient id="${edgeId}" gradientUnits="userSpaceOnUse" x1="${n(from.x)}" y1="${n(from.y)}" x2="${n(base.x)}" y2="${n(base.y)}">${edgeStops}</linearGradient>`,
+      );
       const strong = t.tier === "best" || t.tier === "brilliant";
-      const badge = { x: Math.min(96, Math.max(4, to.x + 4)), y: Math.min(96, Math.max(4, to.y - 4)) };
+      const sharing = landing.get(t.to)!;
+      const slot = sharing.indexOf(t);
+      const reach = sharing.length > 1 ? 3.5 : 4;
+      const corner = [[1, -1], [1, 1], [-1, 1], [-1, -1]][Math.min(slot, 3)];
+      const badge = {
+        x: Math.min(96, Math.max(4, to.x + corner[0] * reach)),
+        y: Math.min(96, Math.max(4, to.y + corner[1] * reach)),
+      };
+      // The resting number sits only on an empty square: below the badge, or
+      // beside it when two moves share the square.
+      const gap = t.gap && !this.chess.get(t.to) && slot < 2 ? t.gap : "";
+      const gapAt = sharing.length > 1 ? { x: to.x - 2.2, y: badge.y } : { x: to.x, y: to.y + 3.8 };
+      const gapWidth = gap.length * 1.35 + 1.2;
       const text = [t.played ? "Played" : "", t.label ?? MOVE_QUALITY_TITLES[t.tier] ?? ""].filter(Boolean).join(" · ");
       const labelWidth = text.length * 1.45 + 2.4;
-      const labelX = Math.min(100 - labelWidth / 2 - 0.5, Math.max(labelWidth / 2 + 0.5, to.x));
-      const labelY = to.y + 8.2 > 98 ? to.y - 8.2 : to.y + 6.4;
+      const taken = placed.get(t.from) ?? [];
+      const { x: labelX, y: labelY } = placeLabel(to, labelWidth, 4.4, [...occupied, ...taken]);
+      placed.set(t.from, [...taken, { x: labelX - labelWidth / 2, y: labelY - 2.2, w: labelWidth, h: 4.4 }]);
       const classes = [
         "hm-move",
         `hm-${t.tier}`,
         strong ? "hm-strong" : "",
         t.played ? "hm-played" : "",
-        owners.has(t) || t.played ? "hm-owner" : "",
+        slot < 4 || t.played ? "hm-owner" : "",
         t.preview ? "hm-preview" : "",
       ].filter(Boolean).join(" ");
       return `
         <g class="${classes}" data-from="${t.from}" data-order="${i}" style="--hm:${t.color};--hm-o:${opacity};--hm-delay:-${(i % 6) * 0.17}s">
           <path class="hm-glow" d="${shaft}" stroke-width="${n(width * 2.6)}"/>
-          ${t.played ? `<path class="hm-played-edge" d="${shaft}" stroke-width="${n(width + 1.5)}"/>` : ""}
+          ${t.played ? `<path class="hm-played-edge" d="${shaft}" stroke-width="${n(width + 1.8)}"/>` : ""}
+          <path class="hm-casing" d="${shaft}" stroke="url(#${edgeId})" stroke-width="${n(width + 0.9)}"/>
           <path class="hm-body" d="${shaft}" stroke="url(#${gradientId})" stroke-width="${width}"/>
           <path class="hm-flow" d="${shaft}" stroke-width="${n(width * 0.42)}"/>
           <polygon class="hm-head" points="${points}"/>
-          ${strong ? `<circle class="hm-ring" cx="${n(to.x)}" cy="${n(to.y)}" r="5.4"/>` : ""}
+          ${strong ? `<circle class="hm-ring-edge" cx="${n(to.x)}" cy="${n(to.y)}" r="5.4"/><circle class="hm-ring" cx="${n(to.x)}" cy="${n(to.y)}" r="5.4"/>` : ""}
           <g class="hm-badge">
             <circle cx="${n(badge.x)}" cy="${n(badge.y)}" r="2.7"/>
             ${t.tier === "book"
               ? `<path class="hm-badge-icon" transform="translate(${n(badge.x - 1.8)} ${n(badge.y - 1.8)}) scale(0.225)" d="${BOOK_ICON_PATH}"/>`
               : `<text x="${n(badge.x)}" y="${n(badge.y)}">${getClassGlyph(t.tier)}</text>`}
           </g>
+          ${gap ? `<g class="hm-gap">
+            <rect x="${n(gapAt.x - gapWidth / 2)}" y="${n(gapAt.y - 1.8)}" width="${n(gapWidth)}" height="3.6" rx="1"/>
+            <text x="${n(gapAt.x)}" y="${n(gapAt.y)}">${gap}</text>
+          </g>` : ""}
           <g class="hm-label">
             <rect x="${n(labelX - labelWidth / 2)}" y="${n(labelY - 2.2)}" width="${n(labelWidth)}" height="4.4" rx="1.4"/>
             <text x="${n(labelX)}" y="${n(labelY)}">${text}</text>
