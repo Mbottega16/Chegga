@@ -1058,7 +1058,8 @@ app.innerHTML = `
         <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js 18</a>.
         Not affiliated with Chess.com or Lichess.
         Visits are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a> (no cookies).
-        <a href="?tutorial=1" id="replay-tutorial">Replay the tutorial</a>
+        <a href="?tutorial=1" id="replay-tutorial">Replay the tutorial</a>.
+        <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
       </p>
     </footer>
       </div>

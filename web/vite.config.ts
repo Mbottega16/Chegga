@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => {
     preview: { port: 5174, strictPort: true },
     build: {
       chunkSizeWarningLimit: 650, // Three.js in lazy-loaded board3d.ts is ~550 kB minified
+      // The app, plus the two plain pages linked from its footer.
+      rollupOptions: { input: ["index.html", "privacy.html", "terms.html"] },
     },
   };
 });
