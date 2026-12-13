@@ -147,6 +147,15 @@ export const LAB_TOOLS: LabTool[] = [
     icon: `<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path>`,
   },
   {
+    id: "trends",
+    cardId: "trends-section",
+    name: "Trends over time",
+    group: "progress",
+    blurb: "Your accuracy and focus mistake rate, game by game.",
+    needs: "analyzed",
+    icon: `<path d="M3 3v18h18"></path><polyline points="7 15 11 11 15 13 20 7"></polyline>`,
+  },
+  {
     id: "blunder-rate",
     cardId: "blunder-rate-section",
     name: "Blunder rate over time",

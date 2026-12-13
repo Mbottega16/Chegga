@@ -1,7 +1,7 @@
 // Chegga Web — rendering for skillProfile.ts's growth-path assessment
 
 import type { SkillAssessment, SkillCategoryId } from "./skillProfile";
-import { SKILL_CATEGORY_LABELS } from "./skillProfile";
+import { SKILL_CATEGORY_LABELS, sameScaleAsLatest } from "./skillProfile";
 import type { SkillSnapshotRecord } from "./db";
 
 function esc(s: string): string {
@@ -80,7 +80,8 @@ function renderSinceLastVisit(snapshots: SkillSnapshotRecord[]): string {
   return `<p class="since-last-visit" style="margin-bottom:12px"><strong>Since ${days}d ago:</strong> ${parts.join(" · ")}</p>`;
 }
 
-export function renderSkillProfile(assessment: SkillAssessment, snapshots: SkillSnapshotRecord[]): string {
+export function renderSkillProfile(assessment: SkillAssessment, allSnapshots: SkillSnapshotRecord[]): string {
+  const snapshots = sameScaleAsLatest(allSnapshots);
   const sinceLastVisit = renderSinceLastVisit(snapshots);
   const bars = assessment.scores
     .map((s) => {

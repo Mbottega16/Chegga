@@ -27,8 +27,8 @@ function cardMarkup(cardId: string): string | undefined {
 const unescape = (s: string) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'");
 
 describe("LAB_TOOLS", () => {
-  it("has 19 tools with unique ids and unique cards", () => {
-    expect(LAB_TOOLS).toHaveLength(19);
+  it("has 20 tools with unique ids and unique cards", () => {
+    expect(LAB_TOOLS).toHaveLength(20);
     expect(new Set(LAB_TOOLS.map((t) => t.id)).size).toBe(LAB_TOOLS.length);
     expect(new Set(LAB_TOOLS.map((t) => t.cardId)).size).toBe(LAB_TOOLS.length);
   });

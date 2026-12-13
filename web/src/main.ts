@@ -149,6 +149,7 @@ import { getRating, seedRating, applyResult, ratingSparkline } from "./puzzleRat
 import { isRedeemed, markRedeemed, redeemedCount } from "./redemptionProgress";
 import {
   buildToday,
+  rethemeToday,
   getToday,
   saveToday,
   bumpToday,
@@ -157,7 +158,19 @@ import {
   recordTodayComplete,
   type TodayKind,
 } from "./today";
-import { renderToday } from "./todayView";
+import { renderToday, type TodayFocusView } from "./todayView";
+import {
+  pickFocus,
+  themesForAssessment,
+  getFocus,
+  startFocus,
+  dropFocus,
+  focusDay,
+  themesForToday,
+} from "./focusPlan";
+import { computeFocusProgress } from "./focusProgress";
+import { buildTrendSeries } from "./trends";
+import { renderTrends } from "./trendsView";
 import { renderRedemptionList, type RedemptionRow } from "./redemptionView";
 import { ACHIEVEMENTS, checkAchievements, getEarned, type AchievementStats } from "./achievements";
 import { recordBotResult, bestWinElo } from "./botStats";
@@ -172,7 +185,7 @@ import {
   effectsEnabled,
   setEffectsEnabled,
 } from "./juice";
-import { assessSkills, type PrescriptionAction } from "./skillProfile";
+import { assessSkills, SKILL_CATEGORY_LABELS, type PrescriptionAction } from "./skillProfile";
 import { renderSkillProfile } from "./skillProfileView";
 import { computeRoadToTarget, averageFeatures, type RoadAction } from "./roadTo2000";
 import { renderRoadToTarget, ROAD_TARGET_OPTIONS } from "./roadTo2000View";
@@ -186,7 +199,7 @@ import { findThrownGames } from "./convertTheWin";
 import { renderThrownGames } from "./convertTheWinView";
 import { computeMotifSummary, motifFor, type MotifSummary } from "./tacticalMotifs";
 import { renderTacticalMotifs } from "./tacticalMotifsView";
-import { computeBlunderDnaProfile } from "./blunderDnaProfile";
+import { computeBlunderDnaProfile, type BlunderDnaProfile } from "./blunderDnaProfile";
 import { renderBlunderDnaProfile } from "./blunderDnaView";
 import { computeClockLeaks } from "./clockLeaks";
 import { renderClockLeaks } from "./clockLeaksView";
@@ -264,7 +277,7 @@ import {
   nextTierIndex,
   playerSides,
 } from "./reviewBoardView";
-import { summarizeGame, finishLine, averageReviewerAccuracy, formatAccuracy } from "./reviewInsights";
+import { summarizeGame, finishLine, reviewScoresPerGame, meanAccuracy, phaseScoresFromReviews, formatAccuracy, type GameScore } from "./reviewInsights";
 import {
   chooseReviewSide,
   decodeSharedReview,
@@ -897,6 +910,14 @@ app.innerHTML = `
         clock times stored with your games.
       </p>
       <div id="time-output"></div>
+    </section>
+
+    <section class="card lab-tool-card" id="trends-section" data-lab-tool="trends" data-non-collapsible="true" style="display:none">
+      <h2>Trends over time</h2>
+      <p class="tagline" style="margin-bottom:16px">
+        Your review accuracy and focus mistake rate, game by game, from stored analysis.
+      </p>
+      <div id="trends-output"></div>
     </section>
 
     <section class="card lab-tool-card" id="blunder-rate-section" data-lab-tool="blunder-rate" data-non-collapsible="true" style="display:none">
@@ -4298,8 +4319,13 @@ const focusOutput = document.querySelector<HTMLDivElement>("#focus-output")!;
 // Shared state for the spine features (Today / Redemption / Achievements),
 // populated by refreshProfile once per data load.
 let lastAssessment: ReturnType<typeof assessSkills> | null = null;
+/** Every analyzed game scored the way its review scores it, oldest first. */
+let lastGameScores: GameScore[] = [];
 let lastGamesAnalyzed = 0;
 let lastGamesSynced = 0;
+let lastDna: BlunderDnaProfile | null = null;
+let lastAnalyzedGames: GameRecord[] = [];
+let lastOwnMoves: MoveAnalysisRecord[] = [];
 let redemptionRows: RedemptionRow[] = [];
 
 // One listener on the whole output, not one per render -- focus-output's
@@ -4338,6 +4364,8 @@ const weeklyPlanSection = document.querySelector<HTMLElement>("#weekly-plan-sect
 const weeklyPlanOutput = document.querySelector<HTMLDivElement>("#weekly-plan-output")!;
 const blunderRateSection = document.querySelector<HTMLElement>("#blunder-rate-section")!;
 const blunderRateOutput = document.querySelector<HTMLDivElement>("#blunder-rate-output")!;
+const trendsSection = document.querySelector<HTMLElement>("#trends-section")!;
+const trendsOutput = document.querySelector<HTMLDivElement>("#trends-output")!;
 const consistencySection = document.querySelector<HTMLElement>("#consistency-section")!;
 const consistencyOutput = document.querySelector<HTMLDivElement>("#consistency-output")!;
 const convertSection = document.querySelector<HTMLElement>("#convert-section")!;
@@ -4449,6 +4477,9 @@ function suggestedBotElo(): number {
  * upserts on the [username, dateStamp] key, so same-day calls just
  * overwrite with the latest number rather than duplicating). */
 async function saveSkillSnapshot(username: string, scores: Record<string, number | undefined>, weakestCategory: string | undefined, gamesAnalyzed: number) {
+  // The scores are the review's own accuracy per phase (reviewInsights.ts's
+  // phaseScoresFromReviews), so a snapshot says "review" on its scale; older
+  // snapshots lack the field and are the centipawn formula.
   const cleanScores: Record<string, number> = {};
   for (const [k, v] of Object.entries(scores)) if (v !== undefined) cleanScores[k] = v;
   if (Object.keys(cleanScores).length === 0) return; // nothing scoreable yet -- don't save an empty snapshot
@@ -4457,7 +4488,7 @@ async function saveSkillSnapshot(username: string, scores: Record<string, number
   const dateStamp = now.toISOString().slice(0, 10);
   const db = await openDb();
   try {
-    await putSkillSnapshot(db, { username, dateStamp, timestamp: now.getTime(), scores: cleanScores, weakestCategory, gamesAnalyzed });
+    await putSkillSnapshot(db, { username, dateStamp, timestamp: now.getTime(), scores: cleanScores, scale: "review", weakestCategory, gamesAnalyzed });
   } finally {
     db.close();
   }
@@ -4551,6 +4582,11 @@ async function refreshProfile() {
     emptyFor("vision-section");
     emptyFor("focus-section");
     lastGamesAnalyzed = 0;
+    lastGameScores = [];
+    lastMotifs = null;
+    lastDna = null;
+    lastAnalyzedGames = [];
+    lastOwnMoves = [];
     redemptionRows = [];
     renderRedemptionSection();
     updateLichessRatingReadout();
@@ -4559,12 +4595,13 @@ async function refreshProfile() {
     // These need analyzed moves -- keep them hidden until analysis runs.
     roadSection.style.display = "none";
     weeklyPlanSection.style.display = "none";
+    trendsSection.style.display = "none";
+    trendsOutput.innerHTML = "";
     blunderRateSection.style.display = "none";
     convertSection.style.display = "none";
     motifsSection.style.display = "none";
     dnaSection.style.display = "none";
     timeSection.style.display = "none";
-    lastMotifs = null;
     // Consistency only needs synced game results.
     renderGrowthConsistency(allGames, []);
     updateLabNotes();
@@ -4577,9 +4614,12 @@ async function refreshProfile() {
 
   const assessment = assessSkills(ownMoves);
   lastAssessment = assessment;
-  const scoreMap: Record<string, number | undefined> = {};
-  for (const s of assessment.scores) scoreMap[s.category] = s.score;
-  await saveSkillSnapshot(currentUsername, scoreMap, assessment.weakest?.category, profile.gamesAnalyzed);
+  lastGameScores = reviewScoresPerGame(analyzedGames, allMoves);
+  lastAnalyzedGames = analyzedGames;
+  lastOwnMoves = ownMoves;
+  lastMotifs = computeMotifSummary(analyzedGames, ownMoves);
+  lastDna = computeBlunderDnaProfile(analyzedGames, ownMoves);
+  await saveSkillSnapshot(currentUsername, { ...phaseScoresFromReviews(lastGameScores) }, assessment.weakest?.category, profile.gamesAnalyzed);
   const snapshotDb = await openDb();
   let snapshots: Awaited<ReturnType<typeof getSkillSnapshots>> = [];
   try {
@@ -4593,7 +4633,7 @@ async function refreshProfile() {
   focusOutput.innerHTML = renderSkillProfile(assessment, snapshots);
 
   clearEmptyFor("insights-section");
-  renderInsights(profile, analyzedGames, ownMoves, averageReviewerAccuracy(analyzedGames, allMoves));
+  renderInsights(profile, analyzedGames, ownMoves, meanAccuracy(lastGameScores));
 
   lastOpeningFrequency = openingFrequency;
   if (openingFrequency.white.length > 0 || openingFrequency.black.length > 0) {
@@ -4663,7 +4703,6 @@ let selectedMotif: string | undefined;
 /** Tactical motifs, Blunder DNA and Time trouble: plain counting over the
  * moves refreshProfile already loaded, so they render with everything else. */
 function renderLeakTools(analyzedGames: GameRecord[], ownMoves: MoveAnalysisRecord[], allGames: GameRecord[]) {
-  lastMotifs = computeMotifSummary(analyzedGames, ownMoves);
   if (lastMotifs) {
     if (selectedMotif && !lastMotifs.rows.some((r) => r.motif.id === selectedMotif)) selectedMotif = undefined;
     motifsOutput.innerHTML = renderTacticalMotifs(lastMotifs, selectedMotif);
@@ -4672,9 +4711,8 @@ function renderLeakTools(analyzedGames: GameRecord[], ownMoves: MoveAnalysisReco
     motifsSection.style.display = "none";
   }
 
-  const dna = computeBlunderDnaProfile(analyzedGames, ownMoves);
-  if (dna) {
-    dnaOutput.innerHTML = renderBlunderDnaProfile(dna);
+  if (lastDna) {
+    dnaOutput.innerHTML = renderBlunderDnaProfile(lastDna);
     dnaSection.style.display = "";
   } else {
     dnaSection.style.display = "none";
@@ -4723,6 +4761,7 @@ function updateLabNotes() {
   const unredeemed = redemptionRows.filter((r) => !r.redeemed).length;
   setLabToolNote("redeem", redemptionRows.length ? (unredeemed ? `${n(unredeemed, "position", "positions")} to redeem` : "All redeemed") : null);
   setLabToolNote("motifs", lastMotifs ? `${n(lastMotifs.total, "mistake", "mistakes")} sorted` : null);
+  setLabToolNote("trends", lastGameScores.length ? n(lastGameScores.length, "game", "games") : null);
 }
 
 /** Work a Studio Lab tool does only when it is opened (labView.ts's onOpen). */
@@ -4779,6 +4818,9 @@ function renderGrowthCards(
   weeklyPlanSection.style.display = "";
   weeklyPlanOutput.innerHTML = renderWeeklyPlan(plan, getDoneTasks(lcUser(), plan.isoWeek));
 
+  // Trends over time (per-game review accuracy and focus rate).
+  renderTrendsSection();
+
   // Blunder rate over time.
   const blunderRate = computeBlunderRate(analyzedGames, ownMoves);
   if (blunderRate) {
@@ -4819,7 +4861,7 @@ function renderInsights(
   profile: Awaited<ReturnType<typeof computeProfileForUsername>>["profile"],
   games: Awaited<ReturnType<typeof computeProfileForUsername>>["analyzedGames"],
   ownMoves: Awaited<ReturnType<typeof computeProfileForUsername>>["ownMoves"],
-  accuracy: ReturnType<typeof averageReviewerAccuracy>,
+  accuracy: ReturnType<typeof meanAccuracy>,
 ) {
   const items: string[] = [];
 
@@ -5444,49 +5486,64 @@ function showToast(text: string) {
 
 const todayOutput = document.querySelector<HTMLDivElement>("#today-output")!;
 
-/** Maps the skill assessment's weakest category to Lichess puzzle themes
- * for Today's focus, reusing the PK map where a specific node fits. */
-function focusThemesFromAssessment(): string[] {
-  const a = lastAssessment;
-  if (!a || !a.weakest) return [];
-  const cat = a.weakest.category;
-  const action = a.prescription?.action;
-  if (action && action.kind === "puzzle" && action.blunderTag) {
-    const map: Record<string, string[]> = {
-      hung_material: ["hangingPiece"],
-      missed_capture: ["capturingDefender", "hangingPiece"],
-      missed_mate: ["mate", "mateIn2"],
-      allowed_mate: ["defensiveMove"],
-      positional: ["quietMove"],
-    };
-    if (map[action.blunderTag]) return map[action.blunderTag];
-  }
-  if (cat === "endgame") return ["endgame", "rookEndgame", "pawnEndgame"];
-  if (cat === "opening") return ["opening"];
-  if (cat === "timeManagement") return ["fork", "hangingPiece"];
-  return ["fork", "pin", "discoveredAttack"]; // middlegame default
+function currentFocusContext(): TodayFocusView & { todayFocus: { themes: string[]; name: string } } {
+  const user = lcUser();
+  const phaseThemes = themesForAssessment(lastAssessment);
+  const phaseLabel = lastAssessment?.weakest ? SKILL_CATEGORY_LABELS[lastAssessment.weakest.category] : undefined;
+  const pick = pickFocus({ motifs: lastMotifs, dna: lastDna, phaseThemes, phaseLabel });
+  const active = getFocus(user);
+  const todayFocus = themesForToday(active, pick);
+  const progress = active ? computeFocusProgress(active, lastAnalyzedGames, lastOwnMoves) : null;
+  return {
+    pick,
+    active,
+    day: active ? focusDay(active) : null,
+    todayFocus,
+    progress,
+    hasAnalyzedGames: lastGamesAnalyzed > 0,
+  };
 }
 
 function dueReviewCount(): number {
   return currentPuzzles.filter((p) => isDue(lcUser(), p.id)).length;
 }
 
+function buildFreshTodayForUser() {
+  const r = getRating(lcUser()).rating;
+  const ctx = currentFocusContext();
+  return buildToday({
+    focusThemes: ctx.todayFocus.themes,
+    focusName: ctx.todayFocus.name || undefined,
+    ratingMin: r - 120,
+    ratingMax: r + 120,
+    hasAnalyzedGames: lastGamesAnalyzed > 0,
+    dueReviewCount: dueReviewCount(),
+    unredeemedCount: redemptionRows.filter((row) => !row.redeemed).length,
+  });
+}
+
 function ensureTodayForUser() {
   const user = lcUser();
   let state = getToday(user);
   if (!state) {
-    const r = getRating(user).rating;
-    state = buildToday({
-      focusThemes: focusThemesFromAssessment(),
-      ratingMin: r - 120,
-      ratingMax: r + 120,
-      hasAnalyzedGames: lastGamesAnalyzed > 0,
-      dueReviewCount: dueReviewCount(),
-      unredeemedCount: redemptionRows.filter((row) => !row.redeemed).length,
-    });
+    state = buildFreshTodayForUser();
     saveToday(user, state);
   }
   return state;
+}
+
+/** Re-aims today's themed puzzles at the current focus without losing progress. */
+function syncTodayFocus() {
+  const user = lcUser();
+  const state = getToday(user);
+  if (!state) return;
+  const fresh = buildFreshTodayForUser();
+  const next = rethemeToday(state, fresh);
+  const oldThemed = state.items.find((i) => i.kind === "themed");
+  const newThemed = next.items.find((i) => i.kind === "themed");
+  if (oldThemed?.label !== newThemed?.label || JSON.stringify(oldThemed?.themes) !== JSON.stringify(newThemed?.themes)) {
+    saveToday(user, next);
+  }
 }
 
 /** If today's set was built before any analysis data was available (only
@@ -5497,20 +5554,27 @@ function maybeUpgradeToday() {
   const state = getToday(user);
   if (!state) return;
   const hasNonThemed = state.items.some((i) => i.kind !== "themed");
-  if (hasNonThemed || lastGamesAnalyzed === 0) return;
+  if (hasNonThemed || lastGamesAnalyzed === 0) {
+    syncTodayFocus();
+    return;
+  }
   const themedDone = state.items.find((i) => i.kind === "themed")?.done ?? 0;
-  const r = getRating(user).rating;
-  const fresh = buildToday({
-    focusThemes: focusThemesFromAssessment(),
-    ratingMin: r - 120,
-    ratingMax: r + 120,
-    hasAnalyzedGames: true,
-    dueReviewCount: dueReviewCount(),
-    unredeemedCount: redemptionRows.filter((row) => !row.redeemed).length,
-  });
+  const fresh = buildFreshTodayForUser();
   const t = fresh.items.find((i) => i.kind === "themed");
   if (t) t.done = Math.min(themedDone, t.target);
   saveToday(user, fresh);
+}
+
+function renderTrendsSection() {
+  if (!lastGameScores.length) {
+    trendsSection.style.display = "none";
+    trendsOutput.innerHTML = "";
+    return;
+  }
+  const ctx = currentFocusContext();
+  const series = buildTrendSeries(lastGameScores, lastAnalyzedGames, lastOwnMoves, ctx.active, ctx.pick.motifId);
+  trendsOutput.innerHTML = renderTrends(series, ctx.active);
+  trendsSection.style.display = "";
 }
 
 function renderTodaySection() {
@@ -5525,7 +5589,7 @@ function renderTodaySection() {
     playFanfareSound();
     showToast(`Today complete — ${streak.current}-day streak`);
   }
-  todayOutput.innerHTML = renderToday(state, getTodayStreak(user));
+  todayOutput.innerHTML = renderToday(state, getTodayStreak(user), currentFocusContext());
 }
 
 function onThemedPuzzleResolved(solved: boolean) {
@@ -5536,9 +5600,29 @@ function onThemedPuzzleResolved(solved: boolean) {
   refreshAchievements();
 }
 
-// "Start" buttons inside Today: configure + scroll to the right card.
+// "Start" buttons and fortnight focus controls inside Today.
 todayOutput.addEventListener("click", (e) => {
   const target = e.target as HTMLElement;
+  const startFocusBtn = target.closest<HTMLButtonElement>("[data-focus-start]");
+  if (startFocusBtn) {
+    startFocus(lcUser(), startFocusBtn.dataset.focusStart!);
+    syncTodayFocus();
+    renderTodaySection();
+    renderTrendsSection();
+    return;
+  }
+  if (target.closest("[data-focus-drop]")) {
+    dropFocus(lcUser());
+    syncTodayFocus();
+    renderTodaySection();
+    renderTrendsSection();
+    return;
+  }
+  if (target.closest("[data-open-trends]")) {
+    expandCard("trends-section");
+    document.getElementById("trends-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
+    return;
+  }
   if (target.id === "today-keep-going") {
     expandCard("lichess-puzzle-section");
     document.getElementById("lichess-puzzle-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
@@ -5568,6 +5652,15 @@ todayOutput.addEventListener("click", (e) => {
     const next = redemptionRows.find((r) => !r.redeemed);
     if (next) loadRedemption(next);
   }
+});
+
+todayOutput.addEventListener("change", (e) => {
+  const select = (e.target as HTMLElement).closest<HTMLSelectElement>("[data-focus-select]");
+  if (!select) return;
+  startFocus(lcUser(), select.value);
+  syncTodayFocus();
+  renderTodaySection();
+  renderTrendsSection();
 });
 
 renderTodaySection();

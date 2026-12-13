@@ -579,6 +579,70 @@ button.motif-row[aria-pressed="true"] {
   white-space: nowrap;
 }
 
+/* ---- Trends over time (P5) ---- */
+.trends-headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+.trends-stat {
+  display: flex;
+  flex-direction: column;
+}
+.trends-num {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+}
+.trends-cap {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.trends-focus {
+  margin: 12px 0 16px;
+  padding: 12px;
+  background: var(--panel-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.trends-focus-head {
+  margin: 0 0 4px;
+  color: var(--text);
+}
+.trends-legend {
+  margin: 4px 0 16px;
+}
+.trends-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.trends-table {
+  display: table;
+  width: 100%;
+  margin-bottom: 0;
+}
+.trends-table th,
+.trends-table td {
+  padding: 8px 4px;
+}
+.trends-table caption {
+  text-align: left;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.trends-num-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.trends-review-btn {
+  min-height: 36px;
+  padding: 4px 8px;
+}
+
 /* ---- Phones ---- */
 @media (max-width: 600px) {
   #lab-view > section.lab-tool-card {
@@ -593,6 +657,9 @@ button.motif-row[aria-pressed="true"] {
   .motif-example-board .mini-board-svg {
     width: 80px;
     height: 80px;
+  }
+  .trends-review-btn {
+    min-height: 44px;
   }
 }
 

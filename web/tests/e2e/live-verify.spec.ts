@@ -87,7 +87,7 @@ test.describe("Studio Lab", () => {
   test("every tool is launched: no card is parked behind a 'Coming soon' gate", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-coming-soon]")).toHaveCount(0);
-    await expect(page.locator("#lab-view .lab-tile")).toHaveCount(19);
+    await expect(page.locator("#lab-view .lab-tile")).toHaveCount(20);
     // Each tile opens a card that exists on the page.
     for (const card of await page.locator("#lab-view .lab-tile").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.card))) {
       await expect(page.locator(`#${card}`)).toHaveCount(1);

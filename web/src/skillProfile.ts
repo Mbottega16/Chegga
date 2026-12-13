@@ -12,7 +12,7 @@
 // statsInsights.ts, just organized into one coherent assessment instead
 // of a flat list of unrelated one-off insights.
 
-import type { MoveAnalysisRecord } from "./db";
+import type { MoveAnalysisRecord, SkillSnapshotRecord } from "./db";
 import { accuracyFromCpLoss } from "./statsInsights";
 
 export type SkillCategoryId = "opening" | "middlegame" | "endgame" | "timeManagement";
@@ -147,4 +147,14 @@ export function assessSkills(ownMoves: MoveAnalysisRecord[]): SkillAssessment {
   }
 
   return { scores, weakest, rootCause, prescription };
+}
+
+/** The snapshots measured the same way as the newest one, oldest first.
+ * Snapshots from before the review's accuracy was used (no `scale`) come from
+ * the old centipawn formula; mixing them with new ones would draw a trend that
+ * is really a change of ruler, so they are left out of any comparison. */
+export function sameScaleAsLatest(snapshots: SkillSnapshotRecord[]): SkillSnapshotRecord[] {
+  if (!snapshots.length) return [];
+  const scale = snapshots[snapshots.length - 1].scale;
+  return snapshots.filter((s) => s.scale === scale);
 }

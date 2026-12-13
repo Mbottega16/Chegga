@@ -189,6 +189,10 @@ export interface SkillSnapshotRecord {
   dateStamp: string; // "YYYY-MM-DD", local calendar day — one per day per visitor
   timestamp: number; // unix ms, for ordering/display
   scores: Record<string, number>; // skillProfile.ts's SKILL_CATEGORIES ids -> 0-100
+  /** What the scores are measured with. "review" = the game review's accuracy
+   * (reviewInsights.ts); absent = the older centipawn-loss formula, which does
+   * not agree with the review and must not be compared with it. */
+  scale?: "review";
   weakestCategory?: string;
   gamesAnalyzed: number;
 }

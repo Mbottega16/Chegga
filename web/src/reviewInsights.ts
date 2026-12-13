@@ -80,28 +80,64 @@ export function reviewerAccuracy(review: ReviewGame): number | undefined {
   return summarizeGame(review)[review.humanColor].accuracy;
 }
 
-/** The mean of the reviewer's accuracy over `games`, each game scored exactly
- * as its review screen scores it, so the Insights number is the average of the
- * numbers a visitor sees. `moves` must hold both sides' analysis. A game with
- * nothing graded, or whose PGN will not load, is left out; undefined when no
- * game counts. */
-export function averageReviewerAccuracy(
-  games: GameRecord[],
-  moves: MoveAnalysisRecord[],
-): { accuracy: number; games: number } | undefined {
+/** One analyzed game as its review screen scores it: the reviewer's accuracy
+ * and their accuracy in each phase they played moves in. */
+export interface GameScore {
+  gameId: string;
+  /** Unix seconds the game ended, as stored. */
+  endTime: number;
+  accuracy: number;
+  phases: Partial<Record<Phase, number>>;
+}
+
+/** Every game's score, oldest first, each exactly as its review screen scores
+ * it (so a trend, a snapshot and an average are all built from the numbers a
+ * visitor sees). `moves` must hold both sides' analysis. A game with nothing
+ * graded, or whose PGN will not load, has no score and is left out. */
+export function reviewScoresPerGame(games: GameRecord[], moves: MoveAnalysisRecord[]): GameScore[] {
   const byGame = new Map<string, MoveAnalysisRecord[]>();
   for (const m of moves) (byGame.get(m.gameId) ?? byGame.set(m.gameId, []).get(m.gameId)!).push(m);
-  const scores: number[] = [];
+  const out: GameScore[] = [];
   for (const g of games) {
     try {
-      const acc = reviewerAccuracy(buildReview(g.pgn, byGame.get(g.chessComUuid) ?? [], g.userColor, g.chessComUuid));
-      if (acc !== undefined) scores.push(acc);
+      const review = buildReview(g.pgn, byGame.get(g.chessComUuid) ?? [], g.userColor, g.chessComUuid);
+      const side = summarizeGame(review)[review.humanColor];
+      if (side.accuracy !== undefined) out.push({ gameId: g.chessComUuid, endTime: g.endTime, accuracy: side.accuracy, phases: side.phases });
     } catch {
       // a PGN that will not load has no review, so it has no score either
     }
   }
+  return out.sort((a, b) => a.endTime - b.endTime);
+}
+
+/** The mean of the games' accuracy: the Insights number. Undefined when no game counts. */
+export function meanAccuracy(scores: GameScore[]): { accuracy: number; games: number } | undefined {
   if (!scores.length) return undefined;
-  return { accuracy: scores.reduce((a, b) => a + b, 0) / scores.length, games: scores.length };
+  return { accuracy: scores.reduce((a, g) => a + g.accuracy, 0) / scores.length, games: scores.length };
+}
+
+/** The mean of the reviewer's accuracy over `games`, each game scored exactly
+ * as its review screen scores it, so the Insights number is the average of the
+ * numbers a visitor sees. Undefined when no game counts. */
+export function averageReviewerAccuracy(
+  games: GameRecord[],
+  moves: MoveAnalysisRecord[],
+): { accuracy: number; games: number } | undefined {
+  return meanAccuracy(reviewScoresPerGame(games, moves));
+}
+
+/** A phase needs this many games that reached it before it gets a score. */
+export const MIN_GAMES_FOR_PHASE_SCORE = 3;
+
+/** Per-phase scores for the skill snapshots: the mean of the games' phase
+ * accuracy from the review, for each phase with enough games. */
+export function phaseScoresFromReviews(scores: GameScore[]): Partial<Record<Phase, number>> {
+  const out: Partial<Record<Phase, number>> = {};
+  for (const phase of ["opening", "middlegame", "endgame"] as Phase[]) {
+    const values = scores.map((g) => g.phases[phase]).filter((v): v is number => v !== undefined);
+    if (values.length >= MIN_GAMES_FOR_PHASE_SCORE) out[phase] = values.reduce((a, b) => a + b, 0) / values.length;
+  }
+  return out;
 }
 
 /** How a game's accuracy is printed, wherever it appears. */
