@@ -1,5 +1,6 @@
 /* The ad space (adSlot.ts, REQUIREMENTS item 6). Flat, labelled, out of the board's way.
-   Wide screens: the left menu, in the room under Get connected.
+   Wide screens: the left menu, in the room under Get connected, and the foot of the right
+   panel, always on screen.
    1040 px and narrower: the end of the review in the Analysis tab. */
 
 .ad-slot {
@@ -110,6 +111,26 @@
   .ad-slot-panel {
     display: none;
   }
+  /* The foot of the right panel: not part of its scrolling area, so it stays put. */
+  .studio-right-column > .ad-slot-dock {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 8px 12px 12px;
+    border-top: 1px solid var(--border);
+  }
+  .ad-slot-dock .ad-slot-body {
+    min-height: 100px;
+    max-height: 140px;
+  }
+  #studio-grid.side-collapsed .ad-slot-dock {
+    display: none;
+  }
+  /* A short window gets no dock rather than a squeezed panel. */
+  @media (max-height: 719px) {
+    .ad-slot-dock {
+      display: none;
+    }
+  }
   #studio-grid .shell-nav .ad-slot-rail {
     flex: 1 1 0;
     min-height: 0;
@@ -138,7 +159,8 @@
 
 /* ---- Phones and tablets: the end of the review ---- */
 @media (max-width: 1040px) {
-  .ad-slot-rail {
+  .ad-slot-rail,
+  .ad-slot-dock {
     display: none;
   }
   .ad-slot-panel {

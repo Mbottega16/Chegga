@@ -51,3 +51,31 @@ test("a Lichess account: Cburnett on brown; a Customize choice wins and survives
   await expect.poll(() => pieceSrc(page)).toContain("/piece/cburnett/");
   expect(await squares(page)).toEqual(["#f0d9b5", "#b58863"]);
 });
+
+// All twelve pieces of each default set are on the starting board and really load
+// (a missing or broken file would show an empty square or a broken-image icon).
+const SETS: [string, Record<string, string>, string][] = [
+  ["Chegga only", {}, "chegga"],
+  ["a Chess.com account", { "chegga-web:last-site": "chesscom" }, "mpchess"],
+  ["a Lichess account", { "chegga-web:last-site": "lichess" }, "cburnett"],
+];
+for (const [name, storage, folder] of SETS) {
+  test(`${name}: all 12 ${folder} pieces are on the board and load`, async ({ page }) => {
+    await visit(page, storage);
+    const imgs = await page.locator("#play-section img.piece-img").evaluateAll((els) =>
+      (els as HTMLImageElement[]).map((i) => ({ src: i.getAttribute("src") ?? "", ok: i.complete && i.naturalWidth > 0 })),
+    );
+    expect(imgs.length, "pieces on the starting board").toBe(32);
+    const files = [...new Set(imgs.map((i) => i.src))].sort();
+    expect(files.map((f) => f.split("/").pop()), "one picture for each piece and colour").toEqual(
+      ["bB", "bK", "bN", "bP", "bQ", "bR", "wB", "wK", "wN", "wP", "wQ", "wR"].map((p) => `${p}.svg`),
+    );
+    for (const f of files) expect(f, "from the right set").toContain(`/piece/${folder}/`);
+    expect(imgs.filter((i) => !i.ok).map((i) => i.src), "pieces that did not load").toEqual([]);
+    for (const f of files) {
+      const res = await page.request.get(f);
+      expect(res.status(), f).toBe(200);
+      expect(res.headers()["content-type"], f).toContain("svg");
+    }
+  });
+}
