@@ -36,8 +36,8 @@ _Written Nov 23, 2026 by Michael (owner) via Rin. This file is the working brief
 - [x] Designated place(s) on the site for ads and sponsor placements: `web/src/adSlot.ts`, `web/src/ads.css`.
   Wide screens: the left menu, in the room under Get connected (hidden when shorter than 120 px, e.g. while
   the connect form is open on a 768 px laptop). 1040 px and narrower: the end of the review in the Analysis tab.
-  Both fold; a folded slot holds nothing. Today it shows an "Ad space" placeholder; fill in `SPONSOR` to show a
-  self-hosted sponsor. No third-party ad script yet.
+  Both fold; a folded slot holds nothing. With no sponsor, no slot renders at all (2026-12-13); fill in
+  `SPONSOR` to show a self-hosted sponsor. No third-party ad script yet.
 - [x] Keep placements tasteful and out of the training flow (never beside the board or its controls).
 - [ ] Owner: sponsor/affiliate first, or Google AdSense (needs a privacy policy, a consent prompt, `ads.txt`,
   and probably Vercel Pro, since the free plan is non-commercial).

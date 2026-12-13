@@ -56,25 +56,6 @@
   border-radius: var(--radius);
   overflow: hidden;
 }
-.ad-slot-empty {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 16px;
-  text-align: center;
-}
-.ad-slot-empty-title {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--muted);
-}
-.ad-slot-empty-note {
-  font-size: var(--fs-xs);
-  color: var(--muted-dim);
-}
 .ad-slot-link {
   flex: 1;
   display: flex;

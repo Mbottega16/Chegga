@@ -35,10 +35,20 @@ export default defineConfig({
   ],
   webServer: SMOKE_URL
     ? undefined
-    : {
-        command: "npm run build && npm run preview",
-        url: "http://localhost:5174",
-        reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
-      },
+    : [
+        {
+          command: "npm run build && npm run preview",
+          url: "http://localhost:5174",
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+        },
+        // A second build with a dummy sponsor, for ad-slot.spec.ts.
+        {
+          command: "npx vite build --outDir dist-sponsor && npx vite preview --outDir dist-sponsor --port 5176",
+          env: { VITE_TEST_SPONSOR: "1" },
+          url: "http://localhost:5176",
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+        },
+      ],
 });
