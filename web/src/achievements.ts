@@ -3,7 +3,7 @@
 // Makes accumulated effort visible: 400 analyzed games and 300 solved
 // puzzles should not look the same as 4 and 3. Pure derived state -- each
 // badge is a predicate over stats the other systems already track. The
-// unlocked set is persisted per-viewer (localStorage); checkAchievements
+// earned set is persisted per-viewer (localStorage); checkAchievements
 // returns whichever ids newly flipped so the caller can toast them.
 
 const KEY = "chegga-web:achievements:";
@@ -52,7 +52,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "bot-2000", label: "Giant Killer", description: "Beat the bot at 2000 Elo", test: (s) => s.botBestWinElo >= 2000 },
 ];
 
-function loadUnlocked(user: string): Set<string> {
+function loadEarned(user: string): Set<string> {
   try {
     const raw = localStorage.getItem(KEY + user);
     return new Set(raw ? (JSON.parse(raw) as string[]) : []);
@@ -61,7 +61,7 @@ function loadUnlocked(user: string): Set<string> {
   }
 }
 
-function saveUnlocked(user: string, set: Set<string>): void {
+function saveEarned(user: string, set: Set<string>): void {
   try {
     localStorage.setItem(KEY + user, JSON.stringify([...set]));
   } catch {
@@ -69,21 +69,21 @@ function saveUnlocked(user: string, set: Set<string>): void {
   }
 }
 
-export function getUnlocked(user: string): Set<string> {
-  return loadUnlocked(user);
+export function getEarned(user: string): Set<string> {
+  return loadEarned(user);
 }
 
 /** Evaluates every badge against `stats`, persists any newly-earned ones,
  * and returns the newly-earned ids (empty array = nothing new). */
 export function checkAchievements(user: string, stats: AchievementStats): string[] {
-  const unlocked = loadUnlocked(user);
+  const earned = loadEarned(user);
   const fresh: string[] = [];
   for (const a of ACHIEVEMENTS) {
-    if (!unlocked.has(a.id) && a.test(stats)) {
-      unlocked.add(a.id);
+    if (!earned.has(a.id) && a.test(stats)) {
+      earned.add(a.id);
       fresh.push(a.id);
     }
   }
-  if (fresh.length) saveUnlocked(user, unlocked);
+  if (fresh.length) saveEarned(user, earned);
   return fresh;
 }

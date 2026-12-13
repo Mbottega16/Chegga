@@ -159,7 +159,7 @@ import {
 } from "./today";
 import { renderToday } from "./todayView";
 import { renderRedemptionList, type RedemptionRow } from "./redemptionView";
-import { ACHIEVEMENTS, checkAchievements, getUnlocked, type AchievementStats } from "./achievements";
+import { ACHIEVEMENTS, checkAchievements, getEarned, type AchievementStats } from "./achievements";
 import { recordBotResult, bestWinElo } from "./botStats";
 import { PIECE_SET_OPTIONS, getPieceChoice, setPieceSet, type PieceChoice } from "./pieceSet";
 import { LOOK_CHANGE_EVENT } from "./autoLook";
@@ -2566,7 +2566,7 @@ function startTry(p: Puzzle) {
   tryRewarded = false;
   expandCard("play-section");
   const board = ensurePlayBoard();
-  board.reset(p.sideToMove, p.fenBefore); // the mover is the one to move, so the board comes up unlocked
+  board.reset(p.sideToMove, p.fenBefore); // the mover is the one to move, so the board comes up ready to take a move
   clearOverlayState();
   board3dInstance?.setPosition(board.getFen());
   refreshBoard3DSelection(board);
@@ -5394,23 +5394,23 @@ function gatherAchievementStats(): AchievementStats {
 }
 
 function renderAchievementsSection() {
-  const unlocked = getUnlocked(lcUser());
+  const earned = getEarned(lcUser());
   const grid = ACHIEVEMENTS.map((a) => {
-    const got = unlocked.has(a.id);
+    const got = earned.has(a.id);
     return `<div class="achv${got ? " achv-got" : ""}" title="${a.description}">
       <span class="achv-name">${got ? iconAward : iconLock} ${a.label}</span>
       <span class="achv-desc">${a.description}</span>
     </div>`;
   }).join("");
   achievementsOutput.innerHTML = `
-    <p class="status-line">${unlocked.size} of ${ACHIEVEMENTS.length} earned</p>
+    <p class="status-line">${earned.size} of ${ACHIEVEMENTS.length} earned</p>
     <div class="achv-grid">${grid}</div>`;
-  setLabToolNote("achievements", `${unlocked.size} of ${ACHIEVEMENTS.length} earned`);
+  setLabToolNote("achievements", `${earned.size} of ${ACHIEVEMENTS.length} earned`);
 }
 
 function refreshAchievements() {
   const fresh = checkAchievements(lcUser(), gatherAchievementStats());
-  // Cap the banner run so a first-time rollout (which can unlock a dozen
+  // Cap the banner run so a first-time rollout (which can earn a dozen
   // at once from existing history) doesn't bury the screen -- show the
   // first few, then a single summary line.
   const SHOWN = 4;
@@ -5595,7 +5595,7 @@ function loadVisionPosition() {
   visionAnswered = false;
 
   if (!visionBoard) {
-    // Read-only: this board never unlocks, it's a display only -- the
+    // Read-only: this board never takes a move, it's a display only -- the
     // Yes/No buttons drive the interaction, not clicks on the board.
     visionBoard = new PlayBoard(visionBoardWrap, () => {});
   }
