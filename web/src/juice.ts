@@ -205,16 +205,36 @@ let bannerShowing = false;
 
 /** A slide-in banner, distinct from the plain status toast — for
  * achievements earned. One at a time, placed clear of the controls
- * (polish.css); several earned at once wait their turn. */
+ * (polish.css); several earned at once wait their turn. On a phone it sits
+ * at the top and the page makes room for it (see reserveRoom). */
 export function achievementBanner(title: string, subtitle: string): void {
   bannerQueue.push([title, subtitle]);
   if (!bannerShowing) showNextBanner();
+}
+
+/** On a phone the banner pushes the page down instead of covering it: the
+ * page gets as much top padding as the banner is tall (`--banner-h`, read by
+ * polish.css), so nothing the visitor is reading sits underneath it. */
+const PHONE = "(max-width: 600px)";
+
+function reserveRoom(host: HTMLElement): void {
+  if (!window.matchMedia(PHONE).matches) return;
+  const root = document.documentElement;
+  root.classList.add("has-banner");
+  root.style.setProperty("--banner-h", `${Math.ceil(host.getBoundingClientRect().bottom + 8)}px`);
+}
+
+function releaseRoom(): void {
+  const root = document.documentElement;
+  root.classList.remove("has-banner");
+  root.style.removeProperty("--banner-h");
 }
 
 function showNextBanner(): void {
   const next = bannerQueue.shift();
   if (!next) {
     bannerShowing = false;
+    releaseRoom();
     return;
   }
   bannerShowing = true;
@@ -234,6 +254,7 @@ function showNextBanner(): void {
     title,
   )}</strong><span>${escapeHtml(subtitle)}</span></span>`;
   host.appendChild(el);
+  reserveRoom(host);
   requestAnimationFrame(() => el.classList.add("juice-banner-in"));
   window.setTimeout(() => {
     el.classList.remove("juice-banner-in");
