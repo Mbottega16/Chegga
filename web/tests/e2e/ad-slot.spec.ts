@@ -2,7 +2,10 @@ import { test, expect, type Page } from "@playwright/test";
 
 // The ad space (adSlot.ts, ads.css): the left menu on wide screens, the end of
 // the review on narrow ones. It never covers the board or the menu buttons,
-// and a folded slot holds nothing.
+// and a folded slot holds nothing. These run against the build with a dummy
+// sponsor; no-sponsor.spec.ts checks the real one.
+test.skip(!!process.env.SMOKE_URL, "needs the local build with a test sponsor");
+test.use({ baseURL: "http://localhost:5176" });
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -26,7 +29,7 @@ test("wide screens: the menu slot sits between Get connected and the buttons, cl
   await markConnected(page);
   const body = rail(page).locator(".ad-slot-body");
   await expect(body).toBeVisible();
-  await expect(body).toContainText("Ad space");
+  await expect(body).toContainText("Test sponsor");
   const slot = (await rail(page).boundingBox())!;
   const sync = (await page.locator("#sync-section").boundingBox())!;
   const actions = (await page.locator(".shell-nav .header-actions").boundingBox())!;
@@ -71,7 +74,7 @@ test("folding empties the slot, and the choice is remembered", async ({ page }) 
   await expect(rail(page).locator(".ad-slot-fold")).toHaveAttribute("aria-expanded", "false");
   await expect(rail(page).locator(".ad-slot-body")).toBeEmpty();
   await rail(page).locator(".ad-slot-fold").click();
-  await expect(rail(page).locator(".ad-slot-body")).toContainText("Ad space");
+  await expect(rail(page).locator(".ad-slot-body")).toContainText("Test sponsor");
 });
 
 test("narrow screens: the slot comes at the end of the review, not in the menu", async ({ page }) => {
@@ -83,7 +86,7 @@ test("narrow screens: the slot comes at the end of the review, not in the menu",
   await expect(page.locator("#review-panel")).toBeVisible({ timeout: 60000 });
   const slot = page.locator(".ad-slot-panel");
   await slot.scrollIntoViewIfNeeded();
-  await expect(slot.locator(".ad-slot-body")).toContainText("Ad space");
+  await expect(slot.locator(".ad-slot-body")).toContainText("Test sponsor");
   await expect(rail(page)).toBeHidden();
   await expect(page.locator(".ad-slot-dock")).toBeHidden();
   // Below the review's own controls, never between the board and them.
@@ -116,7 +119,7 @@ test("wide screens: a second slot is pinned at the foot of the right panel, alwa
     // On the Games tab, with no review open.
     await expect(dock).toBeVisible();
     await expect(dock.locator(".ad-slot-label")).toHaveText("Sponsored");
-    await expect(dock.locator(".ad-slot-body")).toContainText("Ad space");
+    await expect(dock.locator(".ad-slot-body")).toContainText("Test sponsor");
     expect((await dock.locator(".ad-slot-body").boundingBox())!.height).toBeGreaterThanOrEqual(100);
     await inView();
     // With a review open, scrolled to the end of the panel: the dock has not moved, and the panel above it is not covered.
@@ -137,7 +140,7 @@ test("wide screens: a second slot is pinned at the foot of the right panel, alwa
     await expect(dock.locator(".ad-slot-body")).toBeEmpty();
     await expect(rail(page).locator(".ad-slot-body")).toBeEmpty();
     await dock.locator(".ad-slot-fold").click();
-    await expect(dock.locator(".ad-slot-body")).toContainText("Ad space");
+    await expect(dock.locator(".ad-slot-body")).toContainText("Test sponsor");
   }
 });
 

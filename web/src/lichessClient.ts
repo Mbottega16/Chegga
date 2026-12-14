@@ -11,6 +11,7 @@
 // make a single request, so neither needs a queue.
 
 import { calculateBackoffWithJitter } from "./backoff";
+import { UserError } from "./errorLog";
 
 export { calculateBackoffWithJitter };
 
@@ -37,7 +38,7 @@ export interface LichessRawGame {
   pgn?: string;
 }
 
-export class LichessHttpError extends Error {
+export class LichessHttpError extends UserError {
   status: number;
 
   constructor(status: number, message: string) {

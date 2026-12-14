@@ -8,6 +8,7 @@
 // The data file is web/playtest/games-backup.json.gz (gitignored). Rebuild it
 // with: node scripts/fetch-playtest-games.mjs <chess.com username>
 
+import { UserError } from "./errorLog";
 import { importAllData, openDb, type ExportedData } from "./db";
 import { TUTORIAL_KEY } from "./firstRun";
 import { holdSplash } from "./splash";
@@ -18,7 +19,7 @@ declare const __PLAYTEST__: boolean;
  * unzips it), others send the raw bytes, so check for the gzip magic number. */
 async function readBackup(url: string): Promise<ExportedData> {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Couldn't load the playtest games (${res.status}).`);
+  if (!res.ok) throw new UserError(`Couldn't load the playtest games (${res.status}).`);
   const bytes = new Uint8Array(await res.arrayBuffer());
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(bytes));
   const unzipped = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));

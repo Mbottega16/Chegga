@@ -10,6 +10,7 @@
 // Every failure a visitor can cause (a misspelled name, an empty account, a
 // rate limit) is thrown as a SiteSyncError whose message is written for them.
 
+import { UserError } from "./errorLog";
 import { LOOK_CHANGE_EVENT } from "./autoLook";
 import { ChessComClient, ChessComHttpError } from "./chessComClient";
 import { quickSyncRecentGames } from "./syncService";
@@ -23,7 +24,7 @@ export const SITE_NAMES: Record<Site, string> = { chesscom: "Chess.com", lichess
 
 const LAST_SITE_KEY = "chegga-web:last-site";
 
-export class SiteSyncError extends Error {}
+export class SiteSyncError extends UserError {}
 
 export interface SiteSyncResult {
   gamesAdded: number;

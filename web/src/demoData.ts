@@ -16,6 +16,7 @@
 // localStorage key that names them, leaving a real account's data untouched
 // if the visitor had already synced one.
 
+import { UserError } from "./errorLog";
 import { importAllData, type ExportedData } from "./db";
 
 export const DEMO_USERNAME = "chegga-demo";
@@ -44,7 +45,7 @@ function setDemoFlag(active: boolean): void {
  * path. Safe to call twice — `importAllData` upserts by key. */
 export async function loadDemoData(db: IDBDatabase): Promise<{ games: number; moveAnalysis: number }> {
   const res = await fetch(BUNDLE_URL);
-  if (!res.ok) throw new Error(`Couldn't load the demo data (${res.status}).`);
+  if (!res.ok) throw new UserError(`Couldn't load the demo data (${res.status}).`);
   const data = (await res.json()) as ExportedData;
   const result = await importAllData(db, data);
   setDemoFlag(true);

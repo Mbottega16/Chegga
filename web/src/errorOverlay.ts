@@ -1,12 +1,12 @@
-// Chegga Web — on-page error overlay
+// Chegga Web — unhandled errors.
 //
-// VS Code's Simple Browser doesn't expose dev tools at all (by design),
-// so "check the console" isn't an option there. This installs global
-// `error`/`unhandledrejection` listeners that render the actual error
-// text directly on the page instead -- readable and copyable without
-// dev tools in any browser, restricted or not. Imported first, before
-// anything else in main.ts, specifically so it's listening before any
-// other module's top-level code has a chance to throw.
+// In production a visitor gets one calm line with no internals (errorLog.ts
+// keeps the detail). On the dev server, and in the VS Code Simple Browser
+// build, which has no dev tools at all (by design), the full error text is
+// drawn on the page instead. Imported early in main.ts so it is listening
+// before the app's own code runs.
+
+import { CALM_MESSAGE, SHOW_ERROR_DETAILS, recordError } from "./errorLog";
 
 let overlayEl: HTMLDivElement | null = null;
 
@@ -47,13 +47,45 @@ function reportError(label: string, detail: string): void {
   el.appendChild(line);
 }
 
+/** Browser noise that breaks nothing a visitor can see: logged, not announced. */
+const BENIGN = /^ResizeObserver loop|^Script error\.?$/;
+
+function noteButton(label: string, onClick: () => void): HTMLButtonElement {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.textContent = label;
+  btn.addEventListener("click", onClick);
+  return btn;
+}
+
+/** One line, once, however many errors follow (style.css, .app-error-note). */
+function showCalmNote(): void {
+  if (document.getElementById("chegga-error-note")) return;
+  const note = document.createElement("div");
+  note.id = "chegga-error-note";
+  note.className = "app-error-note";
+  note.setAttribute("role", "alert");
+  const text = document.createElement("span");
+  text.textContent = CALM_MESSAGE;
+  const dismiss = noteButton("Dismiss", () => note.remove());
+  dismiss.className = "btn-quiet";
+  note.append(text, noteButton("Reload", () => location.reload()), dismiss);
+  (document.body ?? document.documentElement).appendChild(note);
+}
+
+function handle(kind: string, label: string, summary: string, stack: string | undefined): void {
+  recordError(kind, stack ? `${summary}\n${stack}` : summary);
+  if (SHOW_ERROR_DETAILS) reportError(label, summary.includes("\n") || !stack ? summary : `${summary}\n${stack}`);
+  else if (!BENIGN.test(summary.split(" (")[0])) showCalmNote();
+}
+
 export function installErrorOverlay(): void {
   window.addEventListener("error", (e) => {
-    reportError("Error", `${e.message} (${e.filename ?? "?"}:${e.lineno ?? "?"}:${e.colno ?? "?"})`);
+    handle("error", "Error", `${e.message} (${e.filename || "?"}:${e.lineno ?? "?"}:${e.colno ?? "?"})`, e.error?.stack);
   });
   window.addEventListener("unhandledrejection", (e) => {
     const reason = e.reason;
-    const detail = reason instanceof Error ? `${reason.message}\n${reason.stack ?? ""}` : String(reason);
-    reportError("Unhandled promise rejection", detail);
+    const isError = reason instanceof Error;
+    handle("rejection", "Unhandled promise rejection", isError ? reason.message : String(reason), isError ? reason.stack : undefined);
   });
 }

@@ -8,6 +8,7 @@
 //
 // No coachingReport store in v1 — coaching stays parked (see context.md).
 
+import { UserError } from "./errorLog";
 import type { Puzzle } from "./puzzleTrainer";
 
 const DB_NAME = "chegga-web";
@@ -40,7 +41,7 @@ export function openDb(): Promise<IDBDatabase> {
 
     const timeout = setTimeout(() => {
       reject(
-        new Error(
+        new UserError(
           "Database open timed out -- likely blocked by another open tab of this site. Close other tabs/windows with this site open and reload.",
         ),
       );
@@ -49,7 +50,7 @@ export function openDb(): Promise<IDBDatabase> {
     request.onblocked = () => {
       clearTimeout(timeout);
       reject(
-        new Error(
+        new UserError(
           "Database upgrade blocked by another open tab of this site. Close other tabs/windows with this site open and reload.",
         ),
       );
@@ -581,7 +582,7 @@ export async function importAllData(
   savedPuzzles: number;
 }> {
   if (![1, 2, 3, 4].includes(data.formatVersion)) {
-    throw new Error(`Unsupported export format version: ${(data as any).formatVersion}`);
+    throw new UserError(`Unsupported export format version: ${(data as any).formatVersion}`);
   }
   const snapshots = data.skillSnapshots ?? [];
   const rivalSnaps = data.rivalSnapshots ?? [];

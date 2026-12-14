@@ -9,9 +9,9 @@
  * Either can be folded. A folded slot holds nothing, so a future ad script is
  * never loaded into a hidden box (Google's ad rules count that as invalid).
  *
- * Today it shows a sponsor if SPONSOR is filled in, and a quiet "Ad space"
- * placeholder otherwise. No third-party script is loaded: the sponsor's picture
- * must be a file under web/public/sponsors/. */
+ * With no SPONSOR there is no slot at all: no box, no label, no reserved room.
+ * No third-party script is loaded: the sponsor's picture must be a file under
+ * web/public/sponsors/. */
 
 import { esc } from "./labFormat";
 import { iconChevron } from "./icons";
@@ -27,8 +27,11 @@ export interface Sponsor {
   line?: string;
 }
 
-/** Fill this in to show a sponsor; null shows the placeholder. */
-export const SPONSOR: Sponsor | null = null;
+/** Fill in the last value to show a sponsor; null renders no slot.
+ * VITE_TEST_SPONSOR is set only by the browser tests (playwright.config.ts). */
+export const SPONSOR: Sponsor | null = import.meta.env.VITE_TEST_SPONSOR
+  ? { name: "Test sponsor", href: "https://example.com/", line: "Shown only in the test build" }
+  : null;
 
 export type AdPlacement = "rail" | "dock" | "panel";
 
@@ -44,9 +47,7 @@ export function isUsableSponsor(s: Sponsor | null | undefined): s is Sponsor {
 
 /** What goes inside an open slot. */
 export function adBodyMarkup(sponsor: Sponsor | null): string {
-  if (!isUsableSponsor(sponsor)) {
-    return `<div class="ad-slot-empty"><span class="ad-slot-empty-title">Ad space</span><span class="ad-slot-empty-note">Open for a sponsor</span></div>`;
-  }
+  if (!isUsableSponsor(sponsor)) return "";
   const img = sponsor.image
     ? `<img class="ad-slot-img" src="${esc(sponsor.image)}" alt="${esc(sponsor.name)}" loading="lazy" decoding="async">`
     : "";
@@ -54,8 +55,9 @@ export function adBodyMarkup(sponsor: Sponsor | null): string {
   return `<a class="ad-slot-link" href="${esc(sponsor.href)}" target="_blank" rel="sponsored noopener noreferrer">${img}<span class="ad-slot-name">${esc(sponsor.name)}</span>${line}</a>`;
 }
 
-/** The slot's frame: a label, a fold button and the body. */
-export function adSlotMarkup(placement: AdPlacement): string {
+/** The slot's frame: a label, a fold button and the body. Nothing without a sponsor. */
+export function adSlotMarkup(placement: AdPlacement, sponsor: Sponsor | null = SPONSOR): string {
+  if (!isUsableSponsor(sponsor)) return "";
   const bodyId = `ad-slot-${placement}-body`;
   return `<aside class="ad-slot ad-slot-${placement}" data-ad-slot="${placement}" aria-label="Sponsored">
   <div class="ad-slot-head">
