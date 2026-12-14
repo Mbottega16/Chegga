@@ -67,7 +67,9 @@ function showCalmNote(): void {
   note.setAttribute("role", "alert");
   const text = document.createElement("span");
   text.textContent = CALM_MESSAGE;
-  note.append(text, noteButton("Reload", () => location.reload()), noteButton("Dismiss", () => note.remove()));
+  const dismiss = noteButton("Dismiss", () => note.remove());
+  dismiss.className = "btn-quiet";
+  note.append(text, noteButton("Reload", () => location.reload()), dismiss);
   (document.body ?? document.documentElement).appendChild(note);
 }
 

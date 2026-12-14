@@ -2733,6 +2733,10 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
   font-size: var(--fs-sm);
 }
 .app-error-note button { min-height: 44px; }
+@media (max-width: 600px) {
+  .app-error-note { justify-content: flex-start; }
+  .app-error-note span { flex-basis: 100%; }
+}
 
 /* ── Designed empty / pre-data states (redesign note #5) ─────────────────
    Shown by emptyStates.ts wherever a data-dependent card used to be
