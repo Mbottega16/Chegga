@@ -4,8 +4,10 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const SRC = new URL("../../src/", import.meta.url).pathname;
+// fileURLToPath, not .pathname: on Windows .pathname is "/C:/..." and breaks readdirSync.
+const SRC = fileURLToPath(new URL("../../src/", import.meta.url));
 const files = readdirSync(SRC);
 const read = (f: string) => readFileSync(join(SRC, f), "utf8");
 const css = files.filter((f) => f.endsWith(".css")).map(read).join("\n");

@@ -129,6 +129,15 @@ describe("the named fortnight", () => {
     localStorage.setItem("chegga-web:focus:u", JSON.stringify({ motifId: "positional", startDate: "2026-12-01" }));
     expect(getFocus("u")).toBeNull();
   });
+
+  it("ignores a record with a damaged start date instead of showing Day NaN", () => {
+    for (const startDate of ["garbage", "", "2026-13-45", "12/01/2026", "2026-12-01T00:00"]) {
+      localStorage.setItem("chegga-web:focus:u", JSON.stringify({ motifId: "fork", startDate }));
+      expect(getFocus("u"), startDate).toBeNull();
+    }
+    localStorage.setItem("chegga-web:focus:u", JSON.stringify({ motifId: "fork", startDate: "2026-12-01" }));
+    expect(getFocus("u")).toEqual({ motifId: "fork", startDate: "2026-12-01" });
+  });
 });
 
 describe("Today follows the focus", () => {
@@ -199,13 +208,13 @@ describe("renderToday with fortnight focus", () => {
         since: { games: 3, moves: 90, mistakes: 2 },
         before: { games: 10, moves: 300, mistakes: 12 },
         verdict: "not_enough",
-        text: "Not enough games yet: 3 of 8 played since you started.",
+        text: "Not enough games yet: 3 of 8 analyzed since you started.",
       },
       hasAnalyzedGames: true,
     });
     expect(html).toContain("Fortnight focus: Allowed a fork");
     expect(html).toContain("Day 3 of 14");
-    expect(html).toContain("Not enough games yet: 3 of 8 played since you started.");
+    expect(html).toContain("Not enough games yet: 3 of 8 analyzed since you started.");
     expect(html).toContain("data-focus-select");
     expect(html).toContain("data-focus-drop");
     expect(html).toContain("data-open-trends");

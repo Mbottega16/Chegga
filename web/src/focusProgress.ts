@@ -67,7 +67,7 @@ export function computeFocusProgress(focus: FocusRecord, games: GameRecord[], ow
       since,
       before,
       verdict: "not_enough",
-      text: `Not enough games yet: ${since.games} of ${FOCUS_MIN_GAMES} played since you started.`,
+      text: `Not enough games yet: ${since.games} of ${FOCUS_MIN_GAMES} analyzed since you started.`,
     };
   }
   if (before.rate === undefined) {
@@ -76,12 +76,12 @@ export function computeFocusProgress(focus: FocusRecord, games: GameRecord[], ow
       since,
       before,
       verdict: "not_enough",
-      text: `Not enough earlier games to compare: ${before.games} of ${FOCUS_MIN_GAMES} before you started (${since.games} since).`,
+      text: `Not enough earlier games to compare: ${before.games} of ${FOCUS_MIN_GAMES} analyzed before you started (${since.games} since).`,
     };
   }
   const diff = since.rate - before.rate;
   const verdict: FocusVerdict = Math.abs(diff) < SAME_WITHIN ? "same" : diff < 0 ? "lower" : "higher";
-  const counts = `${since.games} games since you started, ${before.games} before`;
+  const counts = `${since.games} analyzed games since you started, ${before.games} before`;
   const head =
     verdict === "same"
       ? `About the same: ${fmt(before.rate)} before, ${fmt(since.rate)} since, per 100 of your moves`

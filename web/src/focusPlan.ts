@@ -131,6 +131,8 @@ export function getFocus(user: string): FocusRecord | null {
     if (!raw) return null;
     const rec = JSON.parse(raw) as Partial<FocusRecord>;
     if (typeof rec.motifId !== "string" || typeof rec.startDate !== "string") return null;
+    // A damaged date would make the day count NaN ("Day NaN of 14").
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rec.startDate) || Number.isNaN(new Date(rec.startDate + "T00:00:00").getTime())) return null;
     return FOCUS_MOTIFS.some((m) => m.id === rec.motifId) ? { motifId: rec.motifId, startDate: rec.startDate } : null;
   } catch {
     return null;

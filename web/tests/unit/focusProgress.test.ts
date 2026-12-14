@@ -43,7 +43,7 @@ describe("computeFocusProgress", () => {
     expect(FOCUS_MIN_GAMES).toBe(8);
     expect(p7.verdict).toBe("not_enough");
     expect(p7.since.rate).toBeUndefined();
-    expect(p7.text).toBe("Not enough games yet: 7 of 8 played since you started.");
+    expect(p7.text).toBe("Not enough games yet: 7 of 8 analyzed since you started.");
 
     const eight = join(before, many(8, 2, 1));
     const p8 = computeFocusProgress(focus, eight.games, eight.moves);
@@ -56,7 +56,7 @@ describe("computeFocusProgress", () => {
     const p = computeFocusProgress(focus, set.games, set.moves);
     expect(p.verdict).toBe("not_enough");
     expect(p.before.rate).toBeUndefined();
-    expect(p.text).toBe("Not enough earlier games to compare: 5 of 8 before you started (9 since).");
+    expect(p.text).toBe("Not enough earlier games to compare: 5 of 8 analyzed before you started (9 since).");
   });
 
   it("rate is the focus mistakes per 100 of your moves, split by the start date", () => {
@@ -67,7 +67,7 @@ describe("computeFocusProgress", () => {
     expect(p.before.rate).toBeCloseTo(8);
     expect(p.since.rate).toBeCloseTo(2);
     expect(p.verdict).toBe("lower");
-    expect(p.text).toBe("Down from 8.0 to 2.0 per 100 of your moves (8 games since you started, 8 before). A small sample: it can be chance.");
+    expect(p.text).toBe("Down from 8.0 to 2.0 per 100 of your moves (8 analyzed games since you started, 8 before). A small sample: it can be chance.");
   });
 
   it("says up, and about the same inside the margin", () => {
@@ -104,6 +104,6 @@ describe("computeFocusProgress", () => {
   it("no games at all reads as not enough, not as zero", () => {
     const p = computeFocusProgress(focus, [], []);
     expect(p.verdict).toBe("not_enough");
-    expect(p.text).toBe("Not enough games yet: 0 of 8 played since you started.");
+    expect(p.text).toBe("Not enough games yet: 0 of 8 analyzed since you started.");
   });
 });
