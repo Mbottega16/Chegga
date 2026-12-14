@@ -468,21 +468,28 @@ body {
 @media (max-width: 820px) {
   .tutorial {
     --tut-sq: min(10.6vw, 46px);
+    align-items: flex-start;
+    padding: 12px;
   }
   .tutorial-panel {
-    padding: 12px 12px 28px;
+    margin: 0 auto;
+    padding: 0 0 28px;
     gap: 12px;
   }
   .tutorial-body {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
   }
   .tutorial-dots {
     display: none; /* the title already says where you are; the room goes to Skip */
   }
+  .tutorial-stage,
+  .tutorial-guide {
+    padding: 16px;
+  }
   .tutorial-bubble {
     min-height: 0;
-    padding: 12px 16px;
+    padding: 0 0 12px;
   }
   .tutorial-primary,
   .tutorial-input {

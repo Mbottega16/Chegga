@@ -29,6 +29,16 @@
 #studio-grid .shell-nav .brand-badge {
   display: none;
 }
+.brand-home-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.brand-home-link:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
 #studio-grid #studio-nav-panel {
   display: flex;
   flex-direction: column;
@@ -430,6 +440,10 @@
     justify-self: center;
     align-self: center;
     margin: 12px 0;
+  }
+  #studio-grid .board-row:has(.review-eval-bar-host:not(:empty):not([hidden])) {
+    padding-right: 36px;
+    box-sizing: border-box;
   }
   #studio-grid > .studio-right-column {
     grid-column: 3;

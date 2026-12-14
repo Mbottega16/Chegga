@@ -10,8 +10,8 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "public/piece/chegga"
 COLOURS = {
-    "w": {"fill": "#f2efe8", "line": "#18181a"},
-    "b": {"fill": "#232325", "line": "#e3a857"},
+    "w": {"fill": "#ede8de", "hi": "#ffffff", "shadow": "#c7bfb0", "line": "#18181a"},
+    "b": {"fill": "#27272b", "hi": "#4b4b54", "shadow": "#131316", "line": "#e3a857"},
 }
 
 BASE = '<rect x="10.5" y="34" width="24" height="5" rx="2"/>'
@@ -65,13 +65,45 @@ SHAPES = {
 }
 
 
+def silhouette_only(shape_html: str) -> str:
+    """Keep only filled silhouette primitives for clipping/masking (drop detail lines and eyes)."""
+    lines = []
+    for line in shape_html.strip().splitlines():
+        if 'fill="none"' in line or 'data-dot="1"' in line:
+            continue
+        lines.append(line.strip())
+    return "".join(lines) + BASE
+
+
 def piece(colour: str, kind: str) -> str:
     c = COLOURS[colour]
-    body = SHAPES[kind].strip().replace('data-dot="1"', f'fill="{c["line"]}" stroke="none"')
+    pid = f"{colour}{kind}"
+    sil = silhouette_only(SHAPES[kind])
+    stroke_body = SHAPES[kind].strip().replace('data-dot="1"', f'fill="{c["line"]}" stroke="none"')
+    # Consistent top-left lighting across the entire set:
+    # 1) base tone across the exact silhouette
+    # 2) soft ambient shadow on the right/lower half + crisp bottom-right form shadow
+    # 3) top-left highlight crescent
+    # 4) original crisp outline & detail strokes on top
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45">'
-        f'<g fill="{c["fill"]}" stroke="{c["line"]}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'
-        f"{body}{BASE}</g></svg>\n"
+        f'<defs>'
+        f'<clipPath id="cp-{pid}">{sil}</clipPath>'
+        f'<mask id="sh-{pid}"><rect width="45" height="45" fill="#fff"/>'
+        f'<g transform="translate(-2.4,-1.6)" fill="#000">{sil}</g></mask>'
+        f'<mask id="sh2-{pid}"><rect width="45" height="45" fill="#fff"/>'
+        f'<g transform="translate(-5.2,-2.6)" fill="#000">{sil}</g></mask>'
+        f'<mask id="hi-{pid}"><rect width="45" height="45" fill="#fff"/>'
+        f'<g transform="translate(2.0,1.5)" fill="#000">{sil}</g></mask>'
+        f'</defs>'
+        f'<g fill="{c["fill"]}" stroke="none">{sil}</g>'
+        f'<g clip-path="url(#cp-{pid})">'
+        f'<rect width="45" height="45" fill="{c["shadow"]}" opacity="0.45" mask="url(#sh2-{pid})"/>'
+        f'<rect width="45" height="45" fill="{c["shadow"]}" mask="url(#sh-{pid})"/>'
+        f'<rect width="45" height="45" fill="{c["hi"]}" mask="url(#hi-{pid})"/>'
+        f'</g>'
+        f'<g fill="none" stroke="{c["line"]}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'
+        f'{stroke_body}{BASE}</g></svg>\n'
     )
 
 

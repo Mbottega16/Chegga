@@ -35,6 +35,7 @@ import "./ads.css"; // the ad space (adSlot.ts)
 import "./polish.css"; // loaded last: the 2026-11-27 polish pass (web/DESIGN.md)
 import { pawnsText } from "./labFormat";
 import {
+  iconHome,
   iconStage,
   iconConnect,
   iconGames,
@@ -426,13 +427,13 @@ app.innerHTML = `
     <div class="studio-workspace-grid" id="studio-grid" data-view="board">
       <div class="studio-left-column shell-nav">
     <header class="header">
-      <div class="brand">
-        <img class="brand-mark" src="/logo.png" width="34" height="34" alt="" draggable="false" />
+      <a href="#home" class="brand brand-home-link" id="brand-home-link" aria-label="Chegga — Home">
+        <img class="brand-mark" src="/logo.svg" width="34" height="34" alt="" draggable="false" />
         <div class="brand-title-group">
           <h1><span class="brand-wordmark">Chegga</span></h1>
           <span class="brand-badge">CHESS STUDIO</span>
         </div>
-      </div>
+      </a>
     </header>
       <section class="card studio-sync-card" id="sync-section" data-tier="primary" data-non-collapsible="true">
         <div class="sync-card-header">
@@ -477,7 +478,10 @@ app.innerHTML = `
             </h2>
           </div>
           <div class="studio-nav-list" id="studio-nav-list">
-            <a href="#picker-section" class="studio-nav-link active">
+            <a href="#home" class="studio-nav-link active" id="nav-home-link" aria-current="location">
+              <span class="nav-icon">${iconHome}</span><span class="nav-text">Home</span>
+            </a>
+            <a href="#picker-section" class="studio-nav-link">
               <span class="nav-icon">${iconGames}</span><span class="nav-text">Previously Played Games</span>
             </a>
             <a href="#today-section" class="studio-nav-link">
@@ -1107,7 +1111,12 @@ app.innerHTML = `
 `;
 
 setupCollapsibleCards();
-setupStudioMenu();
+setupStudioMenu({
+  onHome: () => {
+    exitReview();
+    endTry();
+  },
+});
 setupAdSlots();
 document.querySelector("#review-eval-bar-host")!.innerHTML = renderLiveEvalBar("white");
 setupMobileTaglines();
@@ -1692,7 +1701,7 @@ let reviewShowBefore = false;
 let reviewPreviewUci: string | null = null; // a candidate the viewer tapped in the list
 let reviewCandidates: Candidate[] = [];
 let candidateRequestId = 0;
-const CANDIDATE_DEBOUNCE_MS = 250; // don't start a search for a position the viewer is only skimming past
+const CANDIDATE_DEBOUNCE_MS = 40; // fast response while still skipping rapid skim clicks
 
 /** The review's buttons are icons at rest. Their words live in the hover tip
  * and the accessible name, so a label change never wipes the icon. */
@@ -5991,6 +6000,11 @@ async function computeStrengthForGame(chessComUuid: string) {
 // games, and start analyzing a first batch in the background.
 
 async function onTutorialDone(result: TutorialResult) {
+  if (!playBoard) {
+    const initBoard = ensurePlayBoard();
+    initBoard.reset("white");
+  }
+  showBoard();
   window.scrollTo({ top: 0 });
   if (!result.username || !result.site) return;
 
@@ -6043,11 +6057,12 @@ async function onTutorialDone(result: TutorialResult) {
   await runAnalyzeFirstThenBackground(QUICK_SYNC_ANALYZE_COUNT);
 }
 
-if (showTutorialThisLoad) {
-  startTutorial((result) => void onTutorialDone(result));
-} else if (!playBoard) {
+if (!playBoard) {
   const initBoard = ensurePlayBoard();
   initBoard.reset("white");
+}
+if (showTutorialThisLoad) {
+  startTutorial((result) => void onTutorialDone(result));
 }
 document.querySelector("#replay-tutorial")?.addEventListener("click", (e) => {
   e.preventDefault();
@@ -6055,6 +6070,9 @@ document.querySelector("#replay-tutorial")?.addEventListener("click", (e) => {
 });
 
 // Deployed via Vercel, connected to GitHub for auto-deploy (2026-08-26).
+
+// Lazy pre-warm of Stockfish worker after initial paint so heatmap/live analysis answers under 500ms.
+window.setTimeout(() => void getAnalysisEngine().catch(() => {}), 150);
 
 // Playtest build only: seed the exported games, then reload once so the pickers see them.
 // The default build compiles this to nothing (see playtestSeed.ts).

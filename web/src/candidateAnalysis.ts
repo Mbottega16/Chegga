@@ -17,8 +17,8 @@ import { EXAMPLE_MOMENT } from "./tutorialExample";
 // A heatmap needs the leading moves, not all thirty. 10 lines at this
 // budget reach a depth where the ranking is stable enough to shade.
 const MAX_CANDIDATES = 10;
-const CANDIDATE_DEPTH = 13;
-const CANDIDATE_MOVETIME_MS = 1600;
+const CANDIDATE_DEPTH = 10;
+const CANDIDATE_MOVETIME_MS = 260;
 
 const cache = new Map<string, AnalysisLine[]>();
 cache.set(EXAMPLE_MOMENT.fenBefore, EXAMPLE_CANDIDATE_LINES);

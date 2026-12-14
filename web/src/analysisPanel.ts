@@ -40,7 +40,7 @@ export async function analyzePosition(fen: string, sideToMove: "white" | "black"
   const engine = await getEngine();
   // Full strength, no UCI_LimitStrength -- this is "what's actually best
   // here," not "what would a 900-rated bot play."
-  const lines = await engine.analyse(fen, { depth: 14, multipv: 3, movetimeMs: 400 });
+  const lines = await engine.analyse(fen, { depth: 12, multipv: 3, movetimeMs: 220 });
   const best = lines[0];
 
   const toWhiteRelative = (line?: AnalysisLine) => {

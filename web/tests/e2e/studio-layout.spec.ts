@@ -22,14 +22,48 @@ const openMenu = async (page: Page) => {
 const menuLink = (page: Page, name: string) => page.locator("#studio-nav-list").getByText(name, { exact: true });
 
 test.describe("menu and side panel", () => {
-  test("every menu entry shows its name, with Customize and Feedback after Get connected", async ({ page }) => {
+  test("every menu entry shows its name, with Home first and Customize/Feedback after Get connected", async ({ page }) => {
     await page.goto("/");
     await openMenu(page);
     const names = await page.locator("#studio-nav-list .nav-text").allTextContents();
-    expect(names).toHaveLength(7);
-    expect(names.slice(3, 6)).toEqual(["Get connected", "Customize", "Feedback"]);
+    expect(names).toHaveLength(8);
+    expect(names[0]).toBe("Home");
+    expect(names.slice(4, 7)).toEqual(["Get connected", "Customize", "Feedback"]);
     for (const name of names) await expect(menuLink(page, name)).toBeVisible(); // not only on hover
     await expect(page.locator("#orientation-switcher")).toHaveCount(0);
+  });
+
+  test("Home button, logo, and title return to the main view from every screen", async ({ page }) => {
+    await page.goto("/");
+    const expectHome = async () => {
+      await expect(page.locator("#studio-grid")).toHaveAttribute("data-view", "board");
+      await expect(page.locator("#tab-games")).toHaveAttribute("aria-selected", "true");
+      await expect(page.locator("#play-board-wrap .play-board")).toBeVisible();
+      await expect(page.locator("#nav-home-link")).toHaveClass(/active/);
+    };
+
+    // From Daily Training via Home button
+    await openMenu(page);
+    await menuLink(page, "Daily Training Sets").click();
+    await expect(page.locator("#today-section")).toBeVisible();
+    await openMenu(page);
+    await menuLink(page, "Home").click();
+    await expectHome();
+
+    // From open Lab tool via logo image click
+    await openMenu(page);
+    await menuLink(page, "Studio Lab").click();
+    await page.locator('.lab-tile[data-tool="themed"]').click();
+    await expect(page.locator("#lichess-puzzle-section")).toBeVisible();
+    await page.locator("#brand-home-link .brand-mark").click();
+    await expectHome();
+
+    // From Play vs. Bot (Analysis tab) via title wordmark click
+    await openMenu(page);
+    await menuLink(page, "Play vs. Bot").click();
+    await expect(page.locator("#panel-analysis")).toBeVisible();
+    await page.locator("#brand-home-link .brand-wordmark").click();
+    await expectHome();
   });
 
   test("the Customize entry opens the appearance controls and closes again", async ({ page }) => {

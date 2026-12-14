@@ -26,9 +26,6 @@ function escapeAttr(text: string): string {
   return text.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]!);
 }
 
-/** Tiers worth a marker on the chart: the moves that changed the game. */
-const CHART_MARKED_TIERS = new Set(["brilliant", "inaccuracy", "mistake", "miss", "blunder"]);
-
 /** Chart x (0-100) past which a phase name reads leftward from its line. */
 const PHASE_LABEL_FLIP_AT = 70;
 /** The least chart width (0-100) one phase name needs: "Middlegame" fills
@@ -107,16 +104,6 @@ export function renderEvalGraph(review: ReviewGame, currentIndex: number): strin
     .join("");
   const phaseStrip = phaseLabels ? `<div class="eval-phase-strip">${phaseLabels}</div>` : "";
 
-  const dots = review.steps
-    .map((step, i) => {
-      const tier = step.tier ?? step.classification;
-      if (!tier || !CHART_MARKED_TIERS.has(tier)) return "";
-      const color = getClassColor(tier);
-      const label = `${moveLabel(step)}: ${step.isHuman ? "your" : "opponent's"} ${REVIEW_QUALITY_LABELS[tier] ?? tier}`;
-      return `<button type="button" class="eval-graph-node ${step.isHuman ? "eval-node-mine" : "eval-node-theirs"}" data-review-index="${i}" data-tier="${tier}" style="left:${x(i + 1).toFixed(2)}%;top:${((y(wins[i + 1]) / 40) * 100).toFixed(2)}%;--node-color:${color}" title="${escapeAttr(label)}" aria-label="${escapeAttr(label)}"></button>`;
-    })
-    .join("");
-
   let cursorSvg = "";
   let cursorTag = "";
   const curPos = Math.max(0, Math.min(n, currentIndex + 1));
@@ -126,7 +113,7 @@ export function renderEvalGraph(review: ReviewGame, currentIndex: number): strin
     const w = wins[curPos];
     const pct = Math.round(w >= 50 ? w : 100 - w);
     const who = Math.abs(w - 50) < 2 ? "Level" : `${w >= 50 ? "White" : "Black"} ${pct}%`;
-    cursorTag = `<span class="eval-graph-cursor-dot" style="left:${cx.toFixed(2)}%;top:${((y(w) / 40) * 100).toFixed(2)}%"></span><span class="eval-graph-tag${cx > CURSOR_TAG_FLIP_AT ? " eval-graph-tag-left" : ""}" style="left:${cx.toFixed(2)}%">${who}</span>`;
+    cursorTag = `<span class="eval-graph-tag${cx > CURSOR_TAG_FLIP_AT ? " eval-graph-tag-left" : ""}" style="left:${cx.toFixed(2)}%">${who}</span>`;
   }
 
   return `
@@ -145,7 +132,6 @@ export function renderEvalGraph(review: ReviewGame, currentIndex: number): strin
           <path d="${line}" class="eval-line" vector-effect="non-scaling-stroke"/>
           ${cursorSvg}
         </svg>
-        ${dots}
         ${cursorTag}
       </div>
       ${phaseStrip}
@@ -210,7 +196,7 @@ export function renderHeatmapLegend(tiers: string[]): string {
   const keys = tiers
     .map((t) => `<span class="hm-key" data-tier="${t}" style="--hm:${getClassColor(t)}"><i aria-hidden="true">${getClassGlyph(t)}</i>${MOVE_QUALITY_TITLES[t] ?? t}</span>`)
     .join("");
-  return `${keys}<span class="hm-hint">Thicker arrows are stronger moves, and each number is the pawns it gives up. Tap a shaded square for its line. The dashed edge marks the move played.</span>`;
+  return `${keys}<span class="hm-hint">Arrows mark candidate moves and the best move pulses; each number is the pawns it gives up. Tap a shaded square for its line. The dashed edge marks the move played.</span>`;
 }
 
 /** How a candidate compares with the best move, in words. */
