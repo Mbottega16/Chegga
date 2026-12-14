@@ -19,6 +19,13 @@ This repo is public, so private planning notes stay in the owner's vault, not he
 
 ---
 
+## 2026-12-09 (follow-up) — Anti-slop audit, Dec 13 merges, and audit-fixes prep
+*Mac · Claude / Gemini · commits up to `c3f75ad`*
+- **Changed:** `insights-accuracy-2026-12-09` merged and pushed; Dec 13 merges (`anti-slop-2026-12-09`, `heatmap-build-2026-12-09`, `css-variables-banner-2026-12-09`, `player-program-2026-12-09`, and `audit-fixes-2026-12-13` off `c3f75ad`) completed.
+- **Why:** Land the heatmap UI, fix undefined CSS variables/phone achievement banner, add player-program Trends/Today views, and resolve pre-launch audit issues.
+- **Verified:** Vitest 488 -> 566 passing; Playwright & WebKit passing (`review-picker.spec.ts:89` documented flake); anti-slop audit score 72–78/100.
+- **Left open:** Real-phone Safari check; Tally form fix by owner inside Tally account; Dec 14 polish tweaks.
+
 ## 2026-12-09 — Heat map built on a side branch; Insights accuracy; grade-colour and design-lint checks
 *Mac · Claude · branches `heatmap-build-2026-12-09` (head `b838437`) and `insights-accuracy-2026-12-09` (`b199686`); nothing pushed or merged*
 - **Changed (heat map branch):** the review's candidate-move heat map gets a key with each grade's glyph, the pawns each move gives up on every arrow and empty square ("best", "−0.4", "no mate", "−M3"), stacked marks when two moves share a square, tap a shaded square to see that move and its engine line, a dark edge around every grade colour, one tab stop for the move list with up and down arrows, and the dead `--stage-aura` hook removed. Design lint raw hex 78 → 27 (budget 81 → 30), same pixels. Carried over from an unfinished 2026-12-07 session, then tested.

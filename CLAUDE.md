@@ -124,16 +124,9 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-12-09, Mac, Claude):** the owner answered the session report. `insights-accuracy-2026-12-09` merged into `main` (rule: a number visitors see matches the review) and `main` pushed with the 44 px tap targets (owner's yes). Entry in `HISTORY.md`.
-  - `heatmap-build-2026-12-09` (`b838437`) stays **unmerged** until the owner has looked at the pictures (vault `assets/heatmap-review-2026-12-09/`). The cap stays at 10 candidate lines ("depth over count").
-  - Next branches, none merged without the owner's look: the eight undefined CSS variables plus the phone achievement banner, with before and after pictures; then the player-model program (Today and a Lab trends tool, 8-game floor).
-- **Current State:** Vitest 484/484 on `main` before the merge, 488 after; Playwright `main` 219 passed / 0 failed / 18 skipped. **Known flake, do not chase (owner, 2026-12-09):** WebKit `review-picker.spec.ts:89` (a page error from the engine script when the test reloads); passes 24 of 24 alone, failed once in a full run on each side branch.
-  - Eight CSS variables are used but undefined (`--bad`, `--bg-surface`, `--blunder`, `--border-subtle`, `--pill-color`, `--text-muted`, `--text-normal`, `--text-strong`); being fixed on a branch.
-  - `sw.js` closed-app sync unproven on a real device. Do not merge `origin/polish-2026-11-29`. Accounts and sync: not yet, launch first.
-  - Browser tests need a local port: set `sandbox.network.allowLocalBinding: true` or run unsandboxed.
+- **Last Worked On (2026-12-14, Mac, Antigravity):** Merged `audit-fixes-2026-12-13` (`1ee50ed`) and `tweaks-2026-12-14` (`c9fbf98`) into `main`. Verified Dec 13 merges (heatmap, CSS variables/phone banner, player program), confirmed the Dec 1 design decisions (Knight + Bars vector logo everywhere, black + IBM Plex, drawn SVG book icon, single Share menu, tutorial typing effect), and applied all 12 Dec 14 tweaks including hover jitter Variation #2, shaded Chegga pieces, centered post-tutorial board, unified pulsing heatmap arrows under 500 ms, Home link + clickable logo/title, and circle-free Eval Flow. Left Tally form `aQqJVq` untouched for the owner to fix in Tally.
+- **Current State:** On `main`. Vitest `566 passed (55 files)`, `tsc && vite build` clean, `npm run lint:design` 0 violations, Playwright `desktop`+`mobile` `233 passed / 29 skipped / 0 failed`, WebKit `112 passed / 19 skipped / 0 failed` (`345 passed / 48 skipped / 0 failed` total), anti-slop `78/100` (`130` files scanned). Local test note: unset `HTTP_PROXY HTTPS_PROXY http_proxy https_proxy` when running local `vite preview` / Playwright so the local proxy does not intercept `localhost:5174`.
 - **Next Up:**
-  1. **Next session: run the anti-slop audit** (`Chegga/Final Pass (Nov 26)/audit/audit.py` in the vault; floor 85, last score 64) before any design work merges.
-  2. Owner: look at the heat map pictures, say what is unclear, merge or not.
-  3. Real-phone check (vault `plans/chegga-phone-checklist-2026-11-29.md`).
-  4. Push `launch/bio-ready-2026-12-02` from the PC as a side branch (the privacy page needs it).
-  5. `REQUIREMENTS.md` work in `PLAN.md` order; accounts are the next big build after launch.
+  1. Owner: fix Tally form `aQqJVq` inside the Tally account (currently returns HTTP 404).
+  2. Owner: run the real-phone Safari check on `https://chegga-web.vercel.app`.
+  3. Account/sync design & remaining `REQUIREMENTS.md` work in `PLAN.md` order.
