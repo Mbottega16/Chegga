@@ -1258,13 +1258,13 @@ td {
   fill: none;
   stroke-linecap: round;
 }
-.hm-glow {
-  stroke: var(--hm);
-  opacity: 0.2;
-  filter: blur(1.5px);
+@keyframes hm-best-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
 }
-.hm-strong .hm-glow {
-  }
+.hm-move.hm-strong {
+  animation: hm-best-pulse 1s ease-in-out infinite; /* design-lint: allow-loop (best-move pulse) */
+}
 /* The moving dashes are gone: the arrowhead already shows direction. */
 .hm-flow {
   display: none;
@@ -1279,16 +1279,6 @@ td {
   stroke: rgba(11, 11, 12, 0.75);
   stroke-width: 0.4;
   stroke-linejoin: round;
-}
-.hm-ring,
-.hm-ring-edge {
-  fill: none;
-  stroke: var(--hm);
-  stroke-width: 0.7;
-}
-.hm-ring-edge {
-  stroke: var(--grade-edge);
-  stroke-width: 1.5;
 }
 .hm-gap rect {
   fill: var(--grade-edge);
@@ -1309,23 +1299,10 @@ td {
   border: 2px solid var(--grade-edge);
   pointer-events: none;
 }
-.hm-badge circle {
-  fill: var(--hm);
-  stroke: var(--grade-edge);
-  stroke-width: 0.45;
-}
-.hm-badge text,
 .hm-label text {
   text-anchor: middle;
   dominant-baseline: central;
   font-weight: 800;
-}
-.hm-badge text {
-  fill: var(--grade-edge);
-  font-size: 2.7px;
-}
-.hm-badge-icon {
-  fill: var(--grade-edge);
 }
 .glyph-icon {
   display: inline-block;
@@ -1340,26 +1317,18 @@ td {
   fill: var(--pure-white);
   font-size: 2.5px;
 }
-.hm-badge,
 .hm-label {
   display: none;
 }
-.hm-owner .hm-badge,
-.hm-focus .hm-badge,
 .hm-focus .hm-label {
   display: inline;
 }
 .hm-focusing .hm-move {
   opacity: 0.12;
-}
-.hm-focusing .hm-move:not(.hm-focus) .hm-badge {
-  display: none;
+  animation: none;
 }
 .hm-focusing .hm-move.hm-focus {
   opacity: 1;
-}
-.hm-focus .hm-glow {
-  opacity: 0.45;
 }
 .heatmap-btn {
   width: 100%;
@@ -1593,15 +1562,6 @@ input[type="range"] {
   display: block;
   overflow: visible;
   cursor: crosshair;
-}
-.eval-graph-node {
-  cursor: pointer;
-  transition: r 0.15s ease, stroke 0.15s ease;
-}
-.eval-graph-node:hover {
-  r: 3.5;
-  stroke: var(--pure-white);
-  stroke-width: 1.2;
 }
 .eval-graph-glyph {
   pointer-events: none;
@@ -2668,6 +2628,9 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
   .juice-banner-in { opacity: 1; }
   button:active { transform: none; }
   section.card[data-tier="primary"]:hover { transform: none; }
+  .play-square:hover .piece-img,
+  .play-square:hover .play-piece,
+  .hm-move.hm-strong { animation: none; }
 }
 
 /* ================= Real piece sets (pieceSet.ts) ================= */
@@ -2679,9 +2642,20 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
   user-select: none;
   -webkit-user-drag: none;
   filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
+}
+@keyframes piece-hover-wobble {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-4deg); }
+  55% { transform: rotate(3.5deg); }
+  80% { transform: rotate(-1.5deg); }
+  100% { transform: rotate(0deg); }
+}
+@media (hover: hover) {
+  .play-square:hover .piece-img,
+  .play-square:hover .play-piece {
+    transform-origin: 50% 60%;
+    animation: piece-hover-wobble 240ms ease-out 1;
   }
-.play-square:hover .piece-img {
-  transform: scale(1.03);
 }
 .piece-img-ghost {
   width: 84px;
@@ -3290,26 +3264,33 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
    A full-screen dialog. z-index 1100 sits above the 3D full-screen view
    (1000) and below the confetti canvas (1200), so a celebration draws over it. */
 .tutorial {
-  --tut-sq: clamp(34px, min(9.4vh, 7.6vw), 68px);
+  --tut-sq: clamp(34px, min(8.6vh, 7.2vw), 64px);
   position: fixed;
   inset: 0;
   z-index: 1100;
   background: var(--bg);
   overflow-y: auto;
   display: flex;
+  align-items: center;
   justify-content: center;
+  padding: 16px;
 }
 .tutorial-panel {
-  width: min(1100px, 100%);
-  padding: 16px 24px 32px;
+  width: min(1120px, 100%);
+  margin: auto;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 .tutorial-top {
   display: flex;
   align-items: center;
   gap: 16px;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 .tutorial-brand {
   display: flex;
@@ -3319,6 +3300,13 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
   font-weight: 600;
   font-size: var(--fs-lg);
   color: var(--accent-strong);
+}
+.tutorial-brand-mark {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
 }
 .tutorial-dots {
   list-style: none;
@@ -3347,15 +3335,20 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
 }
 .tutorial-body {
   display: grid;
-  grid-template-columns: auto minmax(300px, 1fr);
-  gap: 32px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+  gap: 16px;
+  align-items: stretch;
 }
 .tutorial-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 .tutorial .play-board {
   grid-template-columns: repeat(8, var(--tut-sq));
@@ -3400,8 +3393,13 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
 .tutorial-guide {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: center;
+  gap: 16px;
   min-width: 0;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 .tutorial-speaker {
   display: flex;
@@ -3415,18 +3413,19 @@ section.card[data-tier="primary"]:hover { transform: translateY(-1px); }
   height: 42px;
   border-radius: 50%;
   border: 2px solid var(--accent);
-  background: var(--panel);
+  background: var(--bg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 .tutorial-bubble {
-  background: var(--panel);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius) var(--radius) var(--radius) var(--radius-sm);
-  padding: 16px 20px;
-  min-height: 200px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 0 0 16px;
+  min-height: 0;
   cursor: default;
 }
 .tutorial-title {

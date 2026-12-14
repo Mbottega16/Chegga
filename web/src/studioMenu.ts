@@ -190,8 +190,49 @@ export function showBoard(): void {
   }
 }
 
+let homeCallback: (() => void) | undefined;
+
+/** Returns to the Home screen (main board + Games panel, no open Lab tool or
+ * active review/drill) from any view or dialog. */
+export function goHome(opts: { push?: boolean } = {}): void {
+  const { push = true } = opts;
+  const grid = shell();
+  if (!grid) return;
+
+  for (const d of document.querySelectorAll<HTMLDialogElement>("dialog[open]")) {
+    d.close();
+  }
+  const lab = byId("lab-view");
+  if (lab && lab.dataset.tool) {
+    delete lab.dataset.tool;
+    lab.dispatchEvent(new CustomEvent("chegga:tool-change", { detail: { cardId: "", changed: true } }));
+  }
+
+  homeCallback?.();
+  grid.dataset.view = "board";
+  selectPanelTab("games");
+  setSideCollapsed(false, false);
+
+  const homeLink = byId("nav-home-link");
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("a.studio-nav-link")) {
+    const active = link === homeLink;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+
+  if (window.matchMedia(NARROW_QUERY).matches) {
+    setStudioMenuCollapsed(true, false);
+  }
+  if (push && location.hash) {
+    history.pushState(null, "", location.pathname + location.search);
+  }
+  window.scrollTo({ top: 0 });
+}
+
 /** Call once at startup, after the page's static template is in the DOM. */
-export function setupStudioMenu(): void {
+export function setupStudioMenu(opts: { onHome?: () => void } = {}): void {
+  homeCallback = opts.onHome;
   const toggle = byId("studio-nav-toggle");
   const sideToggle = byId("side-panel-toggle");
   if (!shell() || !toggle || !sideToggle) return;
@@ -233,11 +274,21 @@ export function setupStudioMenu(): void {
     });
   });
 
+  const brandHome = byId("brand-home-link");
+  brandHome?.addEventListener("click", (e) => {
+    e.preventDefault();
+    goHome();
+  });
+
   const links = document.querySelectorAll<HTMLAnchorElement>("a.studio-nav-link");
   links.forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       const id = link.hash.slice(1);
+      if (id === "home") {
+        goHome();
+        return;
+      }
       history.pushState(null, "", link.hash);
       const target = revealSection(id);
       if (link.dataset.openTab) {
@@ -264,6 +315,10 @@ export function setupStudioMenu(): void {
   // Back, Forward and shared "#section" links land on the matching screen.
   const fromAddress = () => {
     const id = location.hash.slice(1);
+    if (id === "home") {
+      goHome({ push: false });
+      return;
+    }
     if (!id || id.includes("=")) {
       if (!id) showBoard();
       return;

@@ -22,7 +22,7 @@ import { Chess, type Square } from "chess.js";
 import { playPieceHtml, pieceImgUrl, PIECE_GLYPH } from "./pieceSet";
 import { effectsEnabled } from "./juice";
 import { placeLabel, splitTrail, trailFadeStops, type Box } from "./trailGeometry";
-import { BOOK_ICON_PATH, GRADE_EDGE, getClassGlyph, MOVE_QUALITY_TITLES } from "./classificationColors";
+import { GRADE_EDGE, MOVE_QUALITY_TITLES } from "./classificationColors";
 
 const SELECTED_COLOR = "#3a4a2e";
 const LAST_MOVE_COLOR = "rgba(227, 168, 87, 0.18)";
@@ -49,9 +49,7 @@ const PIECE_NAMES: Record<string, string> = {
 const TRAIL_TIER_ORDER: Record<string, number> = {
   blunder: 0, mistake: 1, inaccuracy: 2, good: 3, excellent: 4, best: 5, brilliant: 6,
 };
-const TRAIL_WIDTH: Record<string, number> = {
-  blunder: 1, mistake: 1, inaccuracy: 1, good: 1.3, excellent: 1.6, best: 2.1, brilliant: 2.5,
-};
+const UNIFORM_TRAIL_WIDTH = 1.9;
 const TRAIL_OPACITY: Record<string, number> = {
   blunder: 0.55, mistake: 0.55, inaccuracy: 0.58, good: 0.7, excellent: 0.82, best: 0.96, brilliant: 1,
 };
@@ -1251,7 +1249,7 @@ export class PlayBoard {
     const moves = sorted.map((t, i) => {
       const from = center(t.from);
       const to = center(t.to);
-      const width = TRAIL_WIDTH[t.tier] ?? 1.2;
+      const width = UNIFORM_TRAIL_WIDTH;
       const opacity = TRAIL_OPACITY[t.tier] ?? 0.6;
       // Subdivide the exact curve so the arrowhead aligns with the shaft's tangent
       // and never bows off the board edge on either orientation.
@@ -1302,19 +1300,10 @@ export class PlayBoard {
       ].filter(Boolean).join(" ");
       return `
         <g class="${classes}" data-from="${t.from}" data-order="${i}" style="--hm:${t.color};--hm-o:${opacity};--hm-delay:-${(i % 6) * 0.17}s">
-          <path class="hm-glow" d="${shaft}" stroke-width="${n(width * 2.6)}"/>
           ${t.played ? `<path class="hm-played-edge" d="${shaft}" stroke-width="${n(width + 1.8)}"/>` : ""}
           <path class="hm-casing" d="${shaft}" stroke="url(#${edgeId})" stroke-width="${n(width + 0.9)}"/>
           <path class="hm-body" d="${shaft}" stroke="url(#${gradientId})" stroke-width="${width}"/>
-          <path class="hm-flow" d="${shaft}" stroke-width="${n(width * 0.42)}"/>
           <polygon class="hm-head" points="${points}"/>
-          ${strong ? `<circle class="hm-ring-edge" cx="${n(to.x)}" cy="${n(to.y)}" r="5.4"/><circle class="hm-ring" cx="${n(to.x)}" cy="${n(to.y)}" r="5.4"/>` : ""}
-          <g class="hm-badge">
-            <circle cx="${n(badge.x)}" cy="${n(badge.y)}" r="2.7"/>
-            ${t.tier === "book"
-              ? `<path class="hm-badge-icon" transform="translate(${n(badge.x - 1.8)} ${n(badge.y - 1.8)}) scale(0.225)" d="${BOOK_ICON_PATH}"/>`
-              : `<text x="${n(badge.x)}" y="${n(badge.y)}">${getClassGlyph(t.tier)}</text>`}
-          </g>
           ${gap ? `<g class="hm-gap">
             <rect x="${n(gapAt.x - gapWidth / 2)}" y="${n(gapAt.y - 1.8)}" width="${n(gapWidth)}" height="3.6" rx="1"/>
             <text x="${n(gapAt.x)}" y="${n(gapAt.y)}">${gap}</text>

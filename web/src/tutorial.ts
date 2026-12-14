@@ -215,20 +215,12 @@ export function startTutorial(onDone: (result: TutorialResult) => void): void {
   function showPreviewBoard() {
     board.reset("white");
     board.showPosition(board.getFen());
-    // A taste of what is coming: the strong first moves in the starting position.
-    board.setCandidateTints([
-      { square: "e4", color: getClassColor("best"), opacity: 0.62 },
-      { square: "d4", color: getClassColor("best"), opacity: 0.62 },
-      { square: "c4", color: getClassColor("good"), opacity: 0.38 },
-      { square: "f3", color: getClassColor("good"), opacity: 0.38 },
-    ]);
+    // Single uniform pulsing best-move arrow on the startup board, no clutter.
+    board.setCandidateTints([]);
     board.setCandidateTrails([
       { from: "e2", to: "e4", color: getClassColor("best"), tier: "best" },
-      { from: "d2", to: "d4", color: getClassColor("best"), tier: "best" },
-      { from: "c2", to: "c4", color: getClassColor("good"), tier: "good" },
-      { from: "g1", to: "f3", color: getClassColor("good"), tier: "good" },
     ]);
-    captionEl.textContent = "This is the heatmap, shown on the starting position.";
+    captionEl.textContent = "Best-move arrow shown on the starting position.";
     legendEl.hidden = true;
   }
 

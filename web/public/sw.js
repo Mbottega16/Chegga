@@ -7,6 +7,7 @@ const PRECACHE_ASSETS = [
   "/index.html",
   "/manifest.webmanifest",
   "/favicon.svg",
+  "/logo.svg",
   "/logo.png"
 ];
 

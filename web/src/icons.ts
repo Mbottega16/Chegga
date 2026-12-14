@@ -9,6 +9,10 @@ export function svgIcon(pathMarkup: string, cls = "svg-icon", size = 16): string
 }
 
 // ---- Navigation & Workspace Icons ----
+export const iconHome = svgIcon(
+  `<path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>`
+);
+
 export const iconStage = svgIcon(
   `<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path>`
 );

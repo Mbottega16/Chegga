@@ -198,13 +198,14 @@ describe("move labels and captions", () => {
 describe("renderEvalGraph", () => {
   const review = buildReview(PGN, GRADES, "white");
 
-  it("renders SVG evaluation graph with curve and midline", () => {
+  it("renders SVG evaluation graph with curve and midline without circles", () => {
     const html = renderEvalGraph(review, 2);
     expect(html).toContain("eval-graph-container");
     expect(html).toContain("eval-graph-svg");
     expect(html).toContain("Evaluation Flow");
     expect(html).toContain("eval-graph-cursor");
-    expect(html).toContain("data-review-index");
+    expect(html).not.toContain("eval-graph-node");
+    expect(html).not.toContain("eval-graph-cursor-dot");
   });
 
   it("handles empty reviews cleanly", () => {

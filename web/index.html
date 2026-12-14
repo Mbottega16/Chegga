@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" as="image" href="/logo.png" />
+    <link rel="preload" as="image" href="/logo.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0b0c" />
@@ -77,25 +77,37 @@
         object-fit: contain; pointer-events: none; user-select: none;
       }
       .sp-main { filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.6)); }
+      .sp-layer {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        pointer-events: none; user-select: none;
+      }
       .sp-knight-layer {
+        filter: brightness(1.38) drop-shadow(0 0 1.25px rgba(248, 250, 252, 0.65));
+      }
+      .sp-knight-clip {
         clip-path: polygon(
           0% 0%, 100% 0%, 100% 27%, 72.8% 27%, 72.8% 39.5%, 100% 39.5%, 100% 42%,
           69.5% 42%, 69.5% 53.5%, 56.5% 53.5%, 56.5% 64%, 43.2% 64%, 43.2% 74%, 30.2% 74%, 30.2% 100%, 0% 100%
         );
-        filter: brightness(1.38) drop-shadow(0 0 1.25px rgba(248, 250, 252, 0.65));
       }
       .sp-bar {
         transform-origin: 50% 94.5%;
         animation: sp-bar-cycle 1.6s ease-in-out infinite both;
       }
-      .sp-bar-1 { clip-path: inset(74.8% 58.6% 5% 30.6%); animation-delay: 1.05s; }
-      .sp-bar-2 { clip-path: inset(65.0% 45.5% 5% 43.7%); animation-delay: 1.27s; }
-      .sp-bar-3 { clip-path: inset(54.3% 32.4% 5% 56.8%); animation-delay: 1.49s; }
-      .sp-bar-4 { clip-path: inset(42.8% 15.2% 5% 69.9%); animation-delay: 1.71s; }
+      .sp-bar-1 { animation-delay: 1.05s; }
+      .sp-bar-2 { animation-delay: 1.27s; }
+      .sp-bar-3 { animation-delay: 1.49s; }
+      .sp-bar-4 { animation-delay: 1.71s; }
+      .sp-bar-1-clip { clip-path: inset(74.8% 58.6% 5% 30.6%); }
+      .sp-bar-2-clip { clip-path: inset(65.0% 45.5% 5% 43.7%); }
+      .sp-bar-3-clip { clip-path: inset(54.3% 32.4% 5% 56.8%); }
+      .sp-bar-4-clip { clip-path: inset(42.8% 15.2% 5% 69.9%); }
       .sp-star {
-        clip-path: inset(28.5% 17.0% 61.5% 73.4%);
         transform-origin: 78.2% 33.5%;
         animation: sp-star-cycle 1.6s ease-in-out 1.76s infinite both;
+      }
+      .sp-star-clip {
+        clip-path: inset(28.5% 17.0% 61.5% 73.4%);
       }
       .sp-ghost { animation-name: sp-trail; filter: brightness(1.25); }
       .sp-ghost-1 { animation-delay: 0.23s; --sp-o: 0.42; }
@@ -163,16 +175,16 @@
       <div class="sp-band sp-band-gold" aria-hidden="true"></div>
       <div class="sp-band sp-band-amber" aria-hidden="true"></div>
       <div class="sp-flight" aria-hidden="true">
-        <img class="sp-piece sp-ghost sp-ghost-3 sp-logo-img" src="/logo.png" alt="" draggable="false" />
-        <img class="sp-piece sp-ghost sp-ghost-2 sp-logo-img" src="/logo.png" alt="" draggable="false" />
-        <img class="sp-piece sp-ghost sp-ghost-1 sp-logo-img" src="/logo.png" alt="" draggable="false" />
+        <img class="sp-piece sp-ghost sp-ghost-3 sp-logo-img" src="/logo.svg" alt="" draggable="false" />
+        <img class="sp-piece sp-ghost sp-ghost-2 sp-logo-img" src="/logo.svg" alt="" draggable="false" />
+        <img class="sp-piece sp-ghost sp-ghost-1 sp-logo-img" src="/logo.svg" alt="" draggable="false" />
         <div class="sp-piece sp-main">
-          <img class="sp-logo-img sp-knight-layer" src="/logo.png" alt="" draggable="false" />
-          <img class="sp-logo-img sp-bar sp-bar-1" src="/logo.png" alt="" draggable="false" />
-          <img class="sp-logo-img sp-bar sp-bar-2" src="/logo.png" alt="" draggable="false" />
-          <img class="sp-logo-img sp-bar sp-bar-3" src="/logo.png" alt="" draggable="false" />
-          <img class="sp-logo-img sp-bar sp-bar-4" src="/logo.png" alt="" draggable="false" />
-          <img class="sp-logo-img sp-star" src="/logo.png" alt="" draggable="false" />
+          <span class="sp-layer sp-knight-layer"><img class="sp-logo-img sp-knight-clip" src="/logo.svg" alt="" draggable="false" /></span>
+          <span class="sp-layer sp-bar sp-bar-1"><img class="sp-logo-img sp-bar-1-clip" src="/logo.svg" alt="" draggable="false" /></span>
+          <span class="sp-layer sp-bar sp-bar-2"><img class="sp-logo-img sp-bar-2-clip" src="/logo.svg" alt="" draggable="false" /></span>
+          <span class="sp-layer sp-bar sp-bar-3"><img class="sp-logo-img sp-bar-3-clip" src="/logo.svg" alt="" draggable="false" /></span>
+          <span class="sp-layer sp-bar sp-bar-4"><img class="sp-logo-img sp-bar-4-clip" src="/logo.svg" alt="" draggable="false" /></span>
+          <span class="sp-layer sp-star"><img class="sp-logo-img sp-star-clip" src="/logo.svg" alt="" draggable="false" /></span>
         </div>
       </div>
       <p class="sp-name">Chegga</p>

@@ -9,19 +9,8 @@
 import { getClassColor } from "./classificationColors";
 import type { Site } from "./siteSync";
 
-// The same mark as the page header, so the guide reads as Chegga's own.
-const BRAND_MARK = `<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-  <rect width="64" height="64" rx="14" fill="#141415" />
-  <rect x="12" y="12" width="10" height="10" fill="#e3a857" />
-  <rect x="32" y="12" width="10" height="10" fill="#e3a857" />
-  <rect x="22" y="22" width="10" height="10" fill="#e3a857" />
-  <rect x="42" y="22" width="10" height="10" fill="#e3a857" />
-  <rect x="12" y="32" width="10" height="10" fill="#e3a857" />
-  <rect x="32" y="32" width="10" height="10" fill="#e3a857" />
-  <rect x="22" y="42" width="10" height="10" fill="#e3a857" />
-  <rect x="42" y="42" width="10" height="10" fill="#e3a857" />
-  <rect x="12" y="12" width="40" height="40" fill="none" stroke="#f0be73" stroke-width="2" />
-</svg>`;
+// The same Knight + Bars mark as the page header and loading screen.
+const BRAND_MARK = `<img class="tutorial-brand-mark" src="/logo.svg" width="30" height="30" alt="" draggable="false" />`;
 
 export const TUTORIAL_STEPS = ["Welcome", "Your game", "The position", "Heatmap", "Best move", "Your move", "What Chegga does"];
 

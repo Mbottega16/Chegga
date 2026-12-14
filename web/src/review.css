@@ -13,6 +13,7 @@
 .board-row {
   display: flex;
   align-items: stretch;
+  justify-content: center;
   gap: 8px;
   min-width: 0;
 }
@@ -20,6 +21,7 @@
   flex: 0 0 28px;
   display: flex;
 }
+.review-eval-bar-host:empty,
 .review-eval-bar-host[hidden],
 .review-player-slot[hidden] {
   display: none;
@@ -494,41 +496,6 @@ button.rs-count:focus-visible {
   stroke: var(--accent);
   stroke-width: 2;
 }
-.eval-graph-plot .eval-graph-node {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  margin: -4px 0 0 -4px;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--node-color);
-  border: 1.5px solid #161617;
-  cursor: pointer;
-  z-index: 2;
-}
-.eval-graph-plot .eval-node-theirs {
-  width: 7px;
-  height: 7px;
-  margin: -4px 0 0 -4px;
-  opacity: 0.8;
-}
-.eval-graph-plot .eval-graph-node:hover,
-.eval-graph-plot .eval-graph-node:focus-visible {
-  transform: scale(1.5);
-  border-color: var(--pure-white);
-}
-.eval-graph-cursor-dot {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  margin: -4px 0 0 -4px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 2px solid var(--pure-white);
-  pointer-events: none;
-  z-index: 3;
-
-}
 .eval-graph-tag {
   position: absolute;
   bottom: 3px;
@@ -585,7 +552,12 @@ button.rs-count:focus-visible {
 /* ---- Phones ---- */
 @media (max-width: 600px) {
   .board-row {
+    width: 100%;
     gap: 4px;
+    box-sizing: border-box;
+  }
+  .board-row:has(.review-eval-bar-host:not(:empty):not([hidden])) {
+    padding-right: 28px;
   }
   .review-eval-bar-host {
     flex-basis: 24px;
