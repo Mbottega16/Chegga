@@ -714,6 +714,12 @@ app.innerHTML = `
             </div>
           </div>
           </div>
+          <p class="panel-legal">
+            Engine: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">Stockfish</a>
+            (<a href="/engine/Copying.txt" target="_blank" rel="noopener">GPLv3</a>)
+            <a href="/privacy.html">Privacy</a>
+            <a href="/terms.html">Terms</a>
+          </p>
         </div>
         ${adSlotMarkup("dock")}
       </div>

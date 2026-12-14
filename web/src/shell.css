@@ -124,6 +124,26 @@
   padding-top: 8px;
 }
 
+/* ---- The engine credit and the two plain pages, at the end of the side panel
+   (on a phone, the end of the page). ---- */
+#studio-grid .panel-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  margin: 24px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--muted-dim);
+}
+#studio-grid .panel-legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+}
+
 /* ---- Get connected: a compact form inside the menu ---- */
 #studio-grid .shell-nav #sync-section {
   margin: 8px 0 0;
