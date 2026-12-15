@@ -667,5 +667,18 @@ body {
   .play-controls-primary {
     gap: 8px;
   }
+
+  /* Eliminate 300ms double-tap delay on touch review & picker controls */
+  .review-buttons button,
+  .rml-move,
+  .rs-count,
+  .turning-point-card,
+  .candidate-chip,
+  .picker-card,
+  .picker-filter,
+  .recent-row,
+  #try-panel button {
+    touch-action: manipulation;
+  }
 }
 

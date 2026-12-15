@@ -2021,6 +2021,18 @@ function keepCurrentMoveInView() {
   }
 }
 
+/** Brings the board into view, locking it to the top of the phone viewport
+ * alongside the split review pane instead of centering mid-screen. */
+function scrollStageIntoView() {
+  const body = document.querySelector<HTMLElement>(".side-panel-body");
+  if (body) body.scrollTop = 0;
+  if (window.matchMedia("(max-width: 1040px)").matches) {
+    document.getElementById("play-section")?.scrollIntoView({ behavior: scrollMotion(), block: "start" });
+  } else {
+    playBoardWrap.scrollIntoView({ behavior: scrollMotion(), block: "center" });
+  }
+}
+
 /** Reviews any analyzed game on the play board: shows the report card,
  * scrolls the board into view, and opens the review. Takes the records
  * rather than running the engine, so the caller decides where analysis
@@ -2036,7 +2048,7 @@ function openReviewForPgn(
   reviewOpening = openingName;
   reviewRecords = moves;
   enterReview(buildReview(pgn, moves, reviewerColor, gameId));
-  playBoardWrap.scrollIntoView({ behavior: scrollMotion(), block: "center" });
+  scrollStageIntoView();
 }
 
 /** Leaves review mode. The board is handed back to whatever the caller is
@@ -2222,7 +2234,7 @@ let boardTouchStartTime = 0;
 playBoardWrap.addEventListener(
   "touchstart",
   (e) => {
-    if (!review || e.touches.length !== 1) return;
+    if (!review || tryTarget || e.touches.length !== 1) return;
     boardTouchStartX = e.touches[0].clientX;
     boardTouchStartY = e.touches[0].clientY;
     boardTouchStartTime = Date.now();
@@ -2233,13 +2245,13 @@ playBoardWrap.addEventListener(
 playBoardWrap.addEventListener(
   "touchend",
   (e) => {
-    if (!review || e.changedTouches.length !== 1) return;
+    if (!review || tryTarget || e.changedTouches.length !== 1) return;
     const deltaX = e.changedTouches[0].clientX - boardTouchStartX;
     const deltaY = e.changedTouches[0].clientY - boardTouchStartY;
     const duration = Date.now() - boardTouchStartTime;
 
-    // Horizontal swipe: threshold 40px, predominantly horizontal, within 450ms
-    if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2 && duration < 450) {
+    // Horizontal swipe: threshold 36px, predominantly horizontal, within 650ms
+    if (Math.abs(deltaX) > 36 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2 && duration < 650) {
       stopReviewAutoplay();
       if (deltaX < 0) {
         showReviewStep(reviewIndex + 1);
@@ -2256,6 +2268,9 @@ playBoardWrap.addEventListener(
 
 // Evaluation flow curve interactive scrubbing
 let isScrubbingEvalGraph = false;
+let touchScrubPending = false;
+let touchScrubStartX = 0;
+let touchScrubStartY = 0;
 
 function scrubEvalGraphAt(clientX: number) {
   if (!review || !review.steps.length) return;
@@ -2277,23 +2292,46 @@ function scrubEvalGraphAt(clientX: number) {
 }
 
 reviewStripHost.addEventListener("pointerdown", (e) => {
-  const container = (e.target as HTMLElement).closest(".eval-graph-container");
-  if (container && review) {
+  const plot = (e.target as HTMLElement).closest(".eval-graph-plot");
+  if (!plot || !review) return;
+  if (e.pointerType !== "touch") {
     isScrubbingEvalGraph = true;
     scrubEvalGraphAt(e.clientX);
+  } else {
+    // On touch, delay scrubbing until horizontal intent or a clean tap so vertical scrolling wins first.
+    touchScrubPending = true;
+    touchScrubStartX = e.clientX;
+    touchScrubStartY = e.clientY;
   }
 });
 
 window.addEventListener("pointermove", (e) => {
+  if (touchScrubPending && e.pointerType === "touch") {
+    const dx = e.clientX - touchScrubStartX;
+    const dy = e.clientY - touchScrubStartY;
+    if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) {
+      touchScrubPending = false;
+      return;
+    }
+    if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+      touchScrubPending = false;
+      isScrubbingEvalGraph = true;
+    }
+  }
   if (isScrubbingEvalGraph && review) {
     scrubEvalGraphAt(e.clientX);
   }
 });
 
-window.addEventListener("pointerup", () => {
+window.addEventListener("pointerup", (e) => {
+  if (touchScrubPending && e.pointerType === "touch" && review) {
+    scrubEvalGraphAt(e.clientX);
+  }
+  touchScrubPending = false;
   isScrubbingEvalGraph = false;
 });
 window.addEventListener("pointercancel", () => {
+  touchScrubPending = false;
   isScrubbingEvalGraph = false;
 });
 
@@ -2610,6 +2648,7 @@ function startTry(p: Puzzle) {
   board3dInstance?.setPosition(board.getFen());
   refreshBoard3DSelection(board);
   tryPanel.style.display = "";
+  document.querySelector("#studio-grid")?.classList.toggle("is-trying", true);
   selectPanelTab("analysis");
   tryStatus.textContent = `Your turn as ${p.sideToMove}. Find a better move than ${p.playedSan} — it cost ${(p.centipawnLoss / 100).toFixed(1)} pawns in the game.`;
   tryAgainBtn.style.display = "none";
@@ -2619,10 +2658,11 @@ function startTry(p: Puzzle) {
   // The bars beside the board follow the position being tried, when it
   // comes from the open review (the position before that move).
   if (review && (review.gameId ?? "bot") === p.gameId) renderBoardFurniture(review, p.ply - 2);
-  playBoardWrap.scrollIntoView({ behavior: scrollMotion(), block: "center" });
+  scrollStageIntoView();
 }
 
 function endTry() {
+  document.querySelector("#studio-grid")?.classList.toggle("is-trying", false);
   if (!tryTarget) return;
   tryTarget = null;
   drill = null;
@@ -2989,7 +3029,7 @@ async function startOpeningPractice(openingName: string) {
   const isBotTurn = board.getFen().split(" ")[1] === (botColor === "white" ? "w" : "b");
   setStatus(playStatus, isBotTurn ? "Opening loaded — bot is thinking…" : "Opening loaded — your move!");
 
-  playBoardWrap.scrollIntoView({ behavior: scrollMotion(), block: "center" });
+  scrollStageIntoView();
 
   await updateAnalysisPanel(board);
   updateHeatmap(board);
@@ -5764,7 +5804,7 @@ drillLoadBtn.addEventListener("click", async () => {
   expandCard("play-section");
   selectPanelTab("analysis");
   setStatus(playStatus, `${drill.objective} Your move.`, "ok");
-  playBoardWrap.scrollIntoView({ behavior: scrollMotion(), block: "center" });
+  scrollStageIntoView();
   await maybePlayBotMove(playBoard);
 });
 
