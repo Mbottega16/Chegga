@@ -124,9 +124,8 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-12-14, Mac, Antigravity):** Merged `audit-fixes-2026-12-13` (`1ee50ed`) and `tweaks-2026-12-14` (`c9fbf98`) into `main`. Verified Dec 13 merges (heatmap, CSS variables/phone banner, player program), confirmed the Dec 1 design decisions (Knight + Bars vector logo everywhere, black + IBM Plex, drawn SVG book icon, single Share menu, tutorial typing effect), and applied all 12 Dec 14 tweaks including hover jitter Variation #2, shaded Chegga pieces, centered post-tutorial board, unified pulsing heatmap arrows under 500 ms, Home link + clickable logo/title, and circle-free Eval Flow. Left Tally form `aQqJVq` untouched for the owner to fix in Tally.
+- **Last Worked On (2026-12-15, Mac, Antigravity):** Configured and published Tally feedback form `aQqJVq` (`Chegga Web Feedback`) with required Long Answer + optional Email fields and Dark theme (HTTP 200 on `/r/aQqJVq` and `/embed/aQqJVq`), removed the expected-fail 404 workaround from `tests/e2e/live-aug-batches.spec.ts`, and verified the live mobile flow on `https://chegga-web.vercel.app`. Follows the Dec 14 merges (`audit-fixes-2026-12-13` `1ee50ed` and `tweaks-2026-12-14` `c9fbf98`).
 - **Current State:** On `main`. Vitest `566 passed (55 files)`, `tsc && vite build` clean, `npm run lint:design` 0 violations, Playwright `desktop`+`mobile` `233 passed / 29 skipped / 0 failed`, WebKit `112 passed / 19 skipped / 0 failed` (`345 passed / 48 skipped / 0 failed` total), anti-slop `78/100` (`130` files scanned). Local test note: unset `HTTP_PROXY HTTPS_PROXY http_proxy https_proxy` when running local `vite preview` / Playwright so the local proxy does not intercept `localhost:5174`.
 - **Next Up:**
-  1. Owner: fix Tally form `aQqJVq` inside the Tally account (currently returns HTTP 404).
-  2. Owner: run the real-phone Safari check on `https://chegga-web.vercel.app`.
-  3. Account/sync design & remaining `REQUIREMENTS.md` work in `PLAN.md` order.
+  1. Owner: run the real-phone Safari check on `https://chegga-web.vercel.app`.
+  2. Account/sync design & remaining `REQUIREMENTS.md` work in `PLAN.md` order.

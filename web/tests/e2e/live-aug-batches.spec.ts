@@ -165,11 +165,6 @@ test.describe("2026-08-28 batch, on the live build", () => {
   });
 
   test("Feedback: the menu item opens a form that loads Tally only then, and the form is really there", async ({ page }) => {
-    // Found 2026-12-11: https://tally.so/r/aQqJVq answers "page was not found" (HTTP 404), so every
-    // visitor sees Tally's error page inside the Feedback dialog. Only the owner's Tally account can
-    // fix it (a new form id in feedbackForm.ts, or republishing the form). This marks the test as an
-    // expected failure; when the form is fixed it will report "passed unexpectedly", then delete the line.
-    test.fail(true, "the Tally form aQqJVq returns 404");
     const hosts: string[] = [];
     page.on("request", (r) => {
       try {
