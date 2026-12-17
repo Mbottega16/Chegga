@@ -454,7 +454,7 @@ app.innerHTML = `
             <label for="username" class="sr-only">Chess.com or Lichess username</label>
             <input id="username" type="text" placeholder="Your username" autocomplete="off" required />
           </div>
-          <button type="submit" id="sync-btn" class="sr-only">Sync games</button>
+          <button type="submit" id="sync-btn" class="sr-only" tabindex="-1">Sync games</button>
         </form>
         <p id="sync-log" class="status-line"></p>
         <div id="sync-progress"></div>

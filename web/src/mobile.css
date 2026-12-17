@@ -682,3 +682,23 @@ body {
   }
 }
 
+
+/* Small controls reach 36px on a phone, the app's own phone minimum
+   (accessibility audit 2026-12-17: Weekly plan "Go", Road "Practice this",
+   plan checkbox rows and the Curriculum Map prerequisite pills were 18-23px). */
+@media (max-width: 600px), (pointer: coarse) {
+  .road-jump-btn,
+  .plan-jump-btn,
+  button.pk-pill {
+    min-height: 36px;
+  }
+  button.pk-pill {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 8px;
+  }
+  .plan-task label {
+    min-height: 36px;
+    align-items: center;
+  }
+}
