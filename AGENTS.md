@@ -126,9 +126,9 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
 - **Last Worked On (2026-12-20, Mac, Claude):** Heat map numbers above every arrow and readable on a phone (`heatmap-fixes-2026-12-20`), and "play a game as music" in the review (`game-as-music-2026-12-20`, built on top of it). Details: top entry of `HISTORY.md`.
-- **Current State:** `main` is live at `949b19e`. Both branches wait for the owner's merge yes; the heat map branch can merge alone. On `game-as-music-2026-12-20`: Vitest 583/583 (56 files), build clean, `npm run lint:design` 0 violations, Playwright desktop + mobile 248 passed / 30 skipped, WebKit 119 passed / 20 skipped, 0 failed. Local test note: unset `HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy` when running local `vite preview` / Playwright.
+- **Current State:** Both branches merged into `main` on the owner's yes (2026-12-20) and live. On `main`: Vitest 583/583 (56 files), build clean, `npm run lint:design` 0 violations, Playwright desktop + mobile 248 passed / 30 skipped, WebKit 119 passed / 20 skipped, 0 failed. Local test note: unset `HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy` when running local `vite preview` / Playwright.
 - **Next Up:**
-  1. Owner: listen to a game as music, then say merge or what to change.
+  1. Owner: listen to a game as music on the live site and say what to change.
   2. Owner: HM-3, HM-4, PAL-2, PAL-3, PAL-4 in `docs/task-notes-2026-12-17/02-heatmap-palette-task-lists.md`.
   3. Owner: check the phone review on an iPhone in Safari.
   4. Account/sync design & remaining `REQUIREMENTS.md` work in `PLAN.md` order.

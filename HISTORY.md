@@ -20,13 +20,13 @@ This repo is public, so private planning notes stay in the owner's vault, not he
 ---
 
 ## 2026-12-20 — Heat map fixes; play a game as music
-*Mac · Claude · branches `heatmap-fixes-2026-12-20` (`dd3e07d`) and, on top of it, `game-as-music-2026-12-20` (`0ac9f4c`); not merged*
+*Mac · Claude · branches `heatmap-fixes-2026-12-20` (`dd3e07d`) and, on top of it, `game-as-music-2026-12-20` (`0ac9f4c`); merged into `main` the same day on the owner's yes*
 - **Changed (heat map):** move numbers are drawn above every arrow; on a phone board they scale up to 10.1 px (were 7.2), laptop unchanged at 15.8 px; raw-colour budget 30 to 26.
 - **Changed (music):** a button in the review's step bar plays the game as notes, with play, pause, stop, speed, volume and Save as MIDI. `gameMusic.ts` composes (pure), `musicPlayer.ts` synthesizes, `midiFile.ts` writes the file, `musicPanel.ts` is the bar. Shortcut M.
 - **Why:** the owner's prompts 3A and 3B of 2026-12-20. Only the first mapping ("Orchestra") is built. No library was added: plain Web Audio is 4 kB gzipped, loaded on the first tap.
 - **Verified:** Vitest 583/583 (17 new), build and `lint:design` clean, Playwright desktop + mobile 248 passed / 30 skipped, WebKit 119 passed / 20 skipped, 0 failed. New heat map tests failed on the old code first. MIDI opened in macOS's AVMIDIPlayer and in mido with the right note count and length; whole-game render peaks at 0.71 (no clipping).
 - **Not checked:** how it sounds (only the owner can judge), a real iPhone, and offline in Safari (Playwright's WebKit cannot load a page offline).
-- **Left open:** merge calls for both branches; owner answers HM-3, HM-4, PAL-2, PAL-3, PAL-4.
+- **Left open:** owner answers HM-3, HM-4, PAL-2, PAL-3, PAL-4.
 
 ## 2026-12-15 — Mobile game review on one screen
 *Mac · Antigravity · commit `b86c8e5`*
