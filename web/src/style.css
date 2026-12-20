@@ -1285,7 +1285,7 @@ td {
 }
 .hm-gap text {
   fill: var(--pure-white);
-  font-size: 2.4px;
+  font-size: calc(2.4px * var(--hm-gap-scale, 1)); /* board units; larger on a small board */
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;

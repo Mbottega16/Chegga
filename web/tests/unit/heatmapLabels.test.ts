@@ -11,7 +11,7 @@ import {
   missesMate,
 } from "../../src/candidateMoves";
 import { renderHeatmapLegend } from "../../src/gameReviewView";
-import { placeLabel, type Box } from "../../src/trailGeometry";
+import { gapLabelBox, gapScale, placeLabel, type Box } from "../../src/trailGeometry";
 import type { AnalysisLine } from "../../src/engine";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -142,5 +142,45 @@ describe("placeLabel", () => {
     const wall: Box = { x: 0, y: 0, w: 100, h: 100 };
     const spot = placeLabel({ x: 50, y: 50 }, 14, 4.4, [wall]);
     expect(inside(spot, 14, 4.4)).toBe(true);
+  });
+});
+
+describe("gapScale", () => {
+  it("leaves a laptop board alone and keeps a phone board's numbers at 10 px", () => {
+    expect(gapScale(658)).toBe(1);
+    expect(gapScale(420)).toBe(1);
+    expect((2.4 * gapScale(298) * 298) / 100).toBeGreaterThanOrEqual(10);
+  });
+
+  it("is capped on a tiny board, and 1 before the board is laid out", () => {
+    expect(gapScale(120)).toBe(1.45);
+    expect(gapScale(0)).toBe(1);
+  });
+});
+
+describe("gapLabelBox", () => {
+  const corner = { x: 6.25, y: 93.75 }; // the center of a1
+  const inSquare = (b: Box) => b.x >= 0 && b.x + b.w <= 12.5 && b.y >= 87.5 && b.y + b.h <= 100;
+
+  it("stays inside its own square at every size, so neighbours never meet", () => {
+    for (const scale of [1, 1.41, 1.45]) {
+      for (const text of ["best", "−0.4", "−10.5", "no mate"]) {
+        for (const slot of [null, 0, 1]) {
+          expect(inSquare(gapLabelBox(corner, text, scale, slot).box), `${text} ×${scale} slot ${slot}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("keeps the two numbers on a shared square apart", () => {
+    const top = gapLabelBox(corner, "best", 1.45, 0).box;
+    const bottom = gapLabelBox(corner, "best", 1.45, 1).box;
+    expect(top.y + top.h).toBeLessThanOrEqual(bottom.y);
+  });
+
+  it("squeezes only words wider than the square", () => {
+    expect(gapLabelBox(corner, "best", 1.45, null).textLength).toBeUndefined();
+    expect(gapLabelBox(corner, "no mate", 1, null).textLength).toBeUndefined();
+    expect(gapLabelBox(corner, "no mate", 1.41, null).textLength).toBeLessThan(12.5);
   });
 });

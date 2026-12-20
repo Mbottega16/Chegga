@@ -174,3 +174,36 @@ export function placeLabel(anchor: Point, w: number, h: number, blocked: Box[]):
   }
   return best;
 }
+
+/** Board width, in CSS pixels, at which a resting number (2.4 board units
+ * tall) is 10 px on screen. Smaller boards scale the number up to stay there. */
+const FULL_SIZE_BOARD_PX = 420;
+const MAX_GAP_SCALE = 1.45; // beyond this two numbers no longer fit one square
+const SQUARE = 100 / 8;
+
+/** How much larger than normal to draw the resting numbers on a board this wide. */
+export function gapScale(boardPx: number): number {
+  if (!(boardPx > 0)) return 1; // not laid out yet
+  return Math.min(MAX_GAP_SCALE, Math.max(1, FULL_SIZE_BOARD_PX / boardPx));
+}
+
+export interface GapLabel {
+  box: Box;
+  /** Set when the words are wider than a square: the width to squeeze them to. */
+  textLength?: number;
+}
+
+/** Where a move's resting number goes on its destination square: along the
+ * bottom edge, or the top (`slot` 0) and bottom (`slot` 1) when two moves land
+ * there. Never wider than the square, so neighbours cannot cover each other. */
+export function gapLabelBox(to: Point, text: string, scale: number, slot: number | null): GapLabel {
+  const h = 3.6 * scale;
+  const natural = (text.length * 1.35 + 1.2) * scale;
+  const w = Math.min(natural, SQUARE - 0.4);
+  // Beside the arrowhead when the square is shared, as far as the square allows.
+  const x = to.x - (slot === null ? 0 : Math.min(2.2, SQUARE / 2 - w / 2));
+  const bottom = SQUARE / 2 - 0.65 - h / 2;
+  const y = slot === null ? to.y + bottom : to.y + (slot === 0 ? -3.5 : 3.5);
+  const box = { x: round(x - w / 2), y: round(y - h / 2), w: round(w), h: round(h) };
+  return natural > w ? { box, textLength: round(w - 1) } : { box };
+}

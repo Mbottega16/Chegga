@@ -21,7 +21,7 @@
 import { Chess, type Square } from "chess.js";
 import { playPieceHtml, pieceImgUrl, PIECE_GLYPH } from "./pieceSet";
 import { effectsEnabled } from "./juice";
-import { placeLabel, splitTrail, trailFadeStops, type Box } from "./trailGeometry";
+import { gapLabelBox, gapScale, placeLabel, splitTrail, trailFadeStops, type Box } from "./trailGeometry";
 import { GRADE_EDGE, MOVE_QUALITY_TITLES } from "./classificationColors";
 
 const SELECTED_COLOR = "#3a4a2e";
@@ -128,6 +128,7 @@ export class PlayBoard {
   private animateArrowsOnce = false;
   private candidateTrails: CandidateTrail[] = [];
   private animateTrailsOnce = false;
+  private drawnGapScale = 1; // the number size the trails were last drawn at
   // Each board draws its own SVG arrowheads; the marker ids must not
   // collide between the several boards on one page.
   private static nextUid = 0;
@@ -190,6 +191,12 @@ export class PlayBoard {
     this.container.addEventListener("pointerover", this.handleHeatOver);
     this.container.addEventListener("pointerleave", this.handleHeatLeave);
     this.container.addEventListener("focusin", this.handleHeatOver);
+    // The heat map's numbers are sized for the board's width on screen.
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(() => {
+        if (this.candidateTrails.length && gapScale(this.container.clientWidth) !== this.drawnGapScale) this.render();
+      }).observe(this.container);
+    }
     this.render();
   }
 
@@ -1246,6 +1253,9 @@ export class PlayBoard {
       });
     const placed = new Map<Square, Box[]>();
     const gradients: string[] = [];
+    const gaps: string[] = [];
+    const scale = gapScale(this.container.clientWidth);
+    this.drawnGapScale = scale;
     const moves = sorted.map((t, i) => {
       const from = center(t.from);
       const to = center(t.to);
@@ -1274,17 +1284,18 @@ export class PlayBoard {
       const strong = t.tier === "best" || t.tier === "brilliant";
       const sharing = landing.get(t.to)!;
       const slot = sharing.indexOf(t);
-      const reach = sharing.length > 1 ? 3.5 : 4;
-      const corner = [[1, -1], [1, 1], [-1, 1], [-1, -1]][Math.min(slot, 3)];
-      const badge = {
-        x: Math.min(96, Math.max(4, to.x + corner[0] * reach)),
-        y: Math.min(96, Math.max(4, to.y + corner[1] * reach)),
-      };
-      // The resting number sits only on an empty square: below the badge, or
-      // beside it when two moves share the square.
+      // The resting number sits only on an empty square. It is drawn after all
+      // the moves, so no later arrow can cover it.
       const gap = t.gap && !this.chess.get(t.to) && slot < 2 ? t.gap : "";
-      const gapAt = sharing.length > 1 ? { x: to.x - 2.2, y: badge.y } : { x: to.x, y: to.y + 3.8 };
-      const gapWidth = gap.length * 1.35 + 1.2;
+      if (gap) {
+        const { box, textLength } = gapLabelBox(to, gap, scale, sharing.length > 1 ? slot : null);
+        const fit = textLength ? ` textLength="${textLength}" lengthAdjust="spacingAndGlyphs"` : "";
+        gaps.push(`
+        <g class="hm-gap" data-from="${t.from}" data-order="${i}">
+          <rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="1"/>
+          <text x="${n(box.x + box.w / 2)}" y="${n(box.y + box.h / 2)}"${fit}>${gap}</text>
+        </g>`);
+      }
       const text = [t.played ? "Played" : "", t.label ?? MOVE_QUALITY_TITLES[t.tier] ?? ""].filter(Boolean).join(" · ");
       const labelWidth = text.length * 1.45 + 2.4;
       const taken = placed.get(t.from) ?? [];
@@ -1304,10 +1315,6 @@ export class PlayBoard {
           <path class="hm-casing" d="${shaft}" stroke="url(#${edgeId})" stroke-width="${n(width + 0.9)}"/>
           <path class="hm-body" d="${shaft}" stroke="url(#${gradientId})" stroke-width="${width}"/>
           <polygon class="hm-head" points="${points}"/>
-          ${gap ? `<g class="hm-gap">
-            <rect x="${n(gapAt.x - gapWidth / 2)}" y="${n(gapAt.y - 1.8)}" width="${n(gapWidth)}" height="3.6" rx="1"/>
-            <text x="${n(gapAt.x)}" y="${n(gapAt.y)}">${gap}</text>
-          </g>` : ""}
           <g class="hm-label">
             <rect x="${n(labelX - labelWidth / 2)}" y="${n(labelY - 2.2)}" width="${n(labelWidth)}" height="4.4" rx="1.4"/>
             <text x="${n(labelX)}" y="${n(labelY)}">${text}</text>
@@ -1315,9 +1322,9 @@ export class PlayBoard {
         </g>`;
     });
     return `
-      <svg class="play-trail-layer${this.animateTrailsOnce ? " play-trail-layer-in" : ""}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <svg class="play-trail-layer${this.animateTrailsOnce ? " play-trail-layer-in" : ""}" style="--hm-gap-scale:${n(scale)}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs>${gradients.join("")}</defs>
-        ${moves.join("")}
+        ${moves.join("")}${gaps.join("")}
       </svg>`;
   }
 
@@ -1342,6 +1349,7 @@ export class PlayBoard {
       layer.appendChild(move);
     }
     for (const move of lifted) layer.appendChild(move);
+    for (const gap of layer.querySelectorAll(".hm-gap")) layer.appendChild(gap); // numbers stay above every arrow
   }
 
   private renderArrows(displayFiles: string[], displayRanks: number[]): string {

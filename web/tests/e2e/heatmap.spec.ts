@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 // The review's heat map in the running app, with a built-in sample game and the
 // real engine: the key under the board, the pawns each move gives up, and
@@ -91,4 +91,73 @@ test("review move list: one tab stop, arrows move through it", async ({ page }) 
   await expect.poll(current).toBe(1);
   // focus follows the current move, so the next key press still lands in the list
   await expect(page.locator('#review-moves-host .rml-move[tabindex="0"]')).toBeFocused();
+});
+
+/** Opens the first sample game at its worst move with the heat map on. */
+async function openHeatMap(page: Page) {
+  await page.goto("/");
+  await page.waitForTimeout(800);
+  await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+  await page.locator("#recent-list li").first().click({ timeout: 30_000 });
+  await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.press("w");
+  await page.locator("#review-heatmap-btn").click();
+  await expect(page.locator("#play-board-wrap .hm-gap").first()).toBeVisible({ timeout: 60_000 });
+}
+
+// SVG paints in document order: a number drawn before another move's arrow ends
+// up under it (HM-1).
+test("heat map numbers are painted after every arrow", async ({ page }) => {
+  test.setTimeout(120_000);
+  await openHeatMap(page);
+  const numbersOnTop = () =>
+    page.locator("#play-board-wrap .play-trail-layer").evaluate((layer) => {
+      const heads = [...layer.querySelectorAll(".hm-head")];
+      const last = heads[heads.length - 1];
+      return [...layer.querySelectorAll(".hm-gap")].every(
+        (gap) => !!(last.compareDocumentPosition(gap) & Node.DOCUMENT_POSITION_FOLLOWING),
+      );
+    });
+  expect(await numbersOnTop()).toBe(true);
+
+  // Lifting one piece's moves hides the numbers; letting go brings them back on top.
+  const from = await page.locator("#play-board-wrap .hm-move").first().getAttribute("data-from");
+  await page.locator(`#play-board-wrap [data-square="${from}"]`).dispatchEvent("pointerover");
+  await expect(page.locator("#play-board-wrap .play-trail-layer")).toHaveClass(/hm-focusing/);
+  await expect(page.locator("#play-board-wrap .hm-gap:visible")).toHaveCount(0);
+  await page.locator("#play-board-wrap").dispatchEvent("pointerleave");
+  await expect(page.locator("#play-board-wrap .hm-gap").first()).toBeVisible();
+  expect(await numbersOnTop()).toBe(true);
+});
+
+// The numbers are drawn in board units, so a small board shrinks them (HM-2).
+test("heat map numbers stay readable on a phone and follow a resize", async ({ page }) => {
+  test.setTimeout(120_000);
+  const textPx = () =>
+    page.locator("#play-board-wrap .hm-gap text").first().evaluate((el) => {
+      const board = el.closest("svg")!.getBoundingClientRect().width;
+      return (parseFloat(getComputedStyle(el).fontSize) * board) / 100;
+    });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openHeatMap(page);
+  expect(await textPx()).toBeGreaterThanOrEqual(10);
+
+  // Every number stays on the board, and none covers another.
+  const boxes = await page.locator("#play-board-wrap .hm-gap rect").evaluateAll((els) =>
+    els.map((el) => ["x", "y", "width", "height"].map((a) => Number(el.getAttribute(a)))),
+  );
+  for (const [i, [x, y, w, h]] of boxes.entries()) {
+    expect(Math.min(x, y)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(x + w, y + h)).toBeLessThanOrEqual(100);
+    for (const [x2, y2, w2, h2] of boxes.slice(i + 1)) {
+      const apart = x + w <= x2 || x2 + w2 <= x || y + h <= y2 || y2 + h2 <= y;
+      expect(apart, `numbers overlap: ${[x, y, w, h]} and ${[x2, y2, w2, h2]}`).toBe(true);
+    }
+  }
+
+  // A wide board draws them at their own size, with no reload in between.
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect
+    .poll(() => page.locator("#play-board-wrap .hm-gap text").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize)))
+    .toBeCloseTo(2.4, 1);
 });

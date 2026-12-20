@@ -19,7 +19,7 @@ export const BUDGET = {
   genericMono: 0, // `monospace` alone renders Courier on Windows
   emoji: 0, // icons come from icons.ts
   fontSizes: 0, // font sizes off the --fs-* scale (px glyph sizes excepted)
-  rawHex: 30, // hex colors in CSS rules instead of tokens (lower it as you go)
+  rawHex: 26, // hex colors in CSS rules instead of tokens (lower it as you go)
   glows: 0, // colored halos
   gradients: 0, // CSS and canvas gradients: surfaces are flat
   blur: 0, // backdrop blur
