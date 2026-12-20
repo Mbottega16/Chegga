@@ -69,6 +69,10 @@ export const iconPause = svgIcon(
   `<rect x="6" y="4" width="4" height="16" fill="currentColor"></rect><rect x="14" y="4" width="4" height="16" fill="currentColor"></rect>`
 );
 
+export const iconMusic = svgIcon(
+  `<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>`
+);
+
 export const iconSkipBack = svgIcon(
   `<polygon points="19 20 9 12 19 4 19 20" fill="currentColor"></polygon><line x1="5" y1="19" x2="5" y2="5"></line>`
 );

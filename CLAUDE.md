@@ -66,6 +66,7 @@ Chegga was consolidated on 2026-08-28 so that `web/` is the entire product. On 2
 | `todayView.ts`, `profileView.ts`, `emptyStates.ts` | SVG circular daily training ring (`todayView.ts`), radial move-quality donut chart + 2×2 bento analytics (`profileView.ts`), and graphic SVG empty-state illustrations (`emptyStates.ts`). |
 | `moveExplanation.ts`, `classificationColors.ts` | Rule-based tactical explanations (forks, pins, hanging pieces — no LLM API cost) and colorblind-safe move classification palette (Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss, Blunder). |
 | `juice.ts`, `soundEffects.ts` | End-of-flow confetti (under 300 ms), achievement banner, and synthesized Web Audio clicks/chimes. |
+| `gameMusic.ts`, `musicPlayer.ts`, `midiFile.ts`, `musicPanel.ts` | A game as music: one pure function from moves to timed notes, the Web Audio synth that plays them, the MIDI file, and the bar in the review. Loaded on the first tap of the music button, never in the main bundle. |
 | `siteSync.ts`, `syncService.ts`, `lichessClient.ts` | Incremental, rate-limited game fetchers for Chess.com Published-Data API and Lichess API. |
 | `savedPuzzles.ts`, `puzzleTrainer.ts`, `db.ts` | IndexedDB persistence (`db.ts`, full JSON import/export), blunder-to-puzzle extraction, and Leitner 5-box spaced-repetition mastery (`c98ab4a`). |
 
@@ -124,8 +125,10 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-12-15, Mac, Antigravity):** Fixed mobile game-review scrolling and touch usability (`shell.css`, `review.css`, `mobile.css`, `main.ts`, `tests/e2e/mobile-review.spec.ts`): viewport-locked split mobile review pane (height/width-capped `--mob-sq` board + sticky step controls + caption right under the board + independent scrolling `.side-panel-body`), `#try-panel` ordered directly under the board with `is-trying` / swipe guards, touch Eval Flow vertical-scroll vs horizontal-scrub disambiguation, `touch-action: pan-y` on locked review boards, `touch-action: manipulation` on review/picker buttons, `hover: hover` tooltip scoping (and hidden desktop shortcuts button on coarse pointers), and `#import-side` select padding fix. Also restored & styled Tally form `aQqJVq` earlier today.
-- **Current State:** On `main`. Vitest `566 passed (55 files)`, `tsc && vite build` clean, `npm run lint:design` `0` violations, Playwright `mobile-review.spec.ts` `2 passed, 1 skipped` (`mobile` + `webkit`), full `desktop`+`mobile` `233 passed / 30 skipped` (`studio-layout.spec.ts:201` re-verified `1 passed`), full `webkit` `112 passed / 19 skipped` (`lichess-history.spec.ts:72` re-verified `1 passed` isolated). Local test note: unset `HTTP_PROXY HTTPS_PROXY http_proxy https_proxy` when running local `vite preview` / Playwright so the local proxy does not intercept `localhost:5174`.
+- **Last Worked On (2026-12-20, Mac, Claude):** Heat map numbers above every arrow and readable on a phone (`heatmap-fixes-2026-12-20`), and "play a game as music" in the review (`game-as-music-2026-12-20`, built on top of it). Details: top entry of `HISTORY.md`.
+- **Current State:** `main` is live at `949b19e`. Both branches wait for the owner's merge yes; the heat map branch can merge alone. On `game-as-music-2026-12-20`: Vitest 583/583 (56 files), build clean, `npm run lint:design` 0 violations, Playwright desktop + mobile 248 passed / 30 skipped, WebKit 119 passed / 20 skipped, 0 failed. Local test note: unset `HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy` when running local `vite preview` / Playwright.
 - **Next Up:**
-  1. Owner: check https://chegga-web.vercel.app on your iPhone in Safari (mobile review split screen, move stepping, Feedback form).
-  2. Account/sync design & remaining `REQUIREMENTS.md` work in `PLAN.md` order.
+  1. Owner: listen to a game as music, then say merge or what to change.
+  2. Owner: HM-3, HM-4, PAL-2, PAL-3, PAL-4 in `docs/task-notes-2026-12-17/02-heatmap-palette-task-lists.md`.
+  3. Owner: check the phone review on an iPhone in Safari.
+  4. Account/sync design & remaining `REQUIREMENTS.md` work in `PLAN.md` order.
