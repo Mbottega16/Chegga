@@ -22,6 +22,18 @@ function getContext(): AudioContext {
   return ctx;
 }
 
+/** The shared context, running, or null where there is none. Call it inside a
+ * tap or key press: browsers only start sound there. */
+export function startAudio(): AudioContext | null {
+  try {
+    const audio = getContext();
+    void audio.resume();
+    return audio;
+  } catch {
+    return null;
+  }
+}
+
 function tone(freq: number, durationMs: number, type: OscillatorType = "sine", startDelayMs = 0): void {
   if (!isSoundEnabled() || audioBroken) return;
   try {

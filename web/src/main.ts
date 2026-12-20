@@ -62,6 +62,7 @@ import {
   iconStepBack,
   iconStepForward,
   iconSkipForward,
+  iconMusic,
   iconFlip,
   iconFlame,
   iconLink,
@@ -326,7 +327,9 @@ import {
   playLeakAlertSound,
   isSoundEnabled,
   setSoundEnabled,
+  startAudio,
 } from "./soundEffects";
+import type { MusicPanel } from "./musicPanel"; // its code is loaded by toggleMusic()
 import { saveBotGame, loadSavedBotGame, clearSavedBotGame } from "./botGameStorage";
 import { createProgressBar } from "./progressBar";
 import { readStorageSummary, type StorageSummary } from "./storageQuota";
@@ -606,6 +609,8 @@ app.innerHTML = `
                   <button type="button" class="icon-btn review-play-btn" id="review-autoplay" aria-label="Play it back" data-tip="Play it back">${iconPlay}</button>
                   <button type="button" class="icon-btn" id="review-next" aria-label="Next move" data-tip="Next move">${iconStepForward}</button>
                   <button type="button" class="icon-btn" id="review-last" aria-label="Jump to the last move" data-tip="Last move">${iconSkipForward}</button>
+                  <button type="button" class="icon-btn" id="review-music-btn" aria-label="Play this game as music" aria-expanded="false" aria-controls="review-music" data-tip="Play as music">${iconMusic}</button>
+                  <div class="review-music" id="review-music" role="group" aria-label="Game music" hidden></div>
                 </div>
                 <div id="review-shortcuts-help" class="review-shortcuts-help" style="display:none">
                   <div class="shortcuts-header">
@@ -617,6 +622,7 @@ app.innerHTML = `
                     <div><kbd>↓</kbd> / <kbd>↑</kbd></div><div>Cycle candidate moves (heatmap on)</div>
                     <div><kbd>Home</kbd> / <kbd>End</kbd></div><div>First / Last move</div>
                     <div><kbd>Space</kbd></div><div>Play back game (autoplay)</div>
+                    <div><kbd>M</kbd></div><div>Play the game as music</div>
                     <div><kbd>B</kbd></div><div>Move heatmap on / off</div>
                     <div><kbd>W</kbd></div><div>Jump to your worst move</div>
                     <div><kbd>F</kbd></div><div>Fix your mistakes, one by one</div>
@@ -1656,6 +1662,8 @@ const reviewPrevBtn = document.querySelector<HTMLButtonElement>("#review-prev")!
 const reviewNextBtn = document.querySelector<HTMLButtonElement>("#review-next")!;
 const reviewLastBtn = document.querySelector<HTMLButtonElement>("#review-last")!;
 const reviewAutoplayBtn = document.querySelector<HTMLButtonElement>("#review-autoplay")!;
+const reviewMusicBtn = document.querySelector<HTMLButtonElement>("#review-music-btn")!;
+const reviewMusicHost = document.querySelector<HTMLDivElement>("#review-music")!;
 const reviewWhy = document.querySelector<HTMLParagraphElement>("#review-why")!;
 const reviewBlunderDnaHost = document.querySelector<HTMLDivElement>("#review-blunder-dna-host")!;
 const reviewCandidatesHost = document.querySelector<HTMLDivElement>("#review-candidates")!;
@@ -1728,6 +1736,7 @@ function toggleReviewAutoplay() {
   }
   // Pressing play at the end replays from the top rather than doing nothing.
   if (reviewIndex >= review.steps.length - 1) showReviewStep(-1);
+  musicPanel?.pause();
   setIconButtonLabel(reviewAutoplayBtn, "Pause", iconPause);
   reviewAutoplayBtn.setAttribute("aria-pressed", "true");
   reviewAutoplayTimer = window.setInterval(() => {
@@ -1737,6 +1746,46 @@ function toggleReviewAutoplay() {
     }
     showReviewStep(reviewIndex + 1);
   }, REVIEW_AUTOPLAY_MS);
+}
+
+// The game as music (musicPanel.ts). Its code loads on the first tap.
+let musicPanel: MusicPanel | null = null;
+let musicRequest = 0;
+
+function closeMusic() {
+  musicRequest += 1; // a panel still loading must not open now
+  musicPanel?.close();
+  musicPanel = null;
+  reviewMusicBtn.setAttribute("aria-expanded", "false");
+  reviewMusicBtn.parentElement!.classList.remove("has-music");
+}
+
+async function toggleMusic() {
+  if (!review) return;
+  if (musicPanel) return closeMusic();
+  stopReviewAutoplay();
+  const ctx = startAudio(); // before the await, while this still counts as a tap
+  const request = ++musicRequest;
+  const game = review;
+  try {
+    const { openMusicPanel } = await import("./musicPanel");
+    if (request !== musicRequest) return;
+    reviewMusicBtn.setAttribute("aria-expanded", "true");
+    reviewMusicBtn.parentElement!.classList.add("has-music");
+    musicPanel = openMusicPanel(reviewMusicHost, {
+      ctx,
+      moves: game.steps,
+      at: reviewIndex,
+      fileName: `chegga-game-${(game.gameId ?? String(Date.now())).replace(/[^\w-]/g, "-")}.mid`,
+      showMove: (move) => showReviewStep(move, true),
+      // The caption changes twice a second while the music plays: too fast to read aloud.
+      onState: (playing) => reviewCaption.setAttribute("aria-live", playing ? "off" : "polite"),
+    });
+  } catch {
+    if (request !== musicRequest) return;
+    reviewExportStatus.textContent = "The music could not load. Check your connection and try again.";
+    reviewExportStatus.style.display = "";
+  }
 }
 
 /** Draws a candidate overlay on the 2D board and, when open, the 3D one. */
@@ -1844,7 +1893,9 @@ function updateReviewActions(step: ReviewStep | null) {
   }
 }
 
-function showReviewStep(index: number) {
+/** `fromMusic`: the music player is moving the board, so the review's own
+ * sounds stay quiet and the player is not told about its own step. */
+function showReviewStep(index: number, fromMusic = false) {
   if (!review || !playBoard) return;
   endTry(); // stepping the review leaves any position being tried
   isViewingPunishment = false;
@@ -1889,7 +1940,7 @@ function showReviewStep(index: number) {
       board3dInstance?.flashSquareQuality(step.to, color);
       board3dInstance?.showMoveTrail(step.from, step.to, color, classification);
       // Sound only on the way forward. Review stepping never animates.
-      if (movingForward && step.isHuman) {
+      if (movingForward && step.isHuman && !fromMusic) {
         if (classification === "brilliant") {
           playBrilliantSound();
           playedMoveAudio = true;
@@ -1903,7 +1954,7 @@ function showReviewStep(index: number) {
       playBoard.showArrow(step.bestMoveUci.slice(0, 2) as Square, step.bestMoveUci.slice(2, 4) as Square);
     }
   }
-  if (!playedMoveAudio && clamped !== oldIndex) {
+  if (!playedMoveAudio && !fromMusic && clamped !== oldIndex) {
     playStepSound();
   }
   board3dInstance?.setPosition(playBoard.getFen());
@@ -1958,6 +2009,7 @@ function showReviewStep(index: number) {
   // a review (which also lands there). It leaves with the first step back.
   if (!atEnd) setReviewFinish("");
   else if (clamped === oldIndex + 1) setReviewFinish(finishLine(summarizeGame(review)[review.humanColor]));
+  if (!fromMusic) musicPanel?.movedTo(clamped);
 }
 
 function setReviewFinish(line: string) {
@@ -1971,6 +2023,7 @@ function setReviewFinish(line: string) {
 function enterReview(next: ReviewGame) {
   showBoard();
   stopReviewAutoplay();
+  closeMusic();
   preserveBotGameForLater();
   review = next;
   reviewIndex = next.steps.length; // so landing on the last step counts as "forward"
@@ -2055,6 +2108,7 @@ function openReviewForPgn(
  * about to do with it (a new game, a drill, an undo). */
 function exitReview() {
   stopReviewAutoplay();
+  closeMusic();
   endTry();
   candidateRequestId += 1;
   review = null;
@@ -2107,6 +2161,7 @@ reviewLastBtn.addEventListener("click", () => {
   if (review) showReviewStep(review.steps.length - 1);
 });
 reviewAutoplayBtn.addEventListener("click", toggleReviewAutoplay);
+reviewMusicBtn.addEventListener("click", () => void toggleMusic());
 for (const host of [reviewStripHost, reviewMovesHost]) {
   host.addEventListener("click", (e) => {
     const chip = (e.target as HTMLElement).closest<HTMLElement>("[data-review-index]");
@@ -2188,7 +2243,11 @@ document.addEventListener("keydown", (e) => {
     showReviewStep(review.steps.length - 1);
   } else if (e.key === " ") {
     e.preventDefault();
-    toggleReviewAutoplay();
+    if (musicPanel) musicPanel.toggle();
+    else toggleReviewAutoplay();
+  } else if (e.key === "m" || e.key === "M") {
+    e.preventDefault();
+    void toggleMusic();
   } else if (e.key === "b" || e.key === "B") {
     e.preventDefault();
     setReviewHeatmap(!reviewShowBefore);
@@ -2638,6 +2697,7 @@ function finishDrill() {
 
 function startTry(p: Puzzle) {
   stopReviewAutoplay();
+  musicPanel?.pause();
   preserveBotGameForLater();
   tryTarget = p;
   tryRewarded = false;
