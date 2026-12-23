@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
+import { openDrawer } from "./drawers";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -26,6 +27,7 @@ test("phone review keeps the board, step bar, and caption together without scrol
 
   await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
   const firstGame = page.locator("#recent-list li").first();
+  await openDrawer(page, "review");
   await firstGame.click({ timeout: 30_000 });
   await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(300);
@@ -75,6 +77,7 @@ test("phone review keeps the board, step bar, and caption together without scrol
 
   // Open a fresh imported game with a real blunder so "Try this position" (#review-try) is available:
   await page.locator("#tab-games").click();
+  await openDrawer(page, "review");
   await page.locator("#import-input").fill("1. e4 e5 2. Qh5 Nc6 3. Qxe5+ Nxe5 4. d4 Nc6 0-1");
   await page.locator("#import-side").selectOption("white");
   await page.locator("#import-btn").click();

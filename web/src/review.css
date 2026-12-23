@@ -600,10 +600,6 @@ button.rs-count:focus-visible {
   padding: 12px 16px;
   flex: 0 0 auto;
 }
-.import-heading {
-  margin: 0 0 8px;
-  font-size: var(--fs-md);
-}
 .import-form textarea {
   width: 100%;
   box-sizing: border-box;

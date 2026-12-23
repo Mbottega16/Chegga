@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openDrawer } from "./drawers";
 
 // The review's heat map in the running app, with a built-in sample game and the
 // real engine: the key under the board, the pawns each move gives up, and
@@ -21,6 +22,7 @@ test("heat map: key, pawns given up, and a tap on a shaded square", async ({ pag
   await page.goto("/");
   await page.waitForTimeout(800);
   await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+  await openDrawer(page, "review");
   await page.locator("#recent-list li").first().click({ timeout: 30_000 });
   await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
 
@@ -34,7 +36,7 @@ test("heat map: key, pawns given up, and a tap on a shaded square", async ({ pag
   // The key lists exactly the grades drawn on the board.
   await expect(legend).toBeVisible();
   const drawn = await page.locator("#play-board-wrap g.hm-move").evaluateAll((els) =>
-    [...new Set(els.map((el) => [...el.classList].find((c) => /^hm-(?!move|strong|played|owner|preview|focus)/.test(c))!.slice(3)))].sort(),
+    [...new Set(els.map((el) => [...el.classList].find((c) => /^hm-(?!move|strong|played|quiet|preview|focus)/.test(c))!.slice(3)))].sort(),
   );
   const keyed = await legend.locator(".hm-key").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.tier!).sort());
   expect(drawn.length).toBeGreaterThanOrEqual(1);
@@ -42,7 +44,7 @@ test("heat map: key, pawns given up, and a tap on a shaded square", async ({ pag
   await expect(legend.locator(".hm-key i").first()).not.toBeEmpty(); // each key carries its glyph, not only a color
 
   // Numbers on the board are pawns given up, never a bare color.
-  const gaps = await page.locator("#play-board-wrap .hm-gap text").allTextContents();
+  const gaps = await page.locator("#play-board-wrap .hm-gap").allTextContents();
   expect(gaps.length).toBeGreaterThanOrEqual(1);
   for (const g of gaps) expect(g).toMatch(/^(best|no mate|−\d+\.\d|−M\d+)$/);
 
@@ -70,6 +72,7 @@ test("review move list: one tab stop, arrows move through it", async ({ page }) 
   await page.goto("/");
   await page.waitForTimeout(800);
   await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+  await openDrawer(page, "review");
   await page.locator("#recent-list li").first().click({ timeout: 30_000 });
   await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
 
@@ -98,6 +101,7 @@ async function openHeatMap(page: Page) {
   await page.goto("/");
   await page.waitForTimeout(800);
   await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+  await openDrawer(page, "review");
   await page.locator("#recent-list li").first().click({ timeout: 30_000 });
   await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
   await page.keyboard.press("w");
@@ -134,7 +138,7 @@ test("heat map numbers are painted after every arrow", async ({ page }) => {
 test("heat map numbers stay readable on a phone and follow a resize", async ({ page }) => {
   test.setTimeout(120_000);
   const textPx = () =>
-    page.locator("#play-board-wrap .hm-gap text").first().evaluate((el) => {
+    page.locator("#play-board-wrap .hm-gap").first().evaluate((el) => {
       const board = el.closest("svg")!.getBoundingClientRect().width;
       return (parseFloat(getComputedStyle(el).fontSize) * board) / 100;
     });
@@ -142,22 +146,54 @@ test("heat map numbers stay readable on a phone and follow a resize", async ({ p
   await openHeatMap(page);
   expect(await textPx()).toBeGreaterThanOrEqual(10);
 
-  // Every number stays on the board, and none covers another.
-  const boxes = await page.locator("#play-board-wrap .hm-gap rect").evaluateAll((els) =>
-    els.map((el) => ["x", "y", "width", "height"].map((a) => Number(el.getAttribute(a)))),
+  // Every number sits in the middle of its own square, inside it.
+  const numbers = await page.locator("#play-board-wrap .hm-gap").evaluateAll((els) =>
+    els.map((el) => {
+      const n = el.getBoundingClientRect();
+      const order = (el as SVGElement).dataset.order;
+      const to = el.closest("svg")!.querySelector<SVGElement>(`.hm-move[data-order="${order}"]`)!.dataset.to;
+      const s = document.querySelector(`#play-board-wrap [data-square="${to}"]`)!.getBoundingClientRect();
+      return { to, off: Math.abs(n.x + n.width / 2 - s.x - s.width / 2), spill: n.width - s.width, inside: n.y >= s.y && n.bottom <= s.bottom };
+    }),
   );
-  for (const [i, [x, y, w, h]] of boxes.entries()) {
-    expect(Math.min(x, y)).toBeGreaterThanOrEqual(0);
-    expect(Math.max(x + w, y + h)).toBeLessThanOrEqual(100);
-    for (const [x2, y2, w2, h2] of boxes.slice(i + 1)) {
-      const apart = x + w <= x2 || x2 + w2 <= x || y + h <= y2 || y2 + h2 <= y;
-      expect(apart, `numbers overlap: ${[x, y, w, h]} and ${[x2, y2, w2, h2]}`).toBe(true);
-    }
+  expect(new Set(numbers.map((n) => n.to)).size).toBe(numbers.length); // one to a square
+  for (const n of numbers) {
+    expect(n.off, `${n.to} is off center`).toBeLessThanOrEqual(1.5);
+    expect(n.spill, `${n.to} is wider than its square`).toBeLessThanOrEqual(0);
+    expect(n.inside, `${n.to} leaves its square`).toBe(true);
   }
 
   // A wide board draws them at their own size, with no reload in between.
   await page.setViewportSize({ width: 1366, height: 768 });
   await expect
-    .poll(() => page.locator("#play-board-wrap .hm-gap text").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize)))
-    .toBeCloseTo(2.4, 1);
+    .poll(() => page.locator("#play-board-wrap .hm-gap").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize)))
+    .toBeCloseTo(2.1, 1);
+});
+
+// Ten arrows at once buried the one that mattered (owner, 2026-12-20).
+test("heat map at rest shows a few arrows; touching a square brings its own", async ({ page }) => {
+  test.setTimeout(120_000);
+  await openHeatMap(page);
+  const wrap = page.locator("#play-board-wrap");
+  await page.mouse.move(1, 1);
+  await expect.poll(() => wrap.locator("g.hm-move").count(), { timeout: 60_000 }).toBeGreaterThan(5);
+  expect(await wrap.locator("g.hm-move:visible").count()).toBeLessThanOrEqual(4); // three pieces and the move played
+  await expect(wrap.locator("g.hm-strong")).toHaveCount(1);
+  // The strong arrow is the engine's first choice, also when others are graded "best" too.
+  const strong = await page.evaluate(() => {
+    const g = document.querySelector<SVGElement>("#play-board-wrap g.hm-strong")!;
+    const first = document.querySelector<HTMLElement>("#review-candidates .candidate-chip")!;
+    return { arrow: g.dataset.from! + g.dataset.to!, first: first.dataset.candidate!.slice(0, 4) };
+  });
+  expect(strong.arrow).toBe(strong.first);
+  await expect(wrap.locator(".play-arrow-layer line")).toHaveCount(0);
+
+  // A move whose arrow waits: its square brings it up. Read in one go, so a late engine answer cannot redraw in between.
+  const lifted = await wrap.evaluate((el) => {
+    const quiet = el.querySelector<SVGElement>("g.hm-move.hm-quiet")!;
+    el.querySelector(`[data-square="${quiet.dataset.to}"]`)!.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+    return [...el.querySelectorAll<SVGElement>("g.hm-move.hm-focus")].map((m) => getComputedStyle(m).display);
+  });
+  expect(lifted.length).toBeGreaterThanOrEqual(1);
+  expect(lifted).not.toContain("none");
 });

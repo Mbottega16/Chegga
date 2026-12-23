@@ -48,7 +48,7 @@ for (const size of SIZES) {
   await page.goto(URL, { waitUntil: "networkidle" });
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
-  await page.locator("#recent-list li").first().waitFor({ timeout: 30000 });
+  await page.locator("#recent-list li").first().waitFor({ state: "attached", timeout: 30000 });
   await page.waitForTimeout(6000); // let the start-up banner finish
   for (const id of TOOLS) {
     await page.goto(`${URL}#open=${id}-section`, { waitUntil: "networkidle" });
@@ -59,6 +59,7 @@ for (const size of SIZES) {
   await page.goto(URL, { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
   await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+  await page.locator('[data-drawer="drawer-review"]').click();
   await page.locator("#recent-list li").first().click({ timeout: 30000 });
   await page.locator("#review-panel").waitFor({ timeout: 60000 });
   await page.waitForTimeout(6000);

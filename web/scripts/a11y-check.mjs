@@ -15,6 +15,7 @@ async function ready(p, review) {
   await p.locator("#splash").waitFor({ state: "detached", timeout: 40000 });
   if (review) {
     await p.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+    await p.locator('[data-drawer="drawer-review"]').click();
     await p.locator("#recent-list li").first().click({ timeout: 30000 });
     await p.waitForTimeout(1500);
     await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());

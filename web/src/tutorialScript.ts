@@ -191,7 +191,7 @@ export function buildBeats(moment: TeachableMoment, deepLines: AnalysisLine[], c
     "For any position, the heatmap shows the strong moves, the arrow shows the best one, and a short reason says why. That works for any game you have played, at any move.",
     moment.isExample
       ? "Connect your username on the next page and it works on your own games."
-      : "Chegga saved this position under Review a game, so you can practice it again.",
+      : "Chegga saved this position in your Saved Tactical Vault, so you can practice it again.",
   ];
 
   return [

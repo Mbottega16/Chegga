@@ -190,6 +190,7 @@ for (const s of SIZES) {
   await page.waitForTimeout(2500);
   screens.push({ name: "sample games picker", tab: await tabAudit(page, "picker"), targets: await targetAudit(page, "picker"), tips: await tooltipAudit(page, "picker") });
 
+  await page.locator('[data-drawer="drawer-games"]').click().catch(() => {});
   const card = page.locator("#picker-section .picker-card, #recent-list .recent-row, #recent-list li").first();
   if (await card.count()) {
     await card.scrollIntoViewIfNeeded().catch(() => {});

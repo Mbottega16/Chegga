@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { closeDrawer, openDrawer } from "./drawers";
 
 // These specs are about the page itself, not the first-run tutorial (see
 // tutorial.spec.ts), so they start as a visitor who has already been through it.
@@ -95,6 +96,7 @@ test.describe("landing page smoke", () => {
 
   test("the game picker shows a waiting state before there are games", async ({ page }) => {
     await page.goto("/");
+    await openDrawer(page, "games");
     const section = page.locator("#picker-section");
     await expect(section).toBeVisible();
     await expect(section.locator(".empty-state")).toBeVisible();
@@ -130,6 +132,7 @@ test.describe("bundled demo dataset", () => {
     });
 
     await page.goto("/");
+    await openDrawer(page, "games");
     await page.locator(".picker-demo-cta-btn").first().click();
 
     await expect(page.locator("#demo-banner")).toBeVisible();
@@ -159,12 +162,15 @@ test.describe("bundled demo dataset", () => {
 
   test("clearing the demo returns the page to its empty state", async ({ page }) => {
     await page.goto("/");
+    await openDrawer(page, "games");
     await page.locator(".picker-demo-cta-btn").first().click();
     await expect(page.locator("#demo-banner")).toBeVisible();
 
+    await closeDrawer(page);
     await page.locator("#demo-clear-btn").click();
 
     await expect(page.locator("#demo-banner")).toBeHidden();
+    await openDrawer(page, "games");
     await expect(page.locator("#picker-section .empty-state")).toBeVisible();
     await expect(page.locator("#road-section")).toHaveJSProperty("style.display", "none");
   });
@@ -172,6 +178,7 @@ test.describe("bundled demo dataset", () => {
   test("the demo survives a reload without trying to sync a fake account", async ({ page }) => {
     const siteRequests: string[] = [];
     await page.goto("/");
+    await openDrawer(page, "games");
     await page.locator(".picker-demo-cta-btn").first().click();
     await expect(page.locator("#demo-banner")).toBeVisible();
 

@@ -21,7 +21,7 @@
 import { Chess, type Square } from "chess.js";
 import { playPieceHtml, pieceImgUrl, PIECE_GLYPH } from "./pieceSet";
 import { effectsEnabled } from "./juice";
-import { gapLabelBox, gapScale, placeLabel, splitTrail, trailFadeStops, type Box } from "./trailGeometry";
+import { numberScale, placeLabel, splitTrail, squeezeTo, stopShort, trailFadeStops, type Box } from "./trailGeometry";
 import { GRADE_EDGE, MOVE_QUALITY_TITLES } from "./classificationColors";
 
 const SELECTED_COLOR = "#3a4a2e";
@@ -49,10 +49,13 @@ const PIECE_NAMES: Record<string, string> = {
 const TRAIL_TIER_ORDER: Record<string, number> = {
   blunder: 0, mistake: 1, inaccuracy: 2, good: 3, excellent: 4, best: 5, brilliant: 6,
 };
-const UNIFORM_TRAIL_WIDTH = 1.9;
+const TRAIL_WIDTH = 1.2;
+const BEST_TRAIL_WIDTH = 1.7; // the one to look at first
 const TRAIL_OPACITY: Record<string, number> = {
-  blunder: 0.55, mistake: 0.55, inaccuracy: 0.58, good: 0.7, excellent: 0.82, best: 0.96, brilliant: 1,
+  blunder: 0.55, mistake: 0.55, inaccuracy: 0.55, good: 0.45, excellent: 0.45, best: 0.5, brilliant: 1,
 };
+
+const SHADED = new Set(["brilliant", "best", "excellent", "good"]); // the grades worth a number at rest
 
 /** One arrow on the board. `color` is any CSS color. */
 export interface BoardArrow {
@@ -88,6 +91,7 @@ export interface CandidateTrail {
   played?: boolean; // the move actually made in the game
   preview?: boolean; // a move tapped in the candidate list
   gap?: string; // pawns given up, shown on an empty destination square
+  quiet?: boolean; // drawn only while its piece or its square is touched
 }
 
 export type GameStatus =
@@ -128,7 +132,7 @@ export class PlayBoard {
   private animateArrowsOnce = false;
   private candidateTrails: CandidateTrail[] = [];
   private animateTrailsOnce = false;
-  private drawnGapScale = 1; // the number size the trails were last drawn at
+  private drawnNumberScale = 1; // the number size the trails were last drawn at
   // Each board draws its own SVG arrowheads; the marker ids must not
   // collide between the several boards on one page.
   private static nextUid = 0;
@@ -194,7 +198,7 @@ export class PlayBoard {
     // The heat map's numbers are sized for the board's width on screen.
     if (typeof ResizeObserver !== "undefined") {
       new ResizeObserver(() => {
-        if (this.candidateTrails.length && gapScale(this.container.clientWidth) !== this.drawnGapScale) this.render();
+        if (this.candidateTrails.length && numberScale(this.boardPx()) !== this.drawnNumberScale) this.render();
       }).observe(this.container);
     }
     this.render();
@@ -828,8 +832,9 @@ export class PlayBoard {
     const wasSquareFocused = hadFocus && !!(document.activeElement as HTMLElement)?.dataset?.square;
 
     // Trails first, then active move flow, arrows after: the call-outs
-    // stay the most prominent thing on the board wherever they overlap.
-    this.container.innerHTML = `<div class="play-board" role="grid" aria-label="Chessboard" aria-rowcount="8" aria-colcount="8">${rowsHtml}</div>${trailSvg}${moveFlowSvg}${arrowSvg}${promoOverlay}<div class="play-board-live sr-only" aria-live="polite" aria-atomic="true"></div>`;
+    // stay the most prominent thing on the board wherever they overlap. They sit
+    // inside the board, not its padded frame, so their units are exact squares.
+    this.container.innerHTML = `<div class="play-board" role="grid" aria-label="Chessboard" aria-rowcount="8" aria-colcount="8">${rowsHtml}${trailSvg}${moveFlowSvg}${arrowSvg}</div>${promoOverlay}<div class="play-board-live sr-only" aria-live="polite" aria-atomic="true"></div>`;
 
     if (this.pendingPromotion) {
       const firstPromo = this.container.querySelector<HTMLButtonElement>(".play-promo-btn");
@@ -1224,9 +1229,15 @@ export class PlayBoard {
       </svg>`;
   }
 
-  /** The move heatmap: a glowing arrow per candidate, from the piece to where
-   * it could go, with energy flowing toward the destination, a quality symbol
-   * on its end, and a dashed outline on the move actually played. */
+  /** Width of the eight squares, without the frame around them. */
+  private boardPx(): number {
+    return this.container.querySelector?.<HTMLElement>(".play-board")?.clientWidth ?? this.container.clientWidth;
+  }
+
+  /** The move heatmap: an arrow per candidate from the piece to where it could
+   * go, and a number in the middle of the square: what the move gives up. At
+   * rest only the leading moves and the one played (dashed edge) show their
+   * arrow; touching a piece or a square brings up the rest. */
   private renderTrails(displayFiles: string[], displayRanks: number[]): string {
     const squarePx = 100 / 8;
     const center = (square: Square) => {
@@ -1235,12 +1246,13 @@ export class PlayBoard {
       return { x: file * squarePx + squarePx / 2, y: rank * squarePx + squarePx / 2 };
     };
     const n = (v: number) => Math.round(v * 100) / 100;
-    const sorted = [...this.candidateTrails].sort(
+    // Weakest first, so the strongest is drawn last. Reversed before the (stable)
+    // sort: of several moves graded "best", the engine's first choice ends up last.
+    const sorted = [...this.candidateTrails].reverse().sort(
       (a, b) => (TRAIL_TIER_ORDER[a.tier] ?? 0) - (TRAIL_TIER_ORDER[b.tier] ?? 0),
     );
-    // Moves that share a destination stack their marks, strongest first.
-    const landing = new Map<Square, CandidateTrail[]>();
-    for (const t of [...sorted].reverse()) landing.set(t.to, [...(landing.get(t.to) ?? []), t]);
+    // The strongest move landing on each square (the last one set wins).
+    const landing = new Map(sorted.map((t) => [t.to, t]));
     // A label may not cover a piece, nor another label from the same piece
     // (those are the ones shown together).
     const occupied: Box[] = this.chess
@@ -1253,18 +1265,20 @@ export class PlayBoard {
       });
     const placed = new Map<Square, Box[]>();
     const gradients: string[] = [];
-    const gaps: string[] = [];
-    const scale = gapScale(this.container.clientWidth);
-    this.drawnGapScale = scale;
+    const numbers: string[] = [];
+    const scale = numberScale(this.boardPx());
+    this.drawnNumberScale = scale;
     const moves = sorted.map((t, i) => {
       const from = center(t.from);
       const to = center(t.to);
-      const width = UNIFORM_TRAIL_WIDTH;
-      const opacity = TRAIL_OPACITY[t.tier] ?? 0.6;
+      const top = i === sorted.length - 1 && (t.tier === "best" || t.tier === "brilliant");
+      const width = top ? BEST_TRAIL_WIDTH : TRAIL_WIDTH;
+      const opacity = top ? 1 : (TRAIL_OPACITY[t.tier] ?? 0.55);
+      const occupiedSquare = !!this.chess.get(t.to);
       // Subdivide the exact curve so the arrowhead aligns with the shaft's tangent
       // and never bows off the board edge on either orientation.
       const head = width * 1.5 + 1.6;
-      const { shaft, base, tip, dx, dy } = splitTrail(from, to, head);
+      const { shaft, base, tip, dx, dy } = splitTrail(from, t.gap || occupiedSquare ? stopShort(from, to) : to, head);
       const half = head * 0.62;
       const points = `${n(tip.x)},${n(tip.y)} ${n(base.x - dy * half)},${n(base.y + dx * half)} ${n(base.x + dy * half)},${n(base.y - dx * half)}`;
       const gradientId = `play-trail-fade-${this.uid}-${i}`;
@@ -1281,20 +1295,13 @@ export class PlayBoard {
       gradients.push(
         `<linearGradient id="${edgeId}" gradientUnits="userSpaceOnUse" x1="${n(from.x)}" y1="${n(from.y)}" x2="${n(base.x)}" y2="${n(base.y)}">${edgeStops}</linearGradient>`,
       );
-      const strong = t.tier === "best" || t.tier === "brilliant";
-      const sharing = landing.get(t.to)!;
-      const slot = sharing.indexOf(t);
-      // The resting number sits only on an empty square. It is drawn after all
-      // the moves, so no later arrow can cover it.
-      const gap = t.gap && !this.chess.get(t.to) && slot < 2 ? t.gap : "";
-      if (gap) {
-        const { box, textLength } = gapLabelBox(to, gap, scale, sharing.length > 1 ? slot : null);
-        const fit = textLength ? ` textLength="${textLength}" lengthAdjust="spacingAndGlyphs"` : "";
-        gaps.push(`
-        <g class="hm-gap" data-from="${t.from}" data-order="${i}">
-          <rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="1"/>
-          <text x="${n(box.x + box.w / 2)}" y="${n(box.y + box.h / 2)}"${fit}>${gap}</text>
-        </g>`);
+      // One number to a square, the strongest move's, and none on top of a
+      // piece. Drawn after all the moves, so no arrow can cover it.
+      if (t.gap && !occupiedSquare && SHADED.has(t.tier) && landing.get(t.to) === t) {
+        const fit = squeezeTo(t.gap, scale);
+        numbers.push(
+          `<text class="hm-gap" data-from="${t.from}" data-order="${i}" x="${n(to.x)}" y="${n(to.y)}"${fit ? ` textLength="${fit}" lengthAdjust="spacingAndGlyphs"` : ""}>${t.gap}</text>`,
+        );
       }
       const text = [t.played ? "Played" : "", t.label ?? MOVE_QUALITY_TITLES[t.tier] ?? ""].filter(Boolean).join(" · ");
       const labelWidth = text.length * 1.45 + 2.4;
@@ -1304,13 +1311,13 @@ export class PlayBoard {
       const classes = [
         "hm-move",
         `hm-${t.tier}`,
-        strong ? "hm-strong" : "",
+        top ? "hm-strong" : "",
         t.played ? "hm-played" : "",
-        slot < 4 || t.played ? "hm-owner" : "",
+        t.quiet ? "hm-quiet" : "",
         t.preview ? "hm-preview" : "",
       ].filter(Boolean).join(" ");
       return `
-        <g class="${classes}" data-from="${t.from}" data-order="${i}" style="--hm:${t.color};--hm-o:${opacity};--hm-delay:-${(i % 6) * 0.17}s">
+        <g class="${classes}" data-from="${t.from}" data-to="${t.to}" data-order="${i}" style="--hm:${t.color};--hm-o:${opacity};--hm-delay:-${(i % 6) * 0.17}s">
           ${t.played ? `<path class="hm-played-edge" d="${shaft}" stroke-width="${n(width + 1.8)}"/>` : ""}
           <path class="hm-casing" d="${shaft}" stroke="url(#${edgeId})" stroke-width="${n(width + 0.9)}"/>
           <path class="hm-body" d="${shaft}" stroke="url(#${gradientId})" stroke-width="${width}"/>
@@ -1322,25 +1329,25 @@ export class PlayBoard {
         </g>`;
     });
     return `
-      <svg class="play-trail-layer${this.animateTrailsOnce ? " play-trail-layer-in" : ""}" style="--hm-gap-scale:${n(scale)}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <svg class="play-trail-layer${this.animateTrailsOnce ? " play-trail-layer-in" : ""}" style="--hm-number:${n(scale)}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs>${gradients.join("")}</defs>
-        ${moves.join("")}${gaps.join("")}
+        ${moves.join("")}${numbers.join("")}
       </svg>`;
   }
 
-  /** Lifts one piece's arrows to the top and fades the rest: the piece under
-   * the pointer or keyboard focus, else the selected piece, else the move
-   * tapped in the candidate list. */
+  /** Shows one piece's arrows and hides the rest: the piece under the pointer
+   * or keyboard focus, or the moves landing on that square, else the selected
+   * piece, else the move tapped in the candidate list. */
   private applyHeatFocus(): void {
     const layer = this.container.querySelector?.<SVGSVGElement>(".play-trail-layer");
     if (!layer) return;
     const moves = [...layer.querySelectorAll<SVGGElement>("g.hm-move")].sort(
       (a, b) => Number(a.dataset.order) - Number(b.dataset.order),
     );
-    const origin = [this.heatHover, this.selected].find((s) => s && moves.some((m) => m.dataset.from === s));
-    const lifted = origin
-      ? moves.filter((m) => m.dataset.from === origin)
-      : moves.filter((m) => m.classList.contains("hm-preview"));
+    const at = (key: "from" | "to", square: Square | null) => moves.filter((m) => square && m.dataset[key] === square);
+    const lifted =
+      [at("from", this.heatHover), at("to", this.heatHover), at("from", this.selected)].find((found) => found.length) ??
+      moves.filter((m) => m.classList.contains("hm-preview"));
     layer.classList.toggle("hm-focusing", lifted.length > 0);
     // Re-appending in rank order restores the resting stack; the lifted moves
     // then go last, which is "on top" in SVG.

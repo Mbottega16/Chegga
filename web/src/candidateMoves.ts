@@ -197,6 +197,7 @@ export interface OverlayTrail {
   gap?: string; // "−0.4", shown on the destination square at rest
   played?: boolean;
   preview?: boolean;
+  quiet?: boolean; // its arrow waits until its piece or square is touched
 }
 
 export interface CandidateOverlay {
@@ -209,6 +210,19 @@ export interface CandidateOverlay {
 // go", not a map of every legal move. Brilliant gets the strongest wash --
 // it's the rare, attention-worthy one.
 const SHADED_TIERS: Record<string, number> = { brilliant: 0.7, best: 0.62, excellent: 0.5, good: 0.38 };
+
+const REST_ARROWS = 3;
+
+/** The squares a straight move passes over; none for a knight. */
+function squaresBetween(from: Square, to: Square): string[] {
+  const files = to.charCodeAt(0) - from.charCodeAt(0);
+  const ranks = Number(to[1]) - Number(from[1]);
+  if (files && ranks && Math.abs(files) !== Math.abs(ranks)) return [];
+  const steps = Math.max(Math.abs(files), Math.abs(ranks));
+  return Array.from({ length: Math.max(0, steps - 1) }, (_, i) =>
+    String.fromCharCode(from.charCodeAt(0) + Math.sign(files) * (i + 1)) + (Number(from[1]) + Math.sign(ranks) * (i + 1)),
+  );
+}
 
 export function isShadedTier(tier: string): boolean {
   return tier in SHADED_TIERS;
@@ -248,8 +262,19 @@ export function buildOverlay(
     arrows.push({ from: preview.from, to: preview.to, color: getClassColor(preview.tier), kind: "preview" });
   }
 
-  // Every ranked move gets an arrow, so a poor option reads as poor instead of
-  // being missing. Only the good ones tint their square (above).
+  // Every ranked move has an arrow, but at rest only a few are drawn: the best
+  // move of each of the three strongest pieces, and the move played. A piece's
+  // other moves run along the same line and weak moves are not the answer, so
+  // both wait for a touch (the good ones keep their shaded, numbered square).
+  const leading = new Set<string>();
+  const pieces = new Set<string>();
+  for (const c of candidates) {
+    if (!isShadedTier(c.tier) || pieces.has(c.from) || leading.size === REST_ARROWS) continue;
+    pieces.add(c.from);
+    // An arrow that would run across another numbered square waits too.
+    if (c !== best && squaresBetween(c.from, c.to).some((s) => tinted.has(s))) continue;
+    leading.add(c.uci);
+  }
   const trails: OverlayTrail[] = candidates.map((c) => ({
     from: c.from,
     to: c.to,
@@ -259,6 +284,7 @@ export function buildOverlay(
     gap: formatGap(c),
     ...(c.uci === playedUci ? { played: true } : {}),
     ...(c.uci === previewUci ? { preview: true } : {}),
+    ...(leading.has(c.uci) || c.uci === playedUci ? {} : { quiet: true }),
   }));
   // The move made in the game is always drawn, even if the engine's short list
   // left it out.

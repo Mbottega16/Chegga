@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openDrawer } from "./drawers";
 
 // The ad space (adSlot.ts, ads.css): the left menu on wide screens, the end of
 // the review on narrow ones. It never covers the board or the menu buttons,
@@ -80,6 +81,7 @@ test("folding empties the slot, and the choice is remembered", async ({ page }) 
 test("narrow screens: the slot comes at the end of the review, not in the menu", async ({ page }) => {
   test.skip(isWide(page), "the review slot is for narrow screens");
   await page.goto("/");
+  await openDrawer(page, "games");
   await page.locator(".picker-demo-cta-btn").first().click();
   await expect(page.locator("#demo-banner")).toBeVisible();
   await page.locator("#picker-track .picker-card").first().click();
@@ -124,6 +126,7 @@ test("wide screens: a second slot is pinned at the foot of the right panel, alwa
     await inView();
     // With a review open, scrolled to the end of the panel: the dock has not moved, and the panel above it is not covered.
     await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+    await openDrawer(page, "review");
     await page.locator("#recent-list li").first().click({ timeout: 30_000 });
     await expect(page.locator("#review-panel")).toBeVisible({ timeout: 60_000 });
     const before = await inView();

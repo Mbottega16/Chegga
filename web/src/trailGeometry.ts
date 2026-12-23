@@ -175,35 +175,29 @@ export function placeLabel(anchor: Point, w: number, h: number, blocked: Box[]):
   return best;
 }
 
-/** Board width, in CSS pixels, at which a resting number (2.4 board units
- * tall) is 10 px on screen. Smaller boards scale the number up to stay there. */
-const FULL_SIZE_BOARD_PX = 420;
-const MAX_GAP_SCALE = 1.45; // beyond this two numbers no longer fit one square
-const SQUARE = 100 / 8;
+/** The height of a resting number in board units: about 14 px on a laptop. */
+export const NUMBER_SIZE = 2.1;
+const MIN_NUMBER_PX = 10;
+const MAX_NUMBER_SCALE = 1.8; // beyond this a number no longer fits its square
+const NUMBER_ROOM = 11; // board units a number may be wide, inside a 12.5 square
 
-/** How much larger than normal to draw the resting numbers on a board this wide. */
-export function gapScale(boardPx: number): number {
+/** How much larger than normal to draw the resting numbers on a board this
+ * wide, so they never drop under 10 px. */
+export function numberScale(boardPx: number): number {
   if (!(boardPx > 0)) return 1; // not laid out yet
-  return Math.min(MAX_GAP_SCALE, Math.max(1, FULL_SIZE_BOARD_PX / boardPx));
+  const needed = Math.ceil((MIN_NUMBER_PX * 1e4) / (NUMBER_SIZE * boardPx)) / 100; // rounded up: never a hair under
+  return Math.min(MAX_NUMBER_SCALE, Math.max(1, needed));
 }
 
-export interface GapLabel {
-  box: Box;
-  /** Set when the words are wider than a square: the width to squeeze them to. */
-  textLength?: number;
+/** The width to squeeze a number to when its words are wider than the square
+ * ("no mate" on a phone), so neighbours never meet. */
+export function squeezeTo(text: string, scale: number): number | undefined {
+  return text.length * 0.56 * NUMBER_SIZE * scale > NUMBER_ROOM ? NUMBER_ROOM : undefined;
 }
 
-/** Where a move's resting number goes on its destination square: along the
- * bottom edge, or the top (`slot` 0) and bottom (`slot` 1) when two moves land
- * there. Never wider than the square, so neighbours cannot cover each other. */
-export function gapLabelBox(to: Point, text: string, scale: number, slot: number | null): GapLabel {
-  const h = 3.6 * scale;
-  const natural = (text.length * 1.35 + 1.2) * scale;
-  const w = Math.min(natural, SQUARE - 0.4);
-  // Beside the arrowhead when the square is shared, as far as the square allows.
-  const x = to.x - (slot === null ? 0 : Math.min(2.2, SQUARE / 2 - w / 2));
-  const bottom = SQUARE / 2 - 0.65 - h / 2;
-  const y = slot === null ? to.y + bottom : to.y + (slot === 0 ? -3.5 : 3.5);
-  const box = { x: round(x - w / 2), y: round(y - h / 2), w: round(w), h: round(h) };
-  return natural > w ? { box, textLength: round(w - 1) } : { box };
+/** Where an arrow stops when its square holds a number or a piece: short of
+ * the middle, on the side it comes from. */
+export function stopShort(from: Point, to: Point, by = 4.6): Point {
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  return { x: to.x - ((to.x - from.x) / length) * by, y: to.y - ((to.y - from.y) / length) * by };
 }
