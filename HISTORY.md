@@ -19,6 +19,17 @@ This repo is public, so private planning notes stay in the owner's vault, not he
 
 ---
 
+## 2026-12-20 — Calmer heat map, side panels, a ring for background analysis
+*Mac · Claude · branch `heatmap-declutter-2026-12-20`, not merged*
+- **Changed (heat map):** at rest at most three arrows (the best move of each leading piece, skipped if it would cross another numbered square) plus the move played; other good moves are a shaded square with a small number in its middle, and touching a piece or square shows its arrows (`quiet` in `candidateMoves.ts`). Arrows stop short of the number. The best move is drawn once: the tutorial and the 3D board used to lay a second arrow on it.
+- **Changed (overlay position):** arrow layers now sit inside `.play-board`. On phones they were stretched over its 4 px frame, so every arrow and number was slightly off its square.
+- **Changed (Games tab):** Review any game, Previously Played Games and Saved Tactical Vault are one row each and slide in from the right (`<dialog class="side-drawer">`, `studioMenu.ts`): over the page on a phone, over the side panel on a wide screen. Browser tests open them with `tests/e2e/drawers.ts`.
+- **Changed (background analysis):** the text line and bar are gone; the header Sync button shows a ring and "3/24" at a fixed width. Only a failure still prints a line.
+- **Why:** the owner, by voice, 2026-12-20: too much overlap, a doubled best arrow, numbers smaller or centred, home too busy, panels from the side and not dropping down, the analysis line moving and taking space.
+- **Verified:** Vitest 584 passed, type check and `lint:design` clean, Playwright desktop + mobile + WebKit 379 passed / 50 skipped, 0 failed (2026-12-23).
+- **Not checked:** a real iPhone.
+- **Left open:** merge needs the owner's yes; HM-4, PAL-2, PAL-3, PAL-4.
+
 ## 2026-12-20 — Heat map fixes; play a game as music
 *Mac · Claude · branches `heatmap-fixes-2026-12-20` (`dd3e07d`) and, on top of it, `game-as-music-2026-12-20` (`0ac9f4c`); merged into `main` the same day on the owner's yes*
 - **Changed (heat map):** move numbers are drawn above every arrow; on a phone board they scale up to 10.1 px (were 7.2), laptop unchanged at 15.8 px; raw-colour budget 30 to 26.

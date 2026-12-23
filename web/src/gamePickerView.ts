@@ -123,9 +123,9 @@ export function renderGamePicker(
 }
 
 export function renderSavedPositions(saved: SavedPuzzleRecord[], solvedIds: Set<string>): string {
-  if (!saved.length) return "";
+  if (!saved.length) return `<p class="status-line">Nothing saved yet. While you review a game, tap the bookmark to keep a position here.</p>`;
   const dueCount = saved.filter((p) => isDueForReview(p)).length;
-  const dueSummary = dueCount > 0 ? `<span class="saved-due-summary">${dueCount} due</span>` : "";
+  const dueSummary = dueCount > 0 ? `<p class="saved-due-summary">${dueCount} due</p>` : "";
 
   const rows = saved
     .map((p) => {
@@ -159,5 +159,5 @@ export function renderSavedPositions(saved: SavedPuzzleRecord[], solvedIds: Set<
       </li>`;
     })
     .join("");
-  return `<div class="saved-vault-header"><h3 class="picker-subheading">Saved Tactical Vault <span class="picker-count">${saved.length}</span></h3>${dueSummary}</div><ul class="saved-list">${rows}</ul>`;
+  return `${dueSummary}<ul class="saved-list">${rows}</ul>`;
 }

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openDrawer } from "./drawers";
 
 // The review's music bar, in the real browser audio engine. Everything on its
 // way to the speakers is turned down to nothing, and measured just before that.
@@ -31,6 +32,7 @@ async function openReview(page: Page) {
   await page.goto("/");
   await page.locator("#splash").waitFor({ state: "detached", timeout: 30_000 }).catch(() => {});
   await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+  await openDrawer(page, "review");
   await page.locator("#recent-list li").first().click({ timeout: 30_000 });
   await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
 }

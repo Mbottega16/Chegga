@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openDrawer } from "./drawers";
 
 // These specs are about the page itself, not the first-run tutorial (see
 // tutorial.spec.ts), so they start as a visitor who has already been through it.
@@ -100,6 +101,7 @@ test("the last-10 list shows a Chess.com opponent's profile picture, and remembe
     await p.route(AVATAR, (route) => route.fulfill({ status: 200, contentType: "image/png", body: PNG_1X1 }));
   });
 
+  await openDrawer(page, "review"); // the picture loads once it can be seen
   const picture = page.locator("#recent-list .recent-avatar img");
   await expect(picture).toHaveAttribute("src", AVATAR);
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
@@ -129,6 +131,7 @@ test.describe("game picker and review", () => {
     await expect(card).toContainText("Analyze & review");
 
     // --- opening it analyzes it on demand, then opens the review ---
+    await openDrawer(page, "games");
     await card.click();
     await expect(page.locator("#review-panel")).toBeVisible({ timeout: 100_000 });
     await expect(page.locator("#picker-status")).toHaveText("");
@@ -185,6 +188,7 @@ test.describe("game picker and review", () => {
     // --- and it survives a reload, practiceable with no game open ---
     await page.reload();
     await expect(page.locator("#saved-positions .saved-row")).toHaveCount(1);
+    await openDrawer(page, "saved");
     await page.locator("[data-saved-try]").first().click();
     await expect(page.locator("#try-panel")).toBeVisible();
     await expect(page.locator("#review-panel")).toBeHidden();
@@ -195,6 +199,7 @@ test.describe("game picker and review", () => {
 
     // --- remove it (saved positions live on the Games tab) ---
     await page.locator("#tab-games").click();
+    await openDrawer(page, "saved");
     await page.locator("[data-saved-remove]").first().click();
     await expect(page.locator("#saved-positions .saved-row")).toHaveCount(0);
 
@@ -218,6 +223,7 @@ test.describe("game picker and review", () => {
 
     // Opening a synced game takes over the board and offers the game back.
     await page.locator("#tab-games").click();
+    await openDrawer(page, "games");
     await page.locator("#picker-section .picker-card").click();
     await expect(page.locator("#review-panel")).toBeVisible({ timeout: 100_000 });
     await expect(page.locator("#resume-banner")).toBeVisible();

@@ -167,6 +167,7 @@ export interface Board3DTrail {
   to: string;
   color: string;
   tier: string;
+  quiet?: boolean;
 }
 
 // Trail weighting, matched tier for tier to playBoard.ts's 2D version so
@@ -458,7 +459,9 @@ export class Board3D {
       this.overlayGroup.add(mesh);
     }
 
-    for (const t of trails) this.addTrail(t);
+    // At rest the leading moves only, and never a second line under an arrow.
+    const drawn = new Set(arrows.map((a) => a.from + a.to));
+    for (const t of trails) if (!t.quiet && !drawn.has(t.from + t.to)) this.addTrail(t);
     for (const a of arrows) this.addArrow(a);
     this.render();
   }

@@ -117,6 +117,24 @@ describe("buildOverlay", () => {
     expect(trails.some((t) => t.tier === "mistake" && t.color === CLASS_COLOR.mistake)).toBe(true);
   });
 
+  // Ten arrows at once hid the one that mattered (owner, 2026-12-20).
+  it("shows at rest only the best move of three pieces, plus the move played", () => {
+    const many = buildCandidates(START, [
+      line(1, 30, "e2e4"), line(2, 28, "e2e3"), line(3, 26, "d2d4"), line(4, 24, "g1f3"), line(5, 22, "c2c4"), line(6, -90, "a2a3"),
+    ]);
+    const shown = (played?: string) =>
+      buildOverlay(many, played, "mistake").trails.filter((t) => !t.quiet).map((t) => t.from + t.to);
+    expect(shown()).toEqual(["e2e4", "d2d4", "g1f3"]);
+    expect(shown("a2a3")).toEqual(["e2e4", "d2d4", "g1f3", "a2a3"]);
+    expect(shown("h2h4")).toEqual(["e2e4", "d2d4", "g1f3", "h2h4"]); // outside the engine's list
+  });
+
+  it("keeps an arrow that would cross another numbered square until it is touched", () => {
+    const fen = "4k3/8/8/8/8/8/4P3/R3K3 w - - 0 1";
+    const { trails } = buildOverlay(buildCandidates(fen, [line(1, 30, "e2e4"), line(2, 28, "a1a7"), line(3, 26, "a1a4")]), undefined, undefined);
+    expect(trails.map((t) => [t.to, !!t.quiet])).toEqual([["e4", false], ["a7", true], ["a4", true]]);
+  });
+
   it("flags the move played and the move being previewed", () => {
     const { trails } = buildOverlay(candidates, "a2a3", "mistake", "g1f3");
     expect(trails.filter((t) => t.played).map((t) => t.from)).toEqual(["a2"]);

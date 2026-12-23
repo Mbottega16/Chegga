@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openDrawer } from "./drawers";
 import { mkdirSync } from "node:fs";
 import { LAB_TOOLS } from "../../src/labTools";
 
@@ -53,6 +54,7 @@ test.describe("home screen before any data", () => {
     await page.locator("#splash").waitFor({ state: "detached", timeout: 30_000 });
 
     // The games list says what it is waiting for, and offers the sample games.
+    await openDrawer(page, "games");
     await expect(page.locator("#picker-section .empty-state")).toBeVisible();
     await expect(page.locator("#picker-section .picker-demo-cta-btn").first()).toBeVisible();
     // The review stays out of sight until there is a game.
@@ -66,6 +68,7 @@ test.describe("home screen before any data", () => {
     for (let i = 0; i < count; i++) {
       await page.goto("/");
       await page.locator("#splash").waitFor({ state: "detached", timeout: 30_000 });
+      await openDrawer(page, "games");
       const btn = page.locator("[data-empty-cta]:visible").nth(i);
       const label = ((await btn.textContent()) ?? "").trim();
       // The sample-game cards and "Try the sample games" load games instead; tested below.
@@ -77,9 +80,10 @@ test.describe("home screen before any data", () => {
     // The sample games button fills the list.
     await page.goto("/");
     await page.locator("#splash").waitFor({ state: "detached", timeout: 30_000 });
+    await openDrawer(page, "games");
     await page.locator("#picker-section .picker-demo-cta-btn").first().click();
     await expect(page.locator("#sync-log")).toContainText(/Loaded \d+ sample games/, { timeout: 30_000 });
-    await expect(page.locator("#recent-list li").first()).toBeVisible();
+    await expect(page.locator("#picker-track .picker-card").first()).toBeVisible();
     await shot(page, info.project.name, "home-with-samples");
 
     expect(problems).toEqual([]);

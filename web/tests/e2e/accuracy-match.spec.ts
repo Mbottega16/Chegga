@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openDrawer } from "./drawers";
 
 // In the running app, with the built-in sample games: the share card and the
 // copied summary print the same accuracy as the review screen.
@@ -30,6 +31,7 @@ test("every sample game shows one accuracy in the review, share card and summary
     await page.goto("/");
     await page.waitForTimeout(800);
     await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+    await openDrawer(page, "review");
     await games.nth(i).click({ timeout: 30_000 });
     await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
     const number = page.locator(".rs-is-you .rs-acc-num");
@@ -63,7 +65,7 @@ test("the Insights average accuracy sits among the sample games' review scores",
   await page.goto("/");
   await page.waitForTimeout(800);
   await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
-  await expect(games.first()).toBeVisible({ timeout: 30_000 });
+  await expect(games.first()).toBeAttached({ timeout: 30_000 });
   const lead = page.locator("#insights-output .insight-lead");
   await expect(lead).toContainText(/across \d+ analyzed games/, { timeout: 30_000 });
   const insights = Number(await lead.locator(".insight-num").evaluate((el) => el.textContent));
@@ -86,6 +88,7 @@ test("the Insights average accuracy sits among the sample games' review scores",
     await page.goto("/");
     await page.waitForTimeout(800);
     await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+    await openDrawer(page, "review");
     await games.nth(i).click({ timeout: 30_000 });
     await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
     const number = page.locator(".rs-is-you .rs-acc-num");

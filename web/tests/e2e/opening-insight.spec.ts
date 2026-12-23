@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { closeDrawer } from "./drawers";
 
 // The Insights card's weak-opening line ("Your play is weakest in ...")
 // used to be a fact with no lever -- no link to the games it happened in,
@@ -201,6 +202,7 @@ test.describe("opening weakness -> action", () => {
 
     // Back to the Insights tool: the picker sits on the board screen, the
     // Insights card on the Studio Lab screen.
+    await closeDrawer(page);
     const menuToggle = page.locator("#studio-nav-toggle");
     if ((await menuToggle.getAttribute("aria-expanded")) === "false") await menuToggle.click();
     await page.locator('#studio-nav-list a[href="#lab-section"]').click();

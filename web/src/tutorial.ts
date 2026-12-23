@@ -18,7 +18,7 @@
 // main.ts is told how it ended (`onDone`) and takes it from there.
 
 import type { Square } from "chess.js";
-import { PlayBoard } from "./playBoard";
+import { PlayBoard, type CandidateTrail } from "./playBoard";
 import { getGamesByUsername, openDb, putSavedPuzzles } from "./db";
 import type { GameRecord } from "./db";
 import {
@@ -422,11 +422,13 @@ export function startTutorial(onDone: (result: TutorialResult) => void): void {
     const candidates = buildCandidates(moment.fenBefore, deepLines);
     const overlay = buildOverlay(candidates, moment.playedUci, moment.classification);
     const tints = overlay.tints;
-    const bestArrow = {
+    // The best move alone. It replaces the heat map's arrows: drawn on top of
+    // them it was the same move twice.
+    const bestTrail: CandidateTrail = {
       from: moment.bestUci.slice(0, 2) as Square,
       to: moment.bestUci.slice(2, 4) as Square,
       color: getClassColor("best"),
-      width: 5,
+      tier: "best",
     };
     const beats = buildBeats(moment, deepLines, {
       site: found.site,
@@ -464,7 +466,7 @@ export function startTutorial(onDone: (result: TutorialResult) => void): void {
       board.setCandidateTrails(overlay.trails, { animate: true });
     });
     await runBeat("whyBest", 4, "Let me play it", () => {
-      board.showArrows([bestArrow], { animate: true });
+      board.setCandidateTrails([bestTrail], { animate: true });
     });
 
     // ---- your turn ----
@@ -483,9 +485,8 @@ export function startTutorial(onDone: (result: TutorialResult) => void): void {
           }
           // A legal but different move: put it back and say what is being asked.
           board.undoMoves(1);
-          board.showArrows([bestArrow]);
           board.setCandidateTints(tints);
-          board.setCandidateTrails(overlay.trails);
+          board.setCandidateTrails([bestTrail]);
           board.setLocked(false);
           playFailSound();
           void say(turn.title, [nudgeLine(san, moment)]);

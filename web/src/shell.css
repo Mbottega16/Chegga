@@ -271,8 +271,96 @@
   min-width: 0;
 }
 
+/* ---- Drawers: a row each on the panel, sliding in from the right edge ---- */
+.drawer-list {
+  display: flex;
+  flex-direction: column;
+}
+.drawer-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.drawer-open:last-child {
+  border-bottom: none; /* the credits below bring their own line */
+}
+.drawer-open:hover {
+  background: var(--accent-wash);
+  color: var(--text);
+}
+.drawer-open .nav-icon {
+  display: inline-flex;
+  color: var(--accent);
+}
+.drawer-open-name {
+  flex: 1;
+  min-width: 0;
+}
+.drawer-open-count {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.drawer-open-arrow {
+  display: inline-flex;
+  color: var(--muted);
+  transform: rotate(90deg); /* points the way the panel comes in */
+}
+.side-drawer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: none;
+  background: var(--bg); /* opaque: the dark theme's --panel is see-through */
+  color: var(--text);
+}
+.side-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.side-drawer::backdrop {
+  background: rgba(5, 5, 6, 0.65);
+}
+.side-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--border);
+}
+#studio-grid .panel-page .side-drawer-head h2 {
+  margin: 0;
+}
+.side-drawer-body {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 16px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* ---- Inside the panel: tighter than the old full-page cards ---- */
-#studio-grid .panel-page > section.card,
+#studio-grid .panel-page section.card,
 #studio-grid .panel-page .studio-picker-card,
 #studio-grid .panel-page .studio-import-card {
   margin: 0;
@@ -598,8 +686,21 @@
   #studio-grid.menu-collapsed .studio-nav-chevron {
     transform: none;
   }
-  .side-panel-toggle {
+  .side-panel-toggle:not(.side-drawer-close) {
     display: none;
+  }
+  .side-drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(420px, calc(100vw - 44px));
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
+    border-left: 1px solid var(--border-strong);
+  }
+  .side-drawer-close {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
   }
   .panel-tabs [role="tab"] {
     min-height: 44px;

@@ -117,6 +117,78 @@ function setSideCollapsed(collapsed: boolean, save = true, animate = false): voi
   if (save) remember(SIDE_KEY, collapsed);
 }
 
+// --- Drawers -----------------------------------------------------------------
+// "Review any game", "Previously Played Games" and the vault each slide in from
+// the right: over the side panel on a wide screen, over the page on a phone.
+
+const leavingDrawers = new Map<HTMLDialogElement, Animation>();
+
+function slideDrawer(drawer: HTMLDialogElement, open: boolean): Animation | null {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof drawer.animate !== "function") return null;
+  const off = { transform: "translateX(100%)" };
+  const on = { transform: "none" };
+  return open
+    ? drawer.animate([off, on], { duration: SLIDE_MS, easing: EASE })
+    : drawer.animate([on, off], { duration: SLIDE_OUT_MS, easing: "ease-in", fill: "forwards" });
+}
+
+function openDrawer(drawer: HTMLDialogElement): void {
+  const leaving = leavingDrawers.get(drawer);
+  leavingDrawers.delete(drawer);
+  leaving?.cancel();
+  for (const other of document.querySelectorAll<HTMLDialogElement>(".side-drawer[open]")) {
+    if (other !== drawer) other.close();
+  }
+  if (drawer.open) return;
+  if (window.matchMedia(NARROW_QUERY).matches) drawer.showModal();
+  else drawer.show();
+  slideDrawer(drawer, true);
+}
+
+function closeDrawer(drawer: HTMLDialogElement): void {
+  if (!drawer.open || leavingDrawers.has(drawer)) return;
+  const finish = () => {
+    drawer.close();
+    // Safari does not focus a tapped button, so closing has nothing to go back to there.
+    document.querySelector<HTMLElement>(`[data-drawer="${drawer.id}"]`)?.focus({ preventScroll: true });
+  };
+  const leaving = slideDrawer(drawer, false);
+  if (!leaving) return finish();
+  leavingDrawers.set(drawer, leaving);
+  leaving.finished.then(
+    () => {
+      leavingDrawers.delete(drawer);
+      finish();
+      leaving.cancel();
+    },
+    () => undefined, // opened again before it had left
+  );
+}
+
+function closeDrawers(): void {
+  document.querySelectorAll<HTMLDialogElement>(".side-drawer[open]").forEach((d) => d.close());
+}
+
+function setupDrawers(): void {
+  for (const drawer of document.querySelectorAll<HTMLDialogElement>(".side-drawer")) {
+    document.querySelector(`[data-drawer="${drawer.id}"]`)?.addEventListener("click", () => openDrawer(drawer));
+    drawer.querySelector(".side-drawer-close")?.addEventListener("click", () => closeDrawer(drawer));
+    drawer.addEventListener("click", (e) => {
+      if (e.target === drawer) closeDrawer(drawer); // the dimmed page beside it
+    });
+    drawer.addEventListener("cancel", (e) => {
+      e.preventDefault(); // Escape slides it away too
+      closeDrawer(drawer);
+    });
+    drawer.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || drawer.matches(":modal")) return;
+      e.stopPropagation();
+      closeDrawer(drawer);
+    });
+  }
+  window.matchMedia(NARROW_QUERY).addEventListener("change", closeDrawers);
+}
+
 // --- Screens and tabs --------------------------------------------------------
 
 export function selectPanelTab(tab: PanelTab): void {
@@ -126,6 +198,7 @@ export function selectPanelTab(tab: PanelTab): void {
   const body = document.querySelector<HTMLElement>(".side-panel-body");
   const current = document.querySelector<HTMLElement>('.panel-tabs [role="tab"][aria-selected="true"]');
   if (body && current && current.id !== `tab-${tab}`) body.scrollTop = 0;
+  if (tab !== "games") closeDrawers(); // a review or a drill is starting
   for (const button of document.querySelectorAll<HTMLButtonElement>('.panel-tabs [role="tab"]')) {
     const on = button.id === `tab-${tab}`;
     button.setAttribute("aria-selected", String(on));
@@ -154,6 +227,8 @@ export function showViewFor(id: string): HTMLElement | null {
     selectPanelTab(tab);
     setSideCollapsed(false, false);
   }
+  const drawer = target.closest<HTMLDialogElement>(".side-drawer");
+  if (drawer) openDrawer(drawer);
   showToolFor(target);
   if (view && `${grid.dataset.view}/${view.dataset.tool ?? ""}` !== before) staggerOnce(view);
   return target;
@@ -247,6 +322,8 @@ export function setupStudioMenu(opts: { onHome?: () => void } = {}): void {
   sideToggle.addEventListener("click", () =>
     setSideCollapsed(sideToggle.getAttribute("aria-expanded") === "true", true, true),
   );
+
+  setupDrawers();
 
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.panel-tabs [role="tab"]')];
   tabs.forEach((tab, i) => {

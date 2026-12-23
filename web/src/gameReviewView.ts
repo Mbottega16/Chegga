@@ -196,7 +196,7 @@ export function renderHeatmapLegend(tiers: string[]): string {
   const keys = tiers
     .map((t) => `<span class="hm-key" data-tier="${t}" style="--hm:${getClassColor(t)}"><i aria-hidden="true">${getClassGlyph(t)}</i>${MOVE_QUALITY_TITLES[t] ?? t}</span>`)
     .join("");
-  return `${keys}<span class="hm-hint">Arrows mark candidate moves and the best move pulses; each number is the pawns it gives up. Tap a shaded square for its line. The dashed edge marks the move played.</span>`;
+  return `${keys}<span class="hm-hint">The pulsing arrow is the best move. Each number is the pawns that move gives up. Touch a piece or a shaded square to see its arrows. The dashed edge marks the move played.</span>`;
 }
 
 /** How a candidate compares with the best move, in words. */

@@ -1116,6 +1116,7 @@ td {
   border-radius: var(--radius-sm);
   overflow: hidden;
   user-select: none;
+  position: relative; /* holds the arrow layers */
 }
 
 /* The 3D board opens as its own full-screen view (see #play-fullscreen
@@ -1280,12 +1281,17 @@ td {
   stroke-width: 0.4;
   stroke-linejoin: round;
 }
-.hm-gap rect {
-  fill: var(--grade-edge);
+/* At rest only the leading moves show an arrow; the rest wait for a touch. */
+.hm-move.hm-quiet:not(.hm-focus) {
+  display: none;
 }
-.hm-gap text {
+.hm-gap {
   fill: var(--pure-white);
-  font-size: calc(2.4px * var(--hm-gap-scale, 1)); /* board units; larger on a small board */
+  stroke: var(--grade-edge); /* an outline instead of a box, so the square stays visible */
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: calc(2.1px * var(--hm-number, 1)); /* board units; larger on a small board */
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -1296,7 +1302,7 @@ td {
 .play-candidate-edge {
   position: absolute;
   inset: 0;
-  border: 2px solid var(--grade-edge);
+  border: 1px solid var(--grade-edge);
   pointer-events: none;
 }
 .hm-label text {
@@ -3837,6 +3843,34 @@ body {
   transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
+/* One width for every label ("Sync", "Syncing", "12/24"), so background work
+   never nudges what is beside it. */
+#header-sync-label {
+  min-width: 56px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.header-action-btn[data-busy] > svg {
+  display: none;
+}
+.header-action-btn[data-busy]::before {
+  content: "";
+  width: 16px; /* the icon it stands in for */
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: busy-ring 1s linear infinite; /* design-lint: allow-loop (background work is running) */
+}
+@keyframes busy-ring {
+  to { transform: rotate(1turn); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-action-btn[data-busy]::before { animation: none; }
+}
+
 [data-theme="light"] .header-action-btn {
   background: var(--border);
 }
@@ -4218,17 +4252,7 @@ section.card,
 }
 
 /* ---- Saved Positions 5-Box Leitner Vault ---- */
-.saved-vault-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 16px;
-  margin-bottom: 8px;
-}
 
-.saved-vault-header .picker-subheading {
-  margin: 0;
-}
 
 .saved-row {
   display: flex;
@@ -5027,23 +5051,6 @@ section.card,
   background: transparent;
 }
 
-.studio-right-column .import-heading,
-.studio-right-column .picker-card-header h2 {
-  font-family: var(--font-display);
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  margin: 0;
-  color: var(--text);
-  letter-spacing: -0.015em;
-}
-
-.studio-right-column .picker-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
 .studio-right-column .picker-count-badge {
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -5320,45 +5327,6 @@ section.card,
     grid-row: auto !important;
     min-width: 0;
     max-width: 100%;
-  }
-  .studio-right-column .game-slider-wrap {
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-    flex-direction: row;
-  }
-  .studio-right-column .game-slider-nav {
-    display: flex;
-  }
-  .studio-right-column .game-slider-track {
-    flex-direction: row;
-    min-height: 0;
-    max-height: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-  .studio-right-column .game-slider-card,
-  .studio-right-column .vertical-game-card {
-    flex: 0 0 250px;
-    width: 250px;
-  }
-  .studio-right-column .picker-carousel {
-    flex-direction: row;
-    align-items: center;
-  }
-  .studio-right-column .picker-nav {
-    display: inline-block;
-  }
-  .studio-right-column .picker-track {
-    flex-direction: row;
-    min-height: 0;
-    max-height: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-  .studio-right-column .picker-card {
-    flex: 0 0 250px;
-    width: 250px;
   }
   .hero-grid {
     grid-template-columns: 1fr;

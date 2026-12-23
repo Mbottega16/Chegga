@@ -469,7 +469,6 @@ app.innerHTML = `
           <button type="button" id="lichess-history-cancel" style="display:none">Cancel</button>
         </p>
         <p id="background-analyze-log" class="status-line status-ok" style="display:none"></p>
-        <div id="background-analyze-progress"></div>
       </section>
         <nav class="studio-nav-card section-nav" id="studio-nav-panel" aria-label="Studio Menu">
           <div class="studio-nav-header">
@@ -548,8 +547,30 @@ app.innerHTML = `
         </div>
         <div class="side-panel-body">
           <div class="panel-page" role="tabpanel" id="panel-games" data-panel="games" aria-labelledby="tab-games">
+            <!-- Each list waits behind its own row and slides in from the right edge. -->
+            <div class="drawer-list">
+              <button type="button" class="drawer-open" data-drawer="drawer-review" aria-haspopup="dialog">
+                <span class="nav-icon">${iconLink}</span><span class="drawer-open-name">Review any game</span>
+                <span class="drawer-open-arrow" aria-hidden="true">${iconChevron}</span>
+              </button>
+              <button type="button" class="drawer-open" data-drawer="drawer-games" aria-haspopup="dialog">
+                <span class="nav-icon">${iconGames}</span><span class="drawer-open-name">Previously Played Games</span><span class="drawer-open-count" id="drawer-games-count"></span>
+                <span class="drawer-open-arrow" aria-hidden="true">${iconChevron}</span>
+              </button>
+              <button type="button" class="drawer-open" data-drawer="drawer-saved" aria-haspopup="dialog">
+                <span class="nav-icon">${iconBookmark}</span><span class="drawer-open-name">Saved Tactical Vault</span><span class="drawer-open-count" id="drawer-saved-count"></span>
+                <span class="drawer-open-arrow" aria-hidden="true">${iconChevron}</span>
+              </button>
+            </div>
+            <dialog class="side-drawer" id="drawer-review" aria-labelledby="drawer-review-title">
+              <div class="side-drawer-head">
+                <h2 id="drawer-review-title">Review any game</h2>
+                <button type="button" class="side-panel-toggle side-drawer-close" aria-label="Close Review any game" title="Close">
+                  <span class="side-panel-chevron" aria-hidden="true">${iconChevron}</span>
+                </button>
+              </div>
+              <div class="side-drawer-body">
         <section class="card studio-import-card" id="import-section" data-tier="primary" data-non-collapsible="true">
-          <h2 class="import-heading">Review any game</h2>
           <form id="import-form" class="import-form">
             <label for="import-input" class="sr-only">A PGN or a Lichess game link</label>
             <textarea id="import-input" rows="2" spellcheck="false" autocomplete="off" placeholder="Paste a PGN or a lichess.org game link"></textarea>
@@ -574,14 +595,35 @@ app.innerHTML = `
             <ul class="recent-list" id="recent-list"></ul>
           </div>
         </section>
+              </div>
+            </dialog>
+            <dialog class="side-drawer" id="drawer-games" aria-labelledby="drawer-games-title">
+              <div class="side-drawer-head">
+                <h2 id="drawer-games-title">Previously Played Games</h2>
+                <button type="button" class="side-panel-toggle side-drawer-close" aria-label="Close Previously Played Games" title="Close">
+                  <span class="side-panel-chevron" aria-hidden="true">${iconChevron}</span>
+                </button>
+              </div>
+              <div class="side-drawer-body">
         <section class="card studio-picker-card" id="picker-section" data-tier="primary" data-non-collapsible="true">
-          <div class="picker-card-header">
-            <h2>Previously Played Games</h2>
-          </div>
           <div id="picker-output"></div>
           <p id="picker-status" class="status-line" role="status"></p>
+        </section>
+              </div>
+            </dialog>
+            <dialog class="side-drawer" id="drawer-saved" aria-labelledby="drawer-saved-title">
+              <div class="side-drawer-head">
+                <h2 id="drawer-saved-title">Saved Tactical Vault</h2>
+                <button type="button" class="side-panel-toggle side-drawer-close" aria-label="Close Saved Tactical Vault" title="Close">
+                  <span class="side-panel-chevron" aria-hidden="true">${iconChevron}</span>
+                </button>
+              </div>
+              <div class="side-drawer-body">
+        <section class="card studio-picker-card" id="saved-section" data-tier="primary" data-non-collapsible="true">
           <div id="saved-positions"></div>
         </section>
+              </div>
+            </dialog>
           </div>
           <div class="panel-page" role="tabpanel" id="panel-analysis" data-panel="analysis" aria-labelledby="tab-analysis" hidden>
             <div class="play-sidebar">
@@ -2570,6 +2612,7 @@ async function refreshSavedPositions() {
   const progress = getProgress(lcUser());
   const solved = new Set(savedRecords.filter((p) => progress[p.id]?.solved).map((p) => p.id));
   savedPositionsHost.innerHTML = renderSavedPositions(savedRecords, solved);
+  document.querySelector("#drawer-saved-count")!.textContent = savedRecords.length ? String(savedRecords.length) : "";
   updateReviewActions(currentReviewStep());
 }
 
@@ -2588,8 +2631,8 @@ async function saveReviewPuzzles(puzzles: NonNullable<ReturnType<typeof puzzleFr
     await refreshSavedPositions();
     showToast(
       puzzles.length === 1
-        ? "Saved. Find it under “Review a game” → Saved positions."
-        : `Saved ${puzzles.length} positions under “Review a game” → Saved positions.`,
+        ? "Saved. Find it in Games → Saved Tactical Vault."
+        : `Saved ${puzzles.length} positions in Games → Saved Tactical Vault.`,
     );
   } catch (err: any) {
     showToast(`Couldn't save: ${errorText(err)}`);
@@ -3109,6 +3152,7 @@ function jumpToGamesInOpening(openingName: string) {
 
 function updatePicker(games: GameRecord[]) {
   pickerGames = games;
+  document.querySelector("#drawer-games-count")!.textContent = games.length ? String(games.length) : "Samples";
   if (games.length) {
     clearEmptyFor("picker-section");
     pickerSection.style.display = "";
@@ -3495,24 +3539,42 @@ const syncExpandToggle = document.querySelector<HTMLButtonElement>("#sync-expand
 const headerSyncBtn = document.querySelector<HTMLButtonElement>("#hero-analyze-btn");
 const headerSyncLabel = document.querySelector<HTMLSpanElement>("#header-sync-label");
 
-function setHeaderSyncStatus(state: "idle" | "syncing" | "done" | "error") {
+let analyzingProgress: { done: number; total: number } | null = null;
+
+/** The header button is the one place background work shows: a spinning ring
+ * and a short count, in a label of fixed width, so nothing on the page moves. */
+function renderHeaderSync() {
   if (!headerSyncBtn || !headerSyncLabel) return;
+  const state = headerSyncBtn.dataset.syncState;
+  const busy = state === "syncing" || analyzingProgress !== null;
+  headerSyncBtn.toggleAttribute("data-busy", busy);
+  headerSyncLabel.textContent =
+    state === "syncing"
+      ? "Syncing"
+      : analyzingProgress
+        ? `${analyzingProgress.done}/${analyzingProgress.total}`
+        : state === "done"
+          ? "Synced"
+          : "Sync";
+  const detail =
+    state !== "syncing" && analyzingProgress
+      ? `Analyzing your games in the background: ${analyzingProgress.done} of ${analyzingProgress.total}`
+      : "";
+  headerSyncBtn.title = detail || "Sync & analyze games in the background";
+  if (detail) headerSyncBtn.setAttribute("aria-label", detail);
+  else headerSyncBtn.removeAttribute("aria-label");
+}
+
+function setHeaderSyncStatus(state: "idle" | "syncing" | "done" | "error") {
+  if (!headerSyncBtn) return;
   headerSyncBtn.dataset.syncState = state;
-  if (state === "syncing") {
-    headerSyncLabel.textContent = "Syncing…";
-  } else if (state === "done") {
-    headerSyncLabel.textContent = "Synced";
-    window.setTimeout(() => {
-      if (headerSyncBtn.dataset.syncState === "done") {
-        headerSyncBtn.dataset.syncState = "idle";
-        headerSyncLabel.textContent = "Sync";
-      }
-    }, 3000);
-  } else if (state === "error") {
-    headerSyncLabel.textContent = "Sync";
-  } else {
-    headerSyncLabel.textContent = "Sync";
-  }
+  renderHeaderSync();
+  if (state !== "done") return;
+  window.setTimeout(() => {
+    if (headerSyncBtn.dataset.syncState !== "done") return;
+    headerSyncBtn.dataset.syncState = "idle";
+    renderHeaderSync();
+  }, 3000);
 }
 
 export function setSyncExpanded(expanded: boolean) {
@@ -4174,7 +4236,6 @@ importDataInput.addEventListener("change", async () => {
 // --- Phase 2: background analysis & while-playing / closed-app sync ---
 
 const backgroundAnalyzeLog = document.querySelector<HTMLParagraphElement>("#background-analyze-log")!;
-const backgroundAnalyzeBar = createProgressBar(document.querySelector<HTMLElement>("#background-analyze-progress")!);
 
 setupBackgroundSync({
   getCredentials: () => {
@@ -4244,19 +4305,17 @@ async function runAnalyzeFirstThenBackground(count: number) {
 
 /** The rest of a first-sync batch, analyzed after the visitor already has
  * one real game on screen. Owns the `db`/`engine` it's handed and closes
- * them when done. Reports through a quiet status line + progress bar
- * (`#background-analyze-progress`) instead of the blocking one Analyze-
- * recent uses, since the visitor isn't waiting on this. */
+ * them when done. Reports only through the header button's ring and count,
+ * since the visitor isn't waiting on this. */
 async function runBackgroundAnalyze(engine: Engine, db: IDBDatabase, candidates: GameRecord[]) {
   let analyzed = 0;
   let consecutiveFailures = 0;
-  backgroundAnalyzeLog.style.display = "";
-  setStatus(backgroundAnalyzeLog, `Analyzing ${candidates.length} more of your games in the background…`, "ok");
+  backgroundAnalyzeLog.style.display = "none"; // only a failure is worth a line of text
   try {
     for (let i = 0; i < candidates.length; i++) {
       const game = candidates[i];
-      const dateLabel = game.endTime ? new Date(game.endTime * 1000).toISOString().slice(0, 10) : game.chessComUuid;
-      backgroundAnalyzeBar.update(i + 1, candidates.length, `Analyzing ${dateLabel}`);
+      analyzingProgress = { done: i + 1, total: candidates.length };
+      renderHeaderSync();
       try {
         const moves = await analyzeGame(engine, game, DEFAULT_ANALYSIS_OPTIONS);
         await putMoveAnalyses(db, moves);
@@ -4267,18 +4326,19 @@ async function runBackgroundAnalyze(engine: Engine, db: IDBDatabase, candidates:
         console.warn(`Skipping game ${game.chessComUuid}: ${err.message ?? err}`);
         consecutiveFailures += 1;
         if (consecutiveFailures >= 3) {
+          backgroundAnalyzeLog.style.display = "";
           setStatus(backgroundAnalyzeLog, `Stopped early after 3 games in a row failed — see console. ${analyzed} analyzed in the background.`, "error");
           break;
         }
       }
     }
   } finally {
-    backgroundAnalyzeBar.hide();
+    analyzingProgress = null;
+    renderHeaderSync();
     engine.terminate();
     db.close();
   }
   if (analyzed > 0) {
-    if (consecutiveFailures < 3) backgroundAnalyzeLog.style.display = "none";
     await refreshProfile();
   }
 }
@@ -5594,8 +5654,10 @@ function showToast(text: string) {
   if (!el) {
     el = document.createElement("div");
     el.id = "chegga-toast";
-    document.body.appendChild(el);
   }
+  // An open modal covers the whole page, so the message has to sit inside it.
+  const home = document.querySelector("dialog:modal") ?? document.body;
+  if (el.parentElement !== home) home.appendChild(el);
   el.textContent = text;
   el.classList.add("toast-visible");
   window.clearTimeout(toastTimer);
@@ -6151,8 +6213,8 @@ async function onTutorialDone(result: TutorialResult) {
   }
   showToast(
     result.savedPosition
-      ? "Your games are ready under “Review a game”. The position from the tutorial is saved there too."
-      : "Your games are ready under “Review a game”.",
+      ? "Your games are ready in Games. The position from the tutorial is in the Saved Tactical Vault."
+      : "Your games are ready in Games.",
   );
   await runAnalyzeFirstThenBackground(QUICK_SYNC_ANALYZE_COUNT);
 }

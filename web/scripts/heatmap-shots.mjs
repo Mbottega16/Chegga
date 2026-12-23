@@ -58,6 +58,7 @@ for (const size of SIZES) {
       await page.goto(URL, { waitUntil: "networkidle" });
       await page.waitForTimeout(1500);
       await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+      await page.locator('[data-drawer="drawer-review"]').click();
       await page.locator("#recent-list li").first().click({ timeout: 30000 }).catch((e) => problems.push(`open game: ${e.message}`));
       await page.locator("#review-panel").waitFor({ state: "visible", timeout: 60000 }).catch((e) => problems.push(`review: ${e.message}`));
       await page.keyboard.press("w"); // the worst move

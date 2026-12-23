@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openDrawer } from "./drawers";
 
 // Behaviour added or changed by the design pass: how a review ends, and what
 // motion is allowed to run. Uses the built-in sample games.
@@ -17,6 +18,7 @@ async function openSampleReview(page: Page) {
   await page.waitForTimeout(800);
   await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
   const first = page.locator("#recent-list li").first();
+  await openDrawer(page, "review");
   await first.click({ timeout: 30_000 });
   await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
 }

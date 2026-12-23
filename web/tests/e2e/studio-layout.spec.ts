@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openDrawer } from "./drawers";
 
 // The one-screen shell (studioMenu.ts): menu, board and tabbed side panel,
 // synced-game cards, and WAVE checks.
@@ -124,10 +125,10 @@ test.describe("menu and side panel", () => {
   test("the panel has two tabs, Games and Analysis, that switch with a click and the arrow keys", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('.panel-tabs [role="tab"]')).toHaveText(["Games", "Analysis"]);
-    await expect(page.locator("#import-section")).toBeVisible();
+    await expect(page.locator(".drawer-list")).toBeVisible();
     await page.locator("#tab-analysis").click();
     await expect(page.locator("#panel-analysis")).toBeVisible();
-    await expect(page.locator("#import-section")).toBeHidden();
+    await expect(page.locator(".drawer-list")).toBeHidden();
     await page.locator("#tab-analysis").press("ArrowRight");
     await expect(page.locator("#tab-games")).toHaveAttribute("aria-selected", "true");
   });
@@ -166,14 +167,14 @@ test.describe("menu and side panel", () => {
     await page.locator("#side-panel-toggle").click();
     await expect(page.locator("#studio-nav-list")).toBeHidden();
     await expect(page.locator("#sync-section")).toBeHidden();
-    await expect(page.locator("#import-section")).toBeHidden();
+    await expect(page.locator(".drawer-list")).toBeHidden();
     await expect.poll(async () => Math.round((await board.boundingBox())!.x)).not.toBe(Math.round(before.x));
     expect(Math.round((await board.boundingBox())!.width)).toBe(Math.round(before.width));
     await page.reload();
     await expect(page.locator("#studio-nav-toggle")).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator("#side-panel-toggle")).toHaveAttribute("aria-expanded", "false");
     await page.locator("#side-panel-toggle").click();
-    await expect(page.locator("#import-section")).toBeVisible();
+    await expect(page.locator(".drawer-list")).toBeVisible();
   });
 
   test("desktop: the board screen fits the window with no page scroll", async ({ page }) => {
@@ -185,6 +186,43 @@ test.describe("menu and side panel", () => {
       across: document.documentElement.scrollWidth - innerWidth,
     }));
     expect(over).toEqual({ down: 0, across: 0 });
+  });
+
+  // Owner, 2026-12-20: the lists wait behind a row each and come from the side.
+  test("each list slides in from the right edge and its arrow puts it away", async ({ page }) => {
+    await page.goto("/");
+    for (const name of ["review", "games", "saved"] as const) {
+      const drawer = page.locator(`#drawer-${name}`);
+      await expect(drawer).toBeHidden();
+      await openDrawer(page, name);
+      await expect(drawer).toBeVisible();
+      await expect(page.locator(".side-drawer:visible")).toHaveCount(1);
+      // it ends at the right edge: the window's on a phone, the side panel's on a wide screen
+      await expect
+        .poll(() =>
+          drawer.evaluate((d, wide) => {
+            const edge = wide ? document.querySelector("#side-panel")!.getBoundingClientRect().right : innerWidth;
+            return Math.abs(Math.round(d.getBoundingClientRect().right - edge));
+          }, isWide(page)),
+        )
+        .toBeLessThanOrEqual(1);
+      await drawer.locator(".side-drawer-close").click();
+      await expect(drawer).toBeHidden();
+      await expect(page.locator(`[data-drawer="drawer-${name}"]`)).toBeFocused();
+    }
+    await openDrawer(page, "games");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#drawer-games")).toBeHidden();
+  });
+
+  test("the menu's Previously Played Games opens its panel, and a tap beside it on a phone closes it", async ({ page }) => {
+    await page.goto("/");
+    await openMenu(page);
+    await menuLink(page, "Previously Played Games").click();
+    await expect(page.locator("#drawer-games")).toBeVisible();
+    if (isWide(page)) return;
+    await page.mouse.click(10, 400);
+    await expect(page.locator("#drawer-games")).toBeHidden();
   });
 
   test("narrow screens: the menu starts as a closed drawer", async ({ page }) => {
@@ -211,6 +249,7 @@ test("a menu click moves the highlight and flashes its target", async ({ page })
 
 test("synced game cards keep their details inside the card", async ({ page }) => {
   await page.goto("/");
+  await openDrawer(page, "games");
   await page.locator(".picker-demo-cta-btn").first().click();
   await expect(page.locator("#demo-banner")).toBeVisible();
   const card = page.locator("#picker-track .picker-card").first();

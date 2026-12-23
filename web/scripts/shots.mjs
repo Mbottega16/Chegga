@@ -68,6 +68,7 @@ for (const s of SIZES) {
   await page.locator("#sync-log").filter({ hasText: /sample games/i }).waitFor({ timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(2500);
   await shot("03-demo");
+  await page.locator('[data-drawer="drawer-games"]').click().catch(() => {});
   const card = page.locator("#picker-section .picker-card, #recent-list .recent-row, #recent-list li").first();
   if (await card.count()) {
     await card.scrollIntoViewIfNeeded().catch(() => {});

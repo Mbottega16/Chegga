@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openDrawer } from "./drawers";
 
 // The review's five export actions live in one Share menu (owner, 2026-12-07).
 test("the Share menu opens, lists the five actions, and closes", async ({ page }) => {
@@ -17,6 +18,7 @@ test("the Share menu opens, lists the five actions, and closes", async ({ page }
   await page.goto("/");
   await page.waitForTimeout(800);
   await page.evaluate(() => window.dispatchEvent(new Event("chegga:load-demo")));
+  await openDrawer(page, "review");
   await page.locator("#recent-list li").first().click({ timeout: 30_000 });
   await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
 

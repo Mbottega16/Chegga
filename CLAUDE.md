@@ -125,10 +125,10 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-12-20, Mac, Claude):** Heat map numbers above every arrow and readable on a phone (`heatmap-fixes-2026-12-20`), and "play a game as music" in the review (`game-as-music-2026-12-20`, built on top of it). Details: top entry of `HISTORY.md`.
-- **Current State:** Both branches merged into `main` on the owner's yes (2026-12-20) and live. On `main`: Vitest 583/583 (56 files), build clean, `npm run lint:design` 0 violations, Playwright desktop + mobile 248 passed / 30 skipped, WebKit 119 passed / 20 skipped, 0 failed. Local test note: unset `HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy` when running local `vite preview` / Playwright.
+- **Last Worked On (2026-12-20, Mac, Claude):** Branch `heatmap-declutter-2026-12-20`: a calmer heat map (few arrows at rest, small centred numbers, the best move drawn once), the three Games lists as panels that slide in from the right, and a ring with a count instead of the background-analysis text. Details: top entry of `HISTORY.md`.
+- **Current State:** The branch is pushed, not merged (the owner decides). `main` (`0531f58`) is live with the earlier heat map fixes and "play a game as music". Local test note: unset `HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy` when running local `vite preview` / Playwright. Browser tests reach the game lists through `tests/e2e/drawers.ts`.
 - **Next Up:**
-  1. Owner: listen to a game as music on the live site and say what to change.
-  2. Owner: HM-3, HM-4, PAL-2, PAL-3, PAL-4 in `docs/task-notes-2026-12-17/02-heatmap-palette-task-lists.md`.
+  1. Owner: look at the branch's pictures and say whether to merge it.
+  2. Owner: listen to a game as music on the live site and say what to change; HM-4, PAL-2, PAL-3, PAL-4 in `docs/task-notes-2026-12-17/02-heatmap-palette-task-lists.md`.
   3. Owner: check the phone review on an iPhone in Safari.
   4. Account/sync design & remaining `REQUIREMENTS.md` work in `PLAN.md` order.

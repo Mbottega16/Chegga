@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openDrawer } from "./drawers";
 
 // The achievement banner (juice.ts). On a phone it must not lie over the games
 // list or anything else being read: it sits at the top and the page makes room.
@@ -35,6 +36,7 @@ test("on a phone the banner makes room instead of covering the games list, then 
 
   // Scroll the page until the games list ends near the bottom of the screen (where
   // the banner used to sit), whatever the banner does, and check no row is under it.
+  await openDrawer(page, "review");
   const items = page.locator("#recent-list li");
   await expect(items.first()).toBeVisible();
   await page.evaluate(() => {

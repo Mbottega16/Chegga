@@ -159,7 +159,7 @@ describe("buildBeats", () => {
     expect(text).toContain("Chess.com");
     expect(text).toContain("no password");
     expect(text).toContain("any game you have played, at any move");
-    expect(text).toContain("Chegga saved this position under Review a game");
+    expect(text).toContain("Chegga saved this position in your Saved Tactical Vault");
   });
 
   it("says Lichess when the games came from Lichess", () => {

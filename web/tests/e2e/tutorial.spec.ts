@@ -102,7 +102,9 @@ async function playLesson(page: Page, opts: { expectSite?: string } = {}) {
   await next(page).click();
 
   await expect(title(page)).toHaveText(/^Why .+ is best$/);
-  expect(await page.locator("#tutorial-board .play-arrow-layer line").count()).toBeGreaterThanOrEqual(1);
+  // The best move once: no second arrow on top of the heat map's own.
+  await expect(page.locator("#tutorial-board g.hm-move")).toHaveCount(1);
+  await expect(page.locator("#tutorial-board .play-arrow-layer line")).toHaveCount(0);
   await next(page).click();
 
   // Your turn: the guide names the move as squares, so read them.
