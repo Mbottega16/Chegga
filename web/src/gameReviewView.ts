@@ -17,7 +17,15 @@ import {
   positionWinChances,
   type ReviewGame,
 } from "./gameReview";
-import { formatCandidateEval, isShadedTier, missesMate, type Candidate } from "./candidateMoves";
+import {
+  formatCandidateEval,
+  formatContinuation,
+  isDangerTier,
+  isShadedTier,
+  missesMate,
+  type Candidate,
+  type HeatmapMode,
+} from "./candidateMoves";
 import type { BlunderDna } from "./blunderTagger";
 import { iconZap, iconBurst } from "./icons";
 import { pawnsText } from "./labFormat";
@@ -192,11 +200,21 @@ export function renderQualityTally(review: ReviewGame): string {
 
 /** The heatmap's key: one entry per grade drawn on the board, then how to
  * read it. */
-export function renderHeatmapLegend(tiers: string[]): string {
+export function renderHeatmapLegend(tiers: string[], mode: HeatmapMode = "full"): string {
+  if (mode === "hidden") {
+    return `<span class="hm-hint">Board masked for lesson mode. Ask the student what they would play before revealing.</span>`;
+  }
+  if (mode === "squares") {
+    return `<span class="hm-hint">Hint mode: destination squares are shaded with no arrows or pawn gaps. Reveal Full to see grades and lines.</span>`;
+  }
   const keys = tiers
     .map((t) => `<span class="hm-key" data-tier="${t}" style="--hm:${getClassColor(t)}"><i aria-hidden="true">${getClassGlyph(t)}</i>${MOVE_QUALITY_TITLES[t] ?? t}</span>`)
     .join("");
-  return `${keys}<span class="hm-hint">The pulsing arrow is the best move. Each number is the pawns that move gives up. Touch a piece or a shaded square to see its arrows. The dashed edge marks the move played.</span>`;
+  const hint =
+    mode === "compare"
+      ? `Comparing the best move against the move played. The dashed edge marks the move played.`
+      : `The pulsing arrow is the best move. Each number is the pawns that move gives up. Touch a piece or a shaded square to see its arrows. The dashed edge marks the move played.`;
+  return `${keys}<span class="hm-hint">${hint}</span>`;
 }
 
 /** How a candidate compares with the best move, in words. */
@@ -207,14 +225,97 @@ function behindText(c: Candidate): string {
   return c.gapCp > 0 ? `, ${pawnsText(c.gapCp)} behind the best move` : "";
 }
 
+export interface CandidateListOptions {
+  playedUci?: string;
+  playedSan?: string;
+  playedTier?: string;
+  previewUci?: string | null;
+  mode?: HeatmapMode;
+  includeDanger?: boolean;
+  deepened?: boolean;
+  deepening?: boolean;
+  flagged?: boolean;
+  playedExplanation?: string;
+}
+
+function renderCoachHeatmapBar(opts: CandidateListOptions): string {
+  const mode: HeatmapMode = opts.mode ?? "full";
+  const modes: { id: HeatmapMode; label: string }[] = [
+    { id: "hidden", label: "Hidden" },
+    { id: "squares", label: "Squares" },
+    { id: "full", label: "Full" },
+    { id: "compare", label: "Compare" },
+  ];
+  const segs = modes
+    .map(
+      (m) =>
+        `<button type="button" class="hm-mode-btn${mode === m.id ? " is-active" : ""}" data-hm-mode="${m.id}" aria-pressed="${mode === m.id}">${m.label}</button>`,
+    )
+    .join("");
+  const deepLabel = opts.deepening ? "Deepening…" : opts.deepened ? "Deep" : "Deepen";
+  const flagLabel = opts.flagged ? "In dossier" : "Flag for dossier";
+  return `
+    <div class="hm-coach-bar" role="toolbar" aria-label="Coach heatmap controls">
+      <div class="hm-mode-group" role="group" aria-label="Reveal step">${segs}</div>
+      <div class="hm-coach-actions">
+        <button type="button" class="hm-tool-btn${opts.includeDanger ? " is-active" : ""}" data-hm-danger aria-pressed="${!!opts.includeDanger}" title="Also shade inaccurate, mistake and blunder squares">Traps</button>
+        <button type="button" class="hm-tool-btn${opts.deepened ? " is-active" : ""}" data-hm-deepen ${opts.deepening || opts.deepened ? "disabled" : ""} title="Run a deeper search for critical lesson moments">${deepLabel}</button>
+        <button type="button" class="hm-tool-btn${opts.flagged ? " is-active" : ""}" data-hm-flag aria-pressed="${!!opts.flagged}" title="Save this position to the student's Coach Dossier">${flagLabel}</button>
+      </div>
+    </div>`;
+}
+
+function renderCompareBox(candidates: Candidate[], opts: CandidateListOptions): string {
+  const best = candidates[0];
+  if (!best) return "";
+  const played = opts.playedUci ? candidates.find((c) => c.uci === opts.playedUci) : undefined;
+  const bestLine = formatContinuation(best, 5);
+  const playedLine = played ? formatContinuation(played, 5) : "";
+  const same = played && played.uci === best.uci;
+  const bestBlock = `
+    <div class="hm-compare-row" data-role="best">
+      <span class="hm-compare-k">Best</span>
+      <span class="cand-pixel-glyph" style="background:${getClassColor(best.tier)}">${getClassGlyph(best.tier)}</span>
+      <strong class="hm-compare-san">${escapeAttr(best.san)}</strong>
+      <span class="hm-compare-eval">${escapeAttr(formatCandidateEval(best))}</span>
+      ${bestLine ? `<span class="hm-compare-pv">${escapeAttr(bestLine)}</span>` : ""}
+    </div>`;
+  const playedBlock = same
+    ? `<p class="hm-compare-note">Student found the engine's top move.</p>`
+    : opts.playedSan
+      ? `<div class="hm-compare-row" data-role="played">
+          <span class="hm-compare-k">Played</span>
+          <span class="cand-pixel-glyph" style="background:${getClassColor(played?.tier ?? opts.playedTier ?? "inaccuracy")}">${getClassGlyph(played?.tier ?? opts.playedTier ?? "inaccuracy")}</span>
+          <strong class="hm-compare-san">${escapeAttr(opts.playedSan)}</strong>
+          <span class="hm-compare-eval">${played ? escapeAttr(formatCandidateEval(played)) : `outside top ${candidates.length}`}</span>
+          ${playedLine ? `<span class="hm-compare-pv">${escapeAttr(playedLine)}</span>` : ""}
+        </div>`
+      : "";
+  const why = !same && opts.playedExplanation ? `<p class="hm-compare-why">${escapeAttr(opts.playedExplanation)}</p>` : "";
+  return `<div class="hm-compare" role="region" aria-label="Best move compared to played move">${bestBlock}${playedBlock}${why}</div>`;
+}
+
 /** The ranked candidate moves for the position on the board. Each is a
  * button: tapping one draws it as an arrow. `playedUci` marks the move that
  * was actually played. */
-export function renderCandidateList(
-  candidates: Candidate[],
-  opts: { playedUci?: string; playedSan?: string; previewUci?: string | null },
-): string {
+export function renderCandidateList(candidates: Candidate[], opts: CandidateListOptions): string {
   if (!candidates.length) return "";
+  const mode: HeatmapMode = opts.mode ?? "full";
+  const bar = renderCoachHeatmapBar(opts);
+
+  if (mode === "hidden") {
+    return `${bar}<p class="candidate-legend">Answers hidden. Ask the student for their candidate moves, then step to Squares, Full, or Compare.</p>`;
+  }
+
+  if (mode === "squares") {
+    const shaded = candidates.filter((c) => isShadedTier(c.tier) || (opts.includeDanger && isDangerTier(c.tier))).length;
+    return `${bar}<p class="candidate-legend">${shaded} square${shaded === 1 ? "" : "s"} shaded without grades or arrows. Step to Full or Compare when ready.</p>`;
+  }
+
+  if (mode === "compare") {
+    return `${bar}${renderCompareBox(candidates, opts)}`;
+  }
+
   const chips = candidates
     .map((c) => {
       const color = getClassColor(c.tier);
@@ -234,11 +335,13 @@ export function renderCandidateList(
       ? `<p class="candidate-note">Played <strong>${escapeAttr(opts.playedSan)}</strong> (outside top ${candidates.length})</p>`
       : "";
   const shown = candidates.find((c) => c.uci === opts.previewUci);
+  const lineHeading = shown && isDangerTier(shown.tier) ? "Refutation line" : "Engine line";
   const detail = shown
-    ? `<p class="candidate-line"><strong>${escapeAttr(shown.san)}</strong>: ${REVIEW_QUALITY_LABELS[shown.tier] ?? shown.tier}${behindText(shown)}. Engine line: <span class="cand-pv">${escapeAttr(shown.line.join(" "))}</span></p>`
+    ? `<p class="candidate-line"><strong>${escapeAttr(shown.san)}</strong>: ${REVIEW_QUALITY_LABELS[shown.tier] ?? shown.tier}${behindText(shown)}. ${lineHeading}: <span class="cand-pv">${escapeAttr(shown.line.join(" "))}</span></p>`
     : "";
-  const shaded = candidates.filter((c) => isShadedTier(c.tier)).length;
-  return `<div class="candidate-list" role="group" aria-label="The engine's best moves in this position">${chips}</div>${detail}${outside}<p class="candidate-legend">${shaded} top move${shaded === 1 ? "" : "s"} shaded — tap to preview</p>`;
+  const shaded = candidates.filter((c) => isShadedTier(c.tier) || (opts.includeDanger && isDangerTier(c.tier))).length;
+  const dangerNote = opts.includeDanger ? " (including traps)" : "";
+  return `${bar}<div class="candidate-list" role="group" aria-label="The engine's best moves in this position">${chips}</div>${detail}${outside}<p class="candidate-legend">${shaded} move${shaded === 1 ? "" : "s"} shaded${dangerNote} — tap to preview</p>`;
 }
 
 export function renderBlunderDna(dna: BlunderDna): string {

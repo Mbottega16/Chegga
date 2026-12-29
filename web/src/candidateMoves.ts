@@ -206,10 +206,23 @@ export interface CandidateOverlay {
   trails: OverlayTrail[];
 }
 
-// Only moves that are still good get shaded: the point is "where can I
-// go", not a map of every legal move. Brilliant gets the strongest wash --
+/** The move-heatmap display mode for coaching & lessons. */
+export type HeatmapMode = "full" | "squares" | "hidden" | "compare";
+
+export interface OverlayOptions {
+  /** "full" = normal shading + arrows; "squares" = tints only (hint mode);
+   * "hidden" = nothing drawn (ask-first mode); "compare" = only best vs played. */
+  mode?: HeatmapMode;
+  /** When true, also shade inaccuracy, mistake and blunder destinations so a
+   * coach can show which tempting moves drop material. */
+  includeDanger?: boolean;
+}
+
+// Only moves that are still good get shaded by default: the point is "where can
+// I go", not a map of every legal move. Brilliant gets the strongest wash --
 // it's the rare, attention-worthy one.
 const SHADED_TIERS: Record<string, number> = { brilliant: 0.7, best: 0.62, excellent: 0.5, good: 0.38 };
+const DANGER_TIERS: Record<string, number> = { inaccuracy: 0.34, mistake: 0.42, blunder: 0.5 };
 
 const REST_ARROWS = 3;
 
@@ -228,6 +241,18 @@ export function isShadedTier(tier: string): boolean {
   return tier in SHADED_TIERS;
 }
 
+export function isDangerTier(tier: string): boolean {
+  return tier in DANGER_TIERS;
+}
+
+/** Formats the continuation *after* a candidate move (e.g. "…Bxf2+ Kxf2 Ng4+"),
+ * so a coach or student sees why a move wins or drops material. */
+export function formatContinuation(c: Candidate, maxPlies = 4): string {
+  const rest = c.line.slice(1, 1 + maxPlies);
+  if (!rest.length) return "";
+  return `…${rest.join(" ")}`;
+}
+
 /** What to draw for one position. `playedUci` is the move actually played
  * (drawn in its own tier's color so the gap to the best move is visible);
  * `previewUci` is a candidate the viewer tapped in the list. Colors come
@@ -237,17 +262,46 @@ export function buildOverlay(
   playedUci: string | undefined,
   playedTier: string | undefined,
   previewUci?: string | null,
+  opts: OverlayOptions = {},
 ): CandidateOverlay {
+  const mode: HeatmapMode = opts.mode ?? "full";
+  if (mode === "hidden") return { tints: [], arrows: [], trails: [] };
+
+  const includeDanger = !!opts.includeDanger;
+  const best = candidates[0];
+  const played = playedUci ? candidates.find((c) => c.uci === playedUci) : undefined;
+  const preview = previewUci ? candidates.find((c) => c.uci === previewUci) : undefined;
+
+  const tintOpacity = (tier: string): number | undefined =>
+    SHADED_TIERS[tier] ?? (includeDanger ? DANGER_TIERS[tier] : undefined);
+
   const tints: OverlayTint[] = [];
   const tinted = new Set<string>();
-  for (const c of candidates) {
-    if (!isShadedTier(c.tier) || tinted.has(c.to)) continue; // best-ranked candidate wins a shared destination
-    tinted.add(c.to);
-    tints.push({ square: c.to, color: getClassColor(c.tier), opacity: SHADED_TIERS[c.tier], tier: c.tier });
+  if (mode === "compare") {
+    for (const c of [best, played, preview]) {
+      if (!c || tinted.has(c.to)) continue;
+      tinted.add(c.to);
+      const opacity = SHADED_TIERS[c.tier] ?? DANGER_TIERS[c.tier] ?? 0.42;
+      tints.push({ square: c.to, color: getClassColor(c.tier), opacity, tier: c.tier });
+    }
+    if (playedUci && !played && !tinted.has(playedUci.slice(2, 4))) {
+      const tier = playedTier ?? "inaccuracy";
+      tints.push({ square: playedUci.slice(2, 4) as Square, color: getClassColor(tier), opacity: 0.42, tier });
+    }
+  } else {
+    for (const c of candidates) {
+      const opacity = tintOpacity(c.tier);
+      if (opacity === undefined || tinted.has(c.to)) continue; // best-ranked candidate wins a shared destination
+      tinted.add(c.to);
+      tints.push({ square: c.to, color: getClassColor(c.tier), opacity, tier: c.tier });
+    }
   }
 
+  // Hint mode ("squares"): show shaded destination squares only — no arrows,
+  // no gaps, no trails — so the coach can ask the student before revealing.
+  if (mode === "squares") return { tints, arrows: [], trails: [] };
+
   const arrows: OverlayArrow[] = [];
-  const best = candidates[0];
   if (best) arrows.push({ from: best.from, to: best.to, color: getClassColor(best.tier), kind: "best" });
   if (playedUci && playedUci !== best?.uci) {
     arrows.push({
@@ -257,9 +311,38 @@ export function buildOverlay(
       kind: "played",
     });
   }
-  const preview = previewUci ? candidates.find((c) => c.uci === previewUci) : undefined;
   if (preview && preview.uci !== best?.uci && preview.uci !== playedUci) {
     arrows.push({ from: preview.from, to: preview.to, color: getClassColor(preview.tier), kind: "preview" });
+  }
+
+  if (mode === "compare") {
+    const compareTrails: OverlayTrail[] = [];
+    const seen = new Set<string>();
+    for (const c of [best, played, preview]) {
+      if (!c || seen.has(c.uci)) continue;
+      seen.add(c.uci);
+      compareTrails.push({
+        from: c.from,
+        to: c.to,
+        color: getClassColor(c.tier),
+        tier: c.tier,
+        label: `${c.san} ${formatGap(c)}`,
+        gap: formatGap(c),
+        ...(c.uci === playedUci ? { played: true } : {}),
+        ...(c.uci === previewUci ? { preview: true } : {}),
+      });
+    }
+    if (candidates.length && playedUci && !seen.has(playedUci)) {
+      const tier = playedTier ?? "inaccuracy";
+      compareTrails.push({
+        from: playedUci.slice(0, 2) as Square,
+        to: playedUci.slice(2, 4) as Square,
+        color: getClassColor(tier),
+        tier,
+        played: true,
+      });
+    }
+    return { tints, arrows, trails: compareTrails };
   }
 
   // Every ranked move has an arrow, but at rest only a few are drawn: the best
