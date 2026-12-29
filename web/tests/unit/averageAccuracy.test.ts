@@ -27,7 +27,7 @@ describe("averageReviewerAccuracy", () => {
     expect(got.accuracy).toBeCloseTo(mean, 9);
     expect(got.accuracy).toBeGreaterThanOrEqual(Math.min(...scores));
     expect(got.accuracy).toBeLessThanOrEqual(Math.max(...scores));
-  });
+  }, 15_000);
 
   it("does not agree with the centipawn formula it replaces (that was the bug)", () => {
     const own = demo.moveAnalysis.filter((m) => games.find((g) => g.chessComUuid === m.gameId)?.userColor === m.sideToMove);

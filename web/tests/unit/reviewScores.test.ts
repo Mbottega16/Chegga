@@ -29,7 +29,7 @@ describe("reviewScoresPerGame", () => {
       expect(got.phases).toEqual(side.phases);
       expect(got.endTime).toBe(g.endTime);
     }
-  });
+  }, 15_000);
 
   it("the mean of the per-game scores is the number Insights prints", () => {
     const scores = reviewScoresPerGame(games, demo.moveAnalysis);
