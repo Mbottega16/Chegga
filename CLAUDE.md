@@ -15,7 +15,7 @@ A client-side-only Chess.com & Lichess game analyzer and tactical trainer. Stock
   with Leitner spaced repetition, a ~99k-puzzle CC0 Lichess library, play vs. bot).
 - **The pitch (narrowed 2026-09-14):** **the single-game review moment, made more exciting,
   tactile and informative than Chess.com's or Lichess's game review.** The broader
-  history/coaching tools live on their own screen, the **Studio Lab** (19 tools, launched
+  history/coaching tools live on their own screen, the **Studio Lab** (21 tools, launched
   2026-11-27).
 - **For:** any Chess.com or Lichess player who wants a better look at their own games.
 - **Platform:** a static web app on Vercel. Free; nothing leaves the visitor's device.
@@ -42,7 +42,7 @@ A client-side-only Chess.com & Lichess game analyzer and tactical trainer. Stock
   soon" are tools again, plus Tactical motifs, Blunder DNA, Time trouble and two cards that
   had no tile (Game patterns, Redeem a loss). No `data-coming-soon` gate remains. The lab shows
   one tool at a time at its own address (`#open=<card id>`); the review stays the front page.
-- **The look (owner, 2026-11-27: "black and Plex"):** an analysis instrument. Neutral black
+- **The look (owner, 2026-11-27: "black and Plex"; warm since 2026-12-29):** an analysis instrument. Warm charcoal
   chrome, one **ink** accent (Gold and Harbor blue are the alternatives in Customize), color only
   where it means something, **IBM Plex Sans + Mono** self-hosted. The system and its budgets:
   `web/DESIGN.md`; `npm run lint:design` enforces them.
@@ -56,7 +56,7 @@ Chegga was consolidated on 2026-08-28 so that `web/` is the entire product. On 2
 |---|---|
 | `DESIGN.md`, `polish.css`, `scripts/design-lint.mjs`, `scripts/shots.mjs` | The design system (tokens, type scale, rules), the polish pass's rules (loaded last), the lint that keeps the counts down, and before/after screenshots at 390 / 1366 / 1920 px. |
 | `main.ts`, `heroArt.ts` | Broadcast Studio `1360px` split-stage shell, SVG hero tactical showcase (`heroArt.ts`), `⚙ Settings` popover drawer, and sticky mode dock. |
-| `labTools.ts`, `labView.ts`, `lab.css` | The Studio Lab: the tool list (19 tools in four groups, one entry per card: name = the card's `<h2>`, what it needs), and one open tool at a time. `studioMenu.ts`'s `showViewFor()` sets the lab's `data-tool`; every route into a tool passes through it. Tiles are links (`#open=<card id>`), so Back closes a tool. |
+| `labTools.ts`, `labView.ts`, `lab.css` | The Studio Lab: the tool list (21 tools in four groups, one entry per card: name = the card's `<h2>`, what it needs), and one open tool at a time. `studioMenu.ts`'s `showViewFor()` sets the lab's `data-tool`; every route into a tool passes through it. Tiles are links (`#open=<card id>`), so Back closes a tool. |
 | `tacticalMotifs.ts`, `blunderDnaProfile.ts`, `clockLeaks.ts` (+ `*View.ts`, `labFormat.ts`) | The three lab tools that read stored analysis: mistakes sorted by tactic (with Lichess themes to train each), where mistakes cluster (piece, phase, score, clock), and how the clock changes move quality (bands, time spent, games lost on time). Plain counting, no engine calls. |
 | `playBoard.ts` | 2D interactive chessboard, drag/tap move input, keyboard arrow/ARIA navigation (`9297dc9`), candidate move heatmaps & move trails (`9f20294`), stepped reticles & NAG glyph badges (`7846a03`). |
 | `board3d.ts` | Three.js 360° 3D board (`LatheGeometry` Staunton pieces, orbit/pinch zoom, full-screen overlay, shared CSS theme variables). |
@@ -125,10 +125,12 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-12-20, Mac, Claude):** Branch `heatmap-declutter-2026-12-20`: a calmer heat map (few arrows at rest, small centred numbers, the best move drawn once), the three Games lists as panels that slide in from the right, and a ring with a count instead of the background-analysis text. Details: top entry of `HISTORY.md`.
-- **Current State:** The branch is pushed, not merged (the owner decides). `main` (`0531f58`) is live with the earlier heat map fixes and "play a game as music". Local test note: unset `HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy` when running local `vite preview` / Playwright. Browser tests reach the game lists through `tests/e2e/drawers.ts`.
+- **Last Worked On (2026-12-29, PC, Claude):** Branch `anti-slop-2026-12-29`: a simpler first screen, a plain-language Coach dossier that prints on one page, no uppercase labels, and browser tests brought up to date. Details: top entry of `HISTORY.md`.
+- **Current State:** The branch is local, not pushed or merged (the owner decides). `main` (`6ece3a2`) is live with the coach heat map, the dossier and the warm palette. Local test note: unset `HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy` when running local `vite preview` / Playwright. This PC runs low on memory: use `--workers=4` or fewer.
 - **Next Up:**
-  1. Owner: look at the branch's pictures and say whether to merge it.
-  2. Owner: listen to a game as music on the live site and say what to change; HM-4, PAL-2, PAL-3, PAL-4 in `docs/task-notes-2026-12-17/02-heatmap-palette-task-lists.md`.
-  3. Owner: check the phone review on an iPhone in Safari.
-  4. Account/sync design & remaining `REQUIREMENTS.md` work in `PLAN.md` order.
+  1. Owner: look at the branch and say whether to merge it.
+  2. Fix the sample data: a move that lost pawns must not be listed as the best move.
+  3. Owner: show a printed dossier to real coaches.
+  4. Owner: check the phone review on an iPhone in Safari.
+  5. Owner: listen to a game as music on the live site and say what to change; HM-4, PAL-2, PAL-3, PAL-4 in `docs/task-notes-2026-12-17/02-heatmap-palette-task-lists.md`.
+  6. Account/sync design & remaining `REQUIREMENTS.md` work in `PLAN.md` order.

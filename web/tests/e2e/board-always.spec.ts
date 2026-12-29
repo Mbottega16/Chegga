@@ -25,7 +25,7 @@ async function boardOnScreen(page: Page, where: string) {
 }
 
 for (const [width, height] of [[1366, 768], [1920, 1080]]) {
-  test(`a board is on screen on every menu screen and Lab tool at ${width}x${height}`, async ({ page }) => {
+  test(`a board is on screen on every menu screen and board tool at ${width}x${height}`, async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 0) <= 1040, "phones are one column");
     await page.setViewportSize({ width, height });
     await page.goto("/");
@@ -38,11 +38,17 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) {
       await page.waitForTimeout(400);
       await boardOnScreen(page, href);
     }
-    for (const card of ["lichess-puzzle-section", "motifs-section", "achievements-section"]) {
+    const openTool = async (card: string) => {
       await page.goto(`/#open=${card}`);
       await page.locator("#splash").waitFor({ state: "detached", timeout: 30_000 }).catch(() => {});
       await page.waitForTimeout(400);
-      await boardOnScreen(page, `Lab tool ${card}`);
+    };
+    await openTool("lichess-puzzle-section");
+    await boardOnScreen(page, "Lab tool lichess-puzzle-section");
+    // Reports use the full width instead (2026-12-29).
+    for (const card of ["dossier-section", "motifs-section", "achievements-section"]) {
+      await openTool(card);
+      await expect(page.locator("#play-board-wrap .play-board")).toBeHidden();
     }
   });
 }

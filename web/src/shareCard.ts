@@ -167,7 +167,7 @@ export function buildShareCardData(review: ReviewGame, options: ShareCardOptions
 // The card follows web/DESIGN.md: flat graphite, hairlines instead of boxes,
 // IBM Plex, and gold only on the wordmark. A canvas can't read CSS tokens.
 const CARD = {
-  bg: "#0b0b0c",
+  bg: "#141311",
   text: "#ededed",
   muted: "#a3a3a8",
   line: "#2c2c2f",

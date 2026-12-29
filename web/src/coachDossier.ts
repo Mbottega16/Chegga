@@ -201,18 +201,18 @@ function sampleTrust(analyzedGames: number): { trust: SampleTrust; note: string 
   if (analyzedGames < 8) {
     return {
       trust: "low",
-      note: `Small sample (${analyzedGames} analyzed games). Treat rankings as early clues until at least 8–15 games are analyzed.`,
+      note: `Based on ${analyzedGames} analyzed ${analyzedGames === 1 ? "game" : "games"}. Treat this as an early clue until there are at least 8.`,
     };
   }
   if (analyzedGames < 25) {
     return {
       trust: "moderate",
-      note: `Moderate sample (${analyzedGames} analyzed games). Reliable for top habits; check sample counts before changing openings.`,
+      note: `Based on ${analyzedGames} analyzed games. Enough to show the main habits, too few to judge openings.`,
     };
   }
   return {
     trust: "strong",
-    note: `Strong sample (${analyzedGames} analyzed games). Enough data for pattern ranking and before/after comparisons.`,
+    note: `Based on ${analyzedGames} analyzed games. Enough to rank habits and compare before and after.`,
   };
 }
 
@@ -250,7 +250,8 @@ export function buildCoachDossier(input: DossierInput): CoachDossier {
       advice: row.motif.advice,
       trainLabel: row.motif.trainLabel,
       pk: pkLinkForMotif(row.motif.id),
-      examples: row.examples.slice(0, 2),
+      // A slip the engine itself would have played teaches nothing.
+      examples: row.examples.filter((ex) => ex.bestMoveSan !== ex.san).slice(0, 2),
     }))
     .sort((a, b) => b.totalLossPawns - a.totalLossPawns || b.count - a.count)
     .slice(0, 3);
@@ -270,24 +271,24 @@ export function buildCoachDossier(input: DossierInput): CoachDossier {
     const prereq = leadLeak.pk?.prereqs[0];
     if (prereq) {
       lessonAgenda.push(
-        `Start with prerequisite ${prereq.code} (${prereq.name}) before drilling ${leadLeak.label.toLowerCase()}.`,
+        `Teach ${prereq.name} first. It comes before "${leadLeak.label}".`,
       );
     } else {
-      lessonAgenda.push(`Review the ${leadLeak.examples.length || "top"} worst "${leadLeak.label}" examples with the heat map in Squares mode first.`);
+      lessonAgenda.push(`Show the "${leadLeak.label}" positions with the heat map on Squares, before you reveal the answer.`);
     }
     if (leadLeak.trainLabel) {
-      lessonAgenda.push(`Assign 10–15 minutes of ${leadLeak.trainLabel.toLowerCase()} as the next 14-day focus.`);
+      lessonAgenda.push(`Set ${leadLeak.trainLabel.toLowerCase()} as the next 14-day focus, 10 to 15 minutes a day.`);
     }
   }
   if (clockHeadline) {
-    lessonAgenda.push(`Clock check: ${clockHeadline}`);
+    lessonAgenda.push(clockHeadline);
   } else if (thrown.length >= 2) {
-    lessonAgenda.push(`Conversion check: replay ${thrown.length} unconverted winning game${thrown.length === 1 ? "" : "s"} against the bot from the slip move.`);
+    lessonAgenda.push(`Play out the ${thrown.length} winning positions that got away, against the bot.`);
   }
   if (proof && proof.verdict === "outpaced") {
-    lessonAgenda.push(`Keep reinforcing the current focus briefly, then rotate to the #2 leak once the sample passes 20 games.`);
+    lessonAgenda.push("Keep the current focus until there are 20 games, then move to the second mistake.");
   } else if (proof && proof.verdict === "lagged") {
-    lessonAgenda.push(`Current focus has not separated from baseline yet — tighten the drill difficulty or revisit the prerequisite concept.`);
+    lessonAgenda.push("The current focus has not helped yet. Try harder drills, or go back one skill.");
   } else if (!lessonAgenda.length) {
     lessonAgenda.push("Analyze at least 8 recent games to generate a targeted lesson plan.");
   }

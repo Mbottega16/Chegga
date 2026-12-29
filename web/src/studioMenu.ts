@@ -208,6 +208,16 @@ export function selectPanelTab(tab: PanelTab): void {
   }
 }
 
+/** Marks the menu entry for the screen on show. */
+function markMenuLink(hash: string): void {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("a.studio-nav-link")) {
+    const active = link.hash === hash;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+
 /** Opens whichever screen and panel tab hold the element with this id. */
 export function showViewFor(id: string): HTMLElement | null {
   const grid = shell();
@@ -229,6 +239,8 @@ export function showViewFor(id: string): HTMLElement | null {
   }
   const drawer = target.closest<HTMLDialogElement>(".side-drawer");
   if (drawer) openDrawer(drawer);
+  if (view?.dataset.shellView === "lab") markMenuLink("#lab-section");
+  else if (view?.dataset.shellView === "training") markMenuLink("#today-section");
   showToolFor(target);
   if (view && `${grid.dataset.view}/${view.dataset.tool ?? ""}` !== before) staggerOnce(view);
   return target;
@@ -288,13 +300,7 @@ export function goHome(opts: { push?: boolean } = {}): void {
   selectPanelTab("games");
   setSideCollapsed(false, false);
 
-  const homeLink = byId("nav-home-link");
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("a.studio-nav-link")) {
-    const active = link === homeLink;
-    link.classList.toggle("active", active);
-    if (active) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
-  }
+  markMenuLink("#home");
 
   if (window.matchMedia(NARROW_QUERY).matches) {
     setStudioMenuCollapsed(true, false);
@@ -372,11 +378,7 @@ export function setupStudioMenu(opts: { onHome?: () => void } = {}): void {
         selectPanelTab(link.dataset.openTab as PanelTab);
         setSideCollapsed(false, false);
       }
-      links.forEach((l) => {
-        l.classList.toggle("active", l === link);
-        if (l === link) l.setAttribute("aria-current", "location");
-        else l.removeAttribute("aria-current");
-      });
+      markMenuLink(link.hash);
       if (narrow.matches && id !== "sync-section") setStudioMenuCollapsed(true, false);
       if (!target) return;
       if (target instanceof HTMLDetailsElement) target.open = true;

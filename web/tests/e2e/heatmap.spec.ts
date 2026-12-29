@@ -43,10 +43,9 @@ test("heat map: key, pawns given up, and a tap on a shaded square", async ({ pag
   expect(keyed).toEqual(drawn);
   await expect(legend.locator(".hm-key i").first()).not.toBeEmpty(); // each key carries its glyph, not only a color
 
-  // Numbers on the board are pawns given up, never a bare color.
-  const gaps = await page.locator("#play-board-wrap .hm-gap").allTextContents();
-  expect(gaps.length).toBeGreaterThanOrEqual(1);
-  for (const g of gaps) expect(g).toMatch(/^(best|no mate|−\d+\.\d|−M\d+)$/);
+  // Nothing is written on the board: the numbers live in the list (2026-12-29).
+  await expect(page.locator("#play-board-wrap .play-trail-layer text")).toHaveCount(0);
+  await expect(page.locator("#review-candidates .cand-eval").first()).toHaveText(/[+−\d#M]/);
 
   // Tapping a shaded square shows the move that lands there, with its line.
   const shaded = page.locator("#play-board-wrap [data-square]:has(.play-candidate-tint)").first();
@@ -106,69 +105,8 @@ async function openHeatMap(page: Page) {
   await expect(page.locator("#review-panel")).toBeVisible({ timeout: 30_000 });
   await page.keyboard.press("w");
   await page.locator("#review-heatmap-btn").click();
-  await expect(page.locator("#play-board-wrap .hm-gap").first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("#play-board-wrap .hm-move:visible").first()).toBeVisible({ timeout: 60_000 });
 }
-
-// SVG paints in document order: a number drawn before another move's arrow ends
-// up under it (HM-1).
-test("heat map numbers are painted after every arrow", async ({ page }) => {
-  test.setTimeout(120_000);
-  await openHeatMap(page);
-  const numbersOnTop = () =>
-    page.locator("#play-board-wrap .play-trail-layer").evaluate((layer) => {
-      const heads = [...layer.querySelectorAll(".hm-head")];
-      const last = heads[heads.length - 1];
-      return [...layer.querySelectorAll(".hm-gap")].every(
-        (gap) => !!(last.compareDocumentPosition(gap) & Node.DOCUMENT_POSITION_FOLLOWING),
-      );
-    });
-  expect(await numbersOnTop()).toBe(true);
-
-  // Lifting one piece's moves hides the numbers; letting go brings them back on top.
-  const from = await page.locator("#play-board-wrap .hm-move").first().getAttribute("data-from");
-  await page.locator(`#play-board-wrap [data-square="${from}"]`).dispatchEvent("pointerover");
-  await expect(page.locator("#play-board-wrap .play-trail-layer")).toHaveClass(/hm-focusing/);
-  await expect(page.locator("#play-board-wrap .hm-gap:visible")).toHaveCount(0);
-  await page.locator("#play-board-wrap").dispatchEvent("pointerleave");
-  await expect(page.locator("#play-board-wrap .hm-gap").first()).toBeVisible();
-  expect(await numbersOnTop()).toBe(true);
-});
-
-// The numbers are drawn in board units, so a small board shrinks them (HM-2).
-test("heat map numbers stay readable on a phone and follow a resize", async ({ page }) => {
-  test.setTimeout(120_000);
-  const textPx = () =>
-    page.locator("#play-board-wrap .hm-gap").first().evaluate((el) => {
-      const board = el.closest("svg")!.getBoundingClientRect().width;
-      return (parseFloat(getComputedStyle(el).fontSize) * board) / 100;
-    });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openHeatMap(page);
-  expect(await textPx()).toBeGreaterThanOrEqual(10);
-
-  // Every number sits in the middle of its own square, inside it.
-  const numbers = await page.locator("#play-board-wrap .hm-gap").evaluateAll((els) =>
-    els.map((el) => {
-      const n = el.getBoundingClientRect();
-      const order = (el as SVGElement).dataset.order;
-      const to = el.closest("svg")!.querySelector<SVGElement>(`.hm-move[data-order="${order}"]`)!.dataset.to;
-      const s = document.querySelector(`#play-board-wrap [data-square="${to}"]`)!.getBoundingClientRect();
-      return { to, off: Math.abs(n.x + n.width / 2 - s.x - s.width / 2), spill: n.width - s.width, inside: n.y >= s.y && n.bottom <= s.bottom };
-    }),
-  );
-  expect(new Set(numbers.map((n) => n.to)).size).toBe(numbers.length); // one to a square
-  for (const n of numbers) {
-    expect(n.off, `${n.to} is off center`).toBeLessThanOrEqual(1.5);
-    expect(n.spill, `${n.to} is wider than its square`).toBeLessThanOrEqual(0);
-    expect(n.inside, `${n.to} leaves its square`).toBe(true);
-  }
-
-  // A wide board draws them at their own size, with no reload in between.
-  await page.setViewportSize({ width: 1366, height: 768 });
-  await expect
-    .poll(() => page.locator("#play-board-wrap .hm-gap").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize)))
-    .toBeCloseTo(2.1, 1);
-});
 
 // Ten arrows at once buried the one that mattered (owner, 2026-12-20).
 test("heat map at rest shows a few arrows; touching a square brings its own", async ({ page }) => {

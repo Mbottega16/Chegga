@@ -126,11 +126,11 @@ describe("buildCoachDossier & renderCoachDossier", () => {
     expect(dossier.lessonAgenda.length).toBeGreaterThan(0);
 
     const html = renderCoachDossier(dossier);
-    expect(html).toContain("Coach Diagnostic Dossier");
+    expect(html).toContain("What costs the most");
     expect(html).toContain("alex");
-    expect(html).toContain("Print / Save PDF");
-    expect(html).toContain("TC-10-01");
-    expect(html).toContain("Control: other motifs");
+    expect(html).toContain("Print or save PDF");
+    expect(html).not.toMatch(/[A-Z]{2}-\d\d-\d\d/); // skill codes mean nothing to a reader
+    expect(html).toContain("All other mistakes");
     expect(html).toContain("Great opening choice to discuss.");
   });
 });

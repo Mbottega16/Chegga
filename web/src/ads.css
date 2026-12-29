@@ -17,8 +17,6 @@
 }
 .ad-slot-label {
   font-size: var(--fs-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--muted-dim);
 }
 .ad-slot-fold {

@@ -19,7 +19,7 @@ export const BUDGET = {
   genericMono: 0, // `monospace` alone renders Courier on Windows
   emoji: 0, // icons come from icons.ts
   fontSizes: 0, // font sizes off the --fs-* scale (px glyph sizes excepted)
-  rawHex: 26, // hex colors in CSS rules instead of tokens (lower it as you go)
+  rawHex: 21, // hex colors in CSS rules instead of tokens (lower it as you go)
   glows: 0, // colored halos
   gradients: 0, // CSS and canvas gradients: surfaces are flat
   blur: 0, // backdrop blur
@@ -27,6 +27,7 @@ export const BUDGET = {
   shadows: 10, // box-shadow declarations: state rings and one popover elevation
   offGrid: 0, // padding, margin and gap off the 4px grid (0-2px nudges excepted)
   radii: 0, // corner radius not from the two radius tokens (0, 50% excepted)
+  capitals: 0, // uppercase labels
   slowMotion: 0, // 300ms or longer, endless, "transition: all", or overshoot
 };
 
@@ -105,6 +106,7 @@ for (const f of [...css, ...ts, join(WEB, "index.html")]) {
 for (const f of css) {
   read(f).forEach((line, i) => {
     if (GENERIC_MONO.test(line)) add("genericMono", f, i, line);
+    if (/text-transform:\s*uppercase/.test(line)) add("capitals", f, i, line);
     const fs = line.match(FONT_SIZE);
     if (fs) {
       const v = fs[1].trim();

@@ -10,6 +10,7 @@
 import { getLastSite, setLastSite, syncRecentGames, usernameProblem, SITE_NAMES, type Site } from "./siteSync";
 import { markTutorial } from "./firstRun";
 import { openDb } from "./db";
+import { renderMiniBoardSvg } from "./miniBoardSvg";
 
 export type OnboardingAction = "review" | "dossier" | "demo" | "coach_request" | "coach_apply" | "skip";
 
@@ -23,13 +24,19 @@ export interface OnboardingResult {
 const SYNC_TARGET = 30;
 const BRAND_MARK = `<img class="onb-brand-mark" src="/logo.svg" width="28" height="28" alt="" draggable="false" />`;
 
-function siteRadios(name: string, selected: Site): string {
-  const opt = (value: Site, label: string) =>
-    `<label class="onb-site"><input type="radio" name="${name}" value="${value}"${selected === value ? " checked" : ""} /><span>${label}</span></label>`;
-  return `<div class="onb-sites" role="radiogroup" aria-label="Chess site">${opt("chesscom", "Chess.com")}${opt("lichess", "Lichess")}</div>`;
-}
+// A real moment from the sample games (demo-game-05, move 25): White played
+// Qh3 with Qg8 mate on the board. The marked squares are the mate.
+const EXAMPLE_FEN = "1r3k2/pp2rp1p/5N2/8/6Q1/8/1q3PKP/7R w - - 7 25";
+
+const GOALS = {
+  review: { user: "Your username", submit: "Review my games" },
+  dossier: { user: "Player's username", submit: "Build the report" },
+} as const;
+type Goal = keyof typeof GOALS;
 
 function onboardingHtml(defaultSite: Site): string {
+  const site = (value: Site, label: string) =>
+    `<label class="onb-site"><input type="radio" name="onb-site" value="${value}"${defaultSite === value ? " checked" : ""} /><span>${label}</span></label>`;
   return `
   <div class="onb-panel">
     <header class="onb-top">
@@ -37,49 +44,49 @@ function onboardingHtml(defaultSite: Site): string {
       <button type="button" class="btn-quiet onb-skip" id="onb-skip">Skip</button>
     </header>
 
-    <div class="onb-head">
-      <h2 id="onb-title" tabindex="-1">How do you want to use Chegga?</h2>
-      <p class="onb-sub">Free, unlimited review in your browser. No password, no account required — your games stay on this device.</p>
+    <div class="onb-body">
+      <form id="onb-form" class="onb-form" novalidate>
+        <div class="onb-head">
+          <h2 id="onb-title" tabindex="-1">Start with your last ${SYNC_TARGET} games</h2>
+          <p class="onb-sub">Free, with no sign-up. Your games stay on this device.</p>
+        </div>
+
+        <fieldset class="onb-goals">
+          <legend class="sr-only">What do you want to do?</legend>
+          <label class="onb-goal">
+            <input type="radio" name="onb-goal" value="review" checked />
+            <span><strong>Train on my own</strong><span class="onb-goal-copy">See which moves cost you games, then practice them.</span></span>
+          </label>
+          <label class="onb-goal">
+            <input type="radio" name="onb-goal" value="dossier" />
+            <span><strong>Work with a coach</strong><span class="onb-goal-copy">Print a one-page report on any player before a lesson.</span></span>
+          </label>
+        </fieldset>
+
+        <fieldset class="onb-sites">
+          <legend class="sr-only">Chess site</legend>
+          ${site("chesscom", "Chess.com")}${site("lichess", "Lichess")}
+        </fieldset>
+
+        <div class="onb-field">
+          <label for="onb-user" id="onb-user-label">${GOALS.review.user}</label>
+          <input id="onb-user" class="onb-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30" aria-describedby="onb-err" />
+          <p class="onb-error" id="onb-err" role="alert"></p>
+        </div>
+
+        <button type="submit" class="onb-primary" id="onb-submit">${GOALS.review.submit}</button>
+        <div class="onb-links">
+          <button type="button" class="onb-link" id="onb-demo">Try it with sample games</button>
+          <button type="button" class="onb-link" id="onb-find-coach" data-goal="dossier" hidden>Find me a coach</button>
+          <button type="button" class="onb-link" id="onb-join-coach" data-goal="dossier" hidden>I'm a coach, contact me</button>
+        </div>
+      </form>
+
+      <figure class="onb-figure">
+        ${renderMiniBoardSvg(EXAMPLE_FEN, "white", ["g4", "g8"])}
+        <figcaption><strong>White played Qh3. Qg8 was checkmate.</strong> Chegga finds the moments like this one in your games.</figcaption>
+      </figure>
     </div>
-
-    <div class="onb-grid">
-      <section class="onb-card" aria-labelledby="onb-self-h">
-        <p class="onb-eyebrow">Path 1</p>
-        <h3 id="onb-self-h">Train yourself</h3>
-        <p class="onb-copy">Sync your recent games, spot the mistakes costing you the most pawns, and run a 14-day focus loop that checks whether the habit actually changed.</p>
-        <form id="onb-self-form" class="onb-form" novalidate>
-          ${siteRadios("onb-self-site", defaultSite)}
-          <label for="onb-self-user" class="sr-only">Your username</label>
-          <input id="onb-self-user" class="onb-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your username" maxlength="30" />
-          <p class="onb-error" id="onb-self-err" role="alert"></p>
-          <button type="submit" class="onb-primary" id="onb-self-submit">Sync &amp; start reviewing</button>
-          <button type="button" class="onb-link" id="onb-demo">No account handy? Try sample games</button>
-        </form>
-      </section>
-
-      <section class="onb-card" aria-labelledby="onb-coach-h">
-        <p class="onb-eyebrow">Path 2</p>
-        <h3 id="onb-coach-h">Work with a coach</h3>
-        <p class="onb-copy">Turn any player's last 30 games into a printable 1-page Coach Dossier: top 3 leaks ranked by pawn cost, prerequisite skills, control-group proof, and flagged heat map moments.</p>
-        <form id="onb-coach-form" class="onb-form" novalidate>
-          ${siteRadios("onb-coach-site", defaultSite)}
-          <label for="onb-coach-user" class="sr-only">Student or player username</label>
-          <input id="onb-coach-user" class="onb-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Student username (or yours)" maxlength="30" />
-          <p class="onb-error" id="onb-coach-err" role="alert"></p>
-          <button type="submit" class="onb-primary" id="onb-coach-submit">Build Coach Dossier</button>
-          <div class="onb-coach-links">
-            <button type="button" class="onb-link" id="onb-find-coach">Need a coach? Request a match</button>
-            <button type="button" class="onb-link" id="onb-join-coach">I am a coach — get early access</button>
-          </div>
-        </form>
-      </section>
-    </div>
-
-    <ol class="onb-steps" aria-label="How it works">
-      <li><strong>1. Sync</strong> — reads public games from Chess.com or Lichess right in your browser.</li>
-      <li><strong>2. Diagnose</strong> — coach heat map hides/reveals answers; leaks are ranked by pawn cost.</li>
-      <li><strong>3. Prove</strong> — compares your focus motif against untrained motifs across new games.</li>
-    </ol>
   </div>`;
 }
 
@@ -107,61 +114,58 @@ export function startOnboarding(onDone: (result: OnboardingResult) => void): voi
     onDone(result);
   };
 
-  const handleSync = async (
-    formId: string,
-    siteName: string,
-    inputId: string,
-    errId: string,
-    submitId: string,
-    action: "review" | "dossier",
-  ) => {
+  const form = root.querySelector<HTMLFormElement>("#onb-form")!;
+  const input = root.querySelector<HTMLInputElement>("#onb-user")!;
+  const errEl = root.querySelector<HTMLElement>("#onb-err")!;
+  const submitBtn = root.querySelector<HTMLButtonElement>("#onb-submit")!;
+  const picked = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!.value;
+
+  form.addEventListener("change", (e) => {
+    if ((e.target as HTMLInputElement).name !== "onb-goal") return;
+    const goal = picked("onb-goal") as Goal;
+    root.querySelector("#onb-user-label")!.textContent = GOALS[goal].user;
+    if (!busy) submitBtn.textContent = GOALS[goal].submit;
+    for (const el of root.querySelectorAll<HTMLElement>("[data-goal]")) el.hidden = el.dataset.goal !== goal;
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
     if (busy) return;
-    const form = root.querySelector<HTMLFormElement>(`#${formId}`)!;
-    const site = (form.querySelector<HTMLInputElement>(`input[name="${siteName}"]:checked`)?.value ?? "chesscom") as Site;
-    const raw = root.querySelector<HTMLInputElement>(`#${inputId}`)!.value.trim();
-    const errEl = root.querySelector<HTMLElement>(`#${errId}`)!;
-    const submitBtn = root.querySelector<HTMLButtonElement>(`#${submitId}`)!;
-    const problem = usernameProblem(raw);
+    const action = picked("onb-goal") as Goal;
+    const site = picked("onb-site") as Site;
+    const username = input.value.trim();
+    const problem = usernameProblem(username);
+    errEl.textContent = problem ?? "";
     if (problem) {
-      errEl.textContent = problem;
+      input.focus();
       return;
     }
-    errEl.textContent = "";
     busy = true;
-    const originalLabel = submitBtn.textContent ?? "";
     submitBtn.disabled = true;
-    submitBtn.textContent = `Syncing from ${SITE_NAMES[site]}…`;
+    submitBtn.textContent = `Loading games from ${SITE_NAMES[site]}…`;
     try {
       const db = await openDb();
       let sync: { gamesAdded: number; fullyCaughtUp: boolean };
       try {
-        const res = await syncRecentGames(db, site, raw, SYNC_TARGET);
+        const res = await syncRecentGames(db, site, username, SYNC_TARGET);
         sync = { gamesAdded: res.gamesAdded, fullyCaughtUp: res.fullyCaughtUp };
       } finally {
         db.close();
       }
       setLastSite(site);
-      close({ action, site, username: raw, sync }, "done");
+      close({ action, site, username, sync }, "done");
     } catch (err: any) {
-      errEl.textContent = err?.message ? String(err.message) : `Couldn't sync ${SITE_NAMES[site]} games right now.`;
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalLabel;
+      errEl.textContent = err?.message ? String(err.message) : `Couldn't load ${SITE_NAMES[site]} games right now.`;
       busy = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = GOALS[picked("onb-goal") as Goal].submit;
     }
-  };
+  });
 
   root.querySelector("#onb-skip")?.addEventListener("click", () => close({ action: "skip" }, "skipped"));
   root.querySelector("#onb-demo")?.addEventListener("click", () => close({ action: "demo" }, "done"));
   root.querySelector("#onb-find-coach")?.addEventListener("click", () => close({ action: "coach_request" }, "done"));
   root.querySelector("#onb-join-coach")?.addEventListener("click", () => close({ action: "coach_apply" }, "done"));
-  root.querySelector("#onb-self-form")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    void handleSync("onb-self-form", "onb-self-site", "onb-self-user", "onb-self-err", "onb-self-submit", "review");
-  });
-  root.querySelector("#onb-coach-form")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    void handleSync("onb-coach-form", "onb-coach-site", "onb-coach-user", "onb-coach-err", "onb-coach-submit", "dossier");
-  });
   root.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !busy) close({ action: "skip" }, "skipped");
   });

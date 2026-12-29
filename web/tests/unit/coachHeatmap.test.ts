@@ -64,13 +64,12 @@ describe("renderCandidateList coach modes", () => {
   it("renders the coach toolbar in all modes", () => {
     const html = renderCandidateList(CANDIDATES, { mode: "hidden" });
     expect(html).toContain("hm-coach-bar");
-    expect(html).toContain("Answers hidden");
     expect(html).not.toContain("candidate-chip");
   });
 
   it("masks grades in squares mode", () => {
     const html = renderCandidateList(CANDIDATES, { mode: "squares", includeDanger: true });
-    expect(html).toContain("4 squares shaded without grades or arrows");
+    expect(html).toContain("hm-coach-bar");
     expect(html).not.toContain("candidate-chip");
   });
 
@@ -89,9 +88,9 @@ describe("renderCandidateList coach modes", () => {
   });
 
   it("adapts legend copy for hidden, squares, and compare modes", () => {
-    expect(renderHeatmapLegend(["best"], "hidden")).toContain("masked");
-    expect(renderHeatmapLegend(["best"], "squares")).toContain("Hint mode");
-    expect(renderHeatmapLegend(["best", "blunder"], "compare")).toContain("Comparing");
+    expect(renderHeatmapLegend(["best"], "hidden")).toContain("answer is hidden");
+    expect(renderHeatmapLegend(["best"], "squares")).not.toContain("hm-key");
+    expect(renderHeatmapLegend(["best", "blunder"], "compare")).toContain("Dashed arrow: move played");
   });
 });
 

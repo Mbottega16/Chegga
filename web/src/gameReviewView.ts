@@ -202,18 +202,18 @@ export function renderQualityTally(review: ReviewGame): string {
  * read it. */
 export function renderHeatmapLegend(tiers: string[], mode: HeatmapMode = "full"): string {
   if (mode === "hidden") {
-    return `<span class="hm-hint">Board masked for lesson mode. Ask the student what they would play before revealing.</span>`;
+    return `<span class="hm-hint">The answer is hidden. Ask for a move first.</span>`;
   }
   if (mode === "squares") {
-    return `<span class="hm-hint">Hint mode: destination squares are shaded with no arrows or pawn gaps. Reveal Full to see grades and lines.</span>`;
+    return `<span class="hm-hint">Each shaded square is where a candidate move lands.</span>`;
   }
   const keys = tiers
     .map((t) => `<span class="hm-key" data-tier="${t}" style="--hm:${getClassColor(t)}"><i aria-hidden="true">${getClassGlyph(t)}</i>${MOVE_QUALITY_TITLES[t] ?? t}</span>`)
     .join("");
   const hint =
     mode === "compare"
-      ? `Comparing the best move with the move played (dashed arrow). Read lines and explanation below.`
-      : `Colors show move quality; the pulsing arrow is the best move and the dashed arrow is the move played. Hover or tap a piece to isolate its moves; read exact pawn gaps below.`;
+      ? "Solid arrow: best move. Dashed arrow: move played."
+      : "Dashed arrow: move played. Tap a piece to see only its moves.";
   return `${keys}<span class="hm-hint">${hint}</span>`;
 }
 
@@ -281,7 +281,7 @@ function renderCompareBox(candidates: Candidate[], opts: CandidateListOptions): 
       ${bestLine ? `<span class="hm-compare-pv">${escapeAttr(bestLine)}</span>` : ""}
     </div>`;
   const playedBlock = same
-    ? `<p class="hm-compare-note">Student found the engine's top move.</p>`
+    ? `<p class="hm-compare-note">The move played was the best move.</p>`
     : opts.playedSan
       ? `<div class="hm-compare-row" data-role="played">
           <span class="hm-compare-k">Played</span>
@@ -304,13 +304,10 @@ export function renderCandidateList(candidates: Candidate[], opts: CandidateList
   const bar = renderCoachHeatmapBar(opts);
 
   if (mode === "hidden") {
-    return `${bar}<p class="candidate-legend">Answers hidden. Ask the student for their candidate moves, then step to Squares, Full, or Compare.</p>`;
+    return bar;
   }
 
-  if (mode === "squares") {
-    const shaded = candidates.filter((c) => isShadedTier(c.tier) || (opts.includeDanger && isDangerTier(c.tier))).length;
-    return `${bar}<p class="candidate-legend">${shaded} square${shaded === 1 ? "" : "s"} shaded without grades or arrows. Step to Full or Compare when ready.</p>`;
-  }
+  if (mode === "squares") return bar;
 
   if (mode === "compare") {
     return `${bar}${renderCompareBox(candidates, opts)}`;
@@ -341,7 +338,7 @@ export function renderCandidateList(candidates: Candidate[], opts: CandidateList
     : "";
   const shaded = candidates.filter((c) => isShadedTier(c.tier) || (opts.includeDanger && isDangerTier(c.tier))).length;
   const dangerNote = opts.includeDanger ? " (including traps)" : "";
-  return `${bar}<div class="candidate-list" role="group" aria-label="The engine's best moves in this position">${chips}</div>${detail}${outside}<p class="candidate-legend">${shaded} move${shaded === 1 ? "" : "s"} shaded${dangerNote} — tap to preview</p>`;
+  return `${bar}<div class="candidate-list" role="group" aria-label="The engine's best moves in this position">${chips}</div>${detail}${outside}<p class="candidate-legend">${shaded} move${shaded === 1 ? "" : "s"} shaded${dangerNote}. Tap one to see its line.</p>`;
 }
 
 export function renderBlunderDna(dna: BlunderDna): string {

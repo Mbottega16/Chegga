@@ -33,5 +33,9 @@ Thumbs.db
 
 .agents/
 
+# Third-party agent skills and their screenshots, installed per machine
+.agent/
+.impeccable/
+
 # Playtest seed: the owner's exported games (never publish)
 web/playtest/

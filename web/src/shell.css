@@ -69,8 +69,6 @@
   background: transparent;
   border: none;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   cursor: pointer;
 }
 .studio-nav-toggle:hover {
@@ -129,9 +127,14 @@
 }
 #studio-grid .shell-nav .header-actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
   padding-top: 8px;
+}
+#studio-grid .shell-nav .header-actions > button {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  padding-inline: 8px;
 }
 
 /* ---- The engine credit and the two plain pages, at the end of the side panel
@@ -582,24 +585,6 @@
     #lab-view[data-tool="road-section"],
     #lab-view[data-tool="weekly-plan-section"],
     #lab-view[data-tool="achievements-section"]
-  ) > .studio-stage-column {
-    display: none;
-  }
-  #studio-grid[data-view="lab"]:has(
-    #lab-view[data-tool="dossier-section"],
-    #lab-view[data-tool="motifs-section"],
-    #lab-view[data-tool="dna-section"],
-    #lab-view[data-tool="time-section"],
-    #lab-view[data-tool="trends-section"],
-    #lab-view[data-tool="blunder-rate-section"],
-    #lab-view[data-tool="convert-section"],
-    #lab-view[data-tool="patterns-section"],
-    #lab-view[data-tool="rivals-section"],
-    #lab-view[data-tool="consistency-section"],
-    #lab-view[data-tool="insights-section"],
-    #lab-view[data-tool="road-section"],
-    #lab-view[data-tool="weekly-plan-section"],
-    #lab-view[data-tool="achievements-section"]
   ) > .shell-view {
     grid-column: 2;
     max-width: 1040px;
@@ -795,6 +780,25 @@
     background: var(--bg);
     border-top: 1px solid var(--border);
   }
+}
+/* Report mode has no board, on any screen size. */
+#studio-grid[data-view="lab"]:has(
+  #lab-view[data-tool="dossier-section"],
+  #lab-view[data-tool="motifs-section"],
+  #lab-view[data-tool="dna-section"],
+  #lab-view[data-tool="time-section"],
+  #lab-view[data-tool="trends-section"],
+  #lab-view[data-tool="blunder-rate-section"],
+  #lab-view[data-tool="convert-section"],
+  #lab-view[data-tool="patterns-section"],
+  #lab-view[data-tool="rivals-section"],
+  #lab-view[data-tool="consistency-section"],
+  #lab-view[data-tool="insights-section"],
+  #lab-view[data-tool="road-section"],
+  #lab-view[data-tool="weekly-plan-section"],
+  #lab-view[data-tool="achievements-section"]
+) > .studio-stage-column {
+  display: none;
 }
 /* Phones: the name and the two buttons share one row above the menu. */
 @media (max-width: 1040px) {

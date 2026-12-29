@@ -191,18 +191,16 @@ button.action-primary {
   font-family: var(--font-sans);
 }
 .eval-graph-label {
-  font-size: var(--fs-xs);
-  letter-spacing: 0.06em;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
-/* The only uppercase style: the small section label. */
+/* The small section label. */
 .review-heading,
 .recent-head h3,
 .studio-nav-heading-text {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.06em;
   color: var(--muted);
 }
 

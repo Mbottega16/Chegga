@@ -4,8 +4,8 @@
   "description": "Client-side browser Chess.com analyzer, game review, and blunder trainer with WASM Stockfish.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0c10",
-  "theme_color": "#0a0c10",
+  "background_color": "#141311",
+  "theme_color": "#141311",
   "orientation": "any",
   "icons": [
     {

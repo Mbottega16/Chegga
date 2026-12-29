@@ -59,8 +59,6 @@
   margin: 0;
   font-size: var(--fs-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--muted);
 }
 .lab-group-head p {
@@ -200,8 +198,6 @@
 .lab-crumb {
   font-size: var(--fs-sm);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--muted);
 }
 
@@ -395,8 +391,6 @@ button.motif-row[aria-pressed="true"] {
 .motif-detail h4 {
   margin: 16px 0 8px;
   font-size: var(--fs-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--muted);
 }
 .motif-advice {
@@ -724,14 +718,6 @@ button.motif-row[aria-pressed="true"] {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-strong);
 }
-.dossier-eyebrow {
-  margin: 0 0 4px;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
 .dossier-student {
   margin: 0 0 4px;
   font-size: var(--fs-xl);
@@ -758,8 +744,6 @@ button.motif-row[aria-pressed="true"] {
 }
 .dossier-k {
   font-size: var(--fs-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--muted);
 }
 .dossier-trust-badge {
@@ -778,7 +762,7 @@ button.motif-row[aria-pressed="true"] {
 }
 .dossier-block h3 {
   margin: 0;
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
   color: var(--text);
 }
 .dossier-block p {
@@ -818,11 +802,6 @@ button.motif-row[aria-pressed="true"] {
   align-items: baseline;
   gap: 8px 12px;
 }
-.dossier-leak-rank {
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  color: var(--muted);
-}
 .dossier-leak-title {
   flex: 1 1 200px;
   display: flex;
@@ -834,7 +813,7 @@ button.motif-row[aria-pressed="true"] {
   color: var(--muted);
 }
 .dossier-leak-cost {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-sm);
   color: var(--text);
 }
@@ -844,14 +823,14 @@ button.motif-row[aria-pressed="true"] {
 .dossier-ex-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 12px 24px;
 }
 .dossier-ex-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px;
-  border: 1px solid var(--border);
+  gap: 12px;
+  padding: 0 12px 0 0;
+  border: none;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text);
@@ -863,12 +842,12 @@ button.motif-row[aria-pressed="true"] {
 }
 .dossier-ex-board,
 .dossier-flag-board-btn {
-  width: 68px;
-  height: 68px;
+  width: 112px;
+  height: 112px;
   flex-shrink: 0;
   display: block;
   padding: 0;
-  border: 1px solid var(--border);
+  border: none;
   background: transparent;
   cursor: pointer;
 }
@@ -885,9 +864,9 @@ button.motif-row[aria-pressed="true"] {
   font-size: var(--fs-sm);
 }
 .dossier-ex-sub {
-  font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--muted);
+  font-weight: 400;
 }
 .dossier-proof-table {
   width: 100%;
@@ -902,8 +881,6 @@ button.motif-row[aria-pressed="true"] {
 }
 .dossier-proof-table th {
   font-size: var(--fs-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--muted);
 }
 .dossier-proof-table td.mono,
@@ -965,27 +942,59 @@ button.motif-row[aria-pressed="true"] {
   display: none;
 }
 
+/* Paper gets the report and nothing else, in black on white from any theme. */
 @media print {
-  .dossier-no-print,
-  .lab-toolbar,
-  .studio-menu,
-  .stage-header,
-  .mobile-dock,
-  .shell-view:not([data-shell-view="lab"]) {
+  @page {
+    margin: 12mm;
+  }
+  :root[data-theme] {
+    --bg: #ffffff;
+    --panel: #ffffff;
+    --text: #000000;
+    --muted: #444444;
+    --border: #cccccc;
+    --border-strong: #888888;
+  }
+  body:has(#lab-view[data-tool="dossier-section"]) :not(:has(#dossier-output)):not(#dossier-output, #dossier-output *),
+  .dossier-no-print {
     display: none !important;
   }
-  #lab-view[data-tool="dossier-section"] > .lab-open {
+  body:has(#lab-view[data-tool="dossier-section"]) :has(#dossier-output) {
     display: block !important;
-    border: none !important;
+    margin: 0 !important;
     padding: 0 !important;
-    background: transparent !important;
+    border: none !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    background: none !important;
+  }
+  .dossier-sheet {
+    gap: 12px;
+  }
+  .dossier-block {
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+  .dossier-leaks {
+    gap: 8px;
+  }
+  .dossier-leak {
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+  .dossier-agenda {
+    gap: 4px;
+  }
+  .dossier-ex-board,
+  .dossier-flag-board-btn {
+    width: 88px;
+    height: 88px;
+    print-color-adjust: exact;
   }
   .dossier-note-print {
     display: block;
     font-style: italic;
   }
-  .dossier-sheet,
-  .dossier-block,
   .dossier-leak,
   .dossier-flag {
     break-inside: avoid;

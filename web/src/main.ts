@@ -497,7 +497,7 @@ app.innerHTML = `
               <span class="nav-icon">${iconHome}</span><span class="nav-text">Home</span>
             </a>
             <a href="#picker-section" class="studio-nav-link">
-              <span class="nav-icon">${iconGames}</span><span class="nav-text">Previously Played Games</span>
+              <span class="nav-icon">${iconGames}</span><span class="nav-text">Games</span>
             </a>
             <a href="#today-section" class="studio-nav-link">
               <span class="nav-icon">${iconToday}</span><span class="nav-text">Daily Training Sets</span>
@@ -567,11 +567,11 @@ app.innerHTML = `
                 <span class="drawer-open-arrow" aria-hidden="true">${iconChevron}</span>
               </button>
               <button type="button" class="drawer-open" data-drawer="drawer-games" aria-haspopup="dialog">
-                <span class="nav-icon">${iconGames}</span><span class="drawer-open-name">Previously Played Games</span><span class="drawer-open-count" id="drawer-games-count"></span>
+                <span class="nav-icon">${iconGames}</span><span class="drawer-open-name">Games</span><span class="drawer-open-count" id="drawer-games-count"></span>
                 <span class="drawer-open-arrow" aria-hidden="true">${iconChevron}</span>
               </button>
               <button type="button" class="drawer-open" data-drawer="drawer-saved" aria-haspopup="dialog">
-                <span class="nav-icon">${iconBookmark}</span><span class="drawer-open-name">Saved Tactical Vault</span><span class="drawer-open-count" id="drawer-saved-count"></span>
+                <span class="nav-icon">${iconBookmark}</span><span class="drawer-open-name">Saved positions</span><span class="drawer-open-count" id="drawer-saved-count"></span>
                 <span class="drawer-open-arrow" aria-hidden="true">${iconChevron}</span>
               </button>
             </div>
@@ -612,8 +612,8 @@ app.innerHTML = `
             </dialog>
             <dialog class="side-drawer" id="drawer-games" aria-labelledby="drawer-games-title">
               <div class="side-drawer-head">
-                <h2 id="drawer-games-title">Previously Played Games</h2>
-                <button type="button" class="side-panel-toggle side-drawer-close" aria-label="Close Previously Played Games" title="Close">
+                <h2 id="drawer-games-title">Games</h2>
+                <button type="button" class="side-panel-toggle side-drawer-close" aria-label="Close Games" title="Close">
                   <span class="side-panel-chevron" aria-hidden="true">${iconChevron}</span>
                 </button>
               </div>
@@ -626,8 +626,8 @@ app.innerHTML = `
             </dialog>
             <dialog class="side-drawer" id="drawer-saved" aria-labelledby="drawer-saved-title">
               <div class="side-drawer-head">
-                <h2 id="drawer-saved-title">Saved Tactical Vault</h2>
-                <button type="button" class="side-panel-toggle side-drawer-close" aria-label="Close Saved Tactical Vault" title="Close">
+                <h2 id="drawer-saved-title">Saved positions</h2>
+                <button type="button" class="side-panel-toggle side-drawer-close" aria-label="Close Saved positions" title="Close">
                   <span class="side-panel-chevron" aria-hidden="true">${iconChevron}</span>
                 </button>
               </div>
@@ -986,10 +986,6 @@ app.innerHTML = `
 
     <section class="card lab-tool-card" id="dossier-section" data-lab-tool="dossier" data-non-collapsible="true" style="display:none">
       <h2>Coach dossier</h2>
-      <p class="tagline" style="margin-bottom:16px">
-        A 1-page printable diagnostic brief for lessons: top leaks ranked by pawn cost, prerequisite skills,
-        control-group proof check, and flagged teaching positions.
-      </p>
       <div id="dossier-output"></div>
     </section>
 
@@ -2746,8 +2742,8 @@ async function saveReviewPuzzles(puzzles: NonNullable<ReturnType<typeof puzzleFr
     await refreshSavedPositions();
     showToast(
       puzzles.length === 1
-        ? "Saved. Find it in Games → Saved Tactical Vault."
-        : `Saved ${puzzles.length} positions in Games → Saved Tactical Vault.`,
+        ? "Saved. Find it in Games → Saved positions."
+        : `Saved ${puzzles.length} positions in Games → Saved positions.`,
     );
   } catch (err: any) {
     showToast(`Couldn't save: ${errorText(err)}`);

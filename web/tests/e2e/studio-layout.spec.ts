@@ -215,10 +215,10 @@ test.describe("menu and side panel", () => {
     await expect(page.locator("#drawer-games")).toBeHidden();
   });
 
-  test("the menu's Previously Played Games opens its panel, and a tap beside it on a phone closes it", async ({ page }) => {
+  test("the menu's Games opens its panel, and a tap beside it on a phone closes it", async ({ page }) => {
     await page.goto("/");
     await openMenu(page);
-    await menuLink(page, "Previously Played Games").click();
+    await menuLink(page, "Games").click();
     await expect(page.locator("#drawer-games")).toBeVisible();
     if (isWide(page)) return;
     await page.mouse.click(10, 400);

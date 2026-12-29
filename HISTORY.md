@@ -19,6 +19,16 @@ This repo is public, so private planning notes stay in the owner's vault, not he
 
 ---
 
+## 2026-12-29 — Plain-spoken pass: first screen, dossier, printing
+*PC · Claude, after Antigravity · branch `anti-slop-2026-12-29`, not merged*
+- **Before it (Antigravity, live on `main`):** coach heat map and Coach dossier (`b21a932`), no text on the heat map and a two-path first screen in place of the tutorial (`3d5b7ba`), warm palette and full-width reports (`6ece3a2`).
+- **Changed (first screen):** one form beside a real missed mate from the sample games. The two paths are now a choice inside it, not two copies of the same form.
+- **Changed (dossier):** plain headings, no skill codes, bigger boards, no example whose best move is the move played. Printing gave app menus, a blank first page and pale gray text; it now gives one page in black on white.
+- **Changed (everywhere):** no uppercase labels (`lint:design` counts them, budget 0), shorter heat map hints, "Games" and "Saved positions" in place of "Previously Played Games" and "Saved Tactical Vault", the menu marks the open screen, no empty board above a report on a phone.
+- **Why:** the owner: "you're not using anti ai slop skills find some and apply them". Rules from the Impeccable skill, installed in `.agent/` and not committed.
+- **Tests:** the browser suite had not run since the coach work and failed on the removed tutorial, board numbers and tool count. Those tests now describe the current app; `onboarding.spec.ts` and `dossier.spec.ts` are new.
+- **Left open:** in the sample data 138 of 239 moves name the played move as best even when it lost pawns (`generate-demo-data.mjs`); `tutorial*.ts` is unused code.
+
 ## 2026-12-20 — Calmer heat map, side panels, a ring for background analysis
 *Mac · Claude · branch `heatmap-declutter-2026-12-20`, not merged*
 - **Changed (heat map):** at rest at most three arrows (the best move of each leading piece, skipped if it would cross another numbered square) plus the move played; other good moves are a shaded square with a small number in its middle, and touching a piece or square shows its arrows (`quiet` in `candidateMoves.ts`). Arrows stop short of the number. The best move is drawn once: the tutorial and the 3D board used to lay a second arrow on it.

@@ -129,7 +129,7 @@ describe("buildShareCardData", () => {
     // graphite, text, hairline and gold, the two evaluation washes, and the
     // move-grade colors
     const allowed = new Set([
-      "#0b0b0c", "#ededed", "#a3a3a8", "#2c2c2f", "#e3a857", "#000000",
+      "#141311", "#ededed", "#a3a3a8", "#2c2c2f", "#e3a857", "#000000",
       "rgba(237, 237, 237, 0.16)", "rgba(242, 85, 90, 0.2)",
       ...data.tallies.map((t) => t.color),
       ...(data.highlightMoment ? [data.highlightMoment.color] : []),
