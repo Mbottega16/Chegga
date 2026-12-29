@@ -212,8 +212,8 @@ export function renderHeatmapLegend(tiers: string[], mode: HeatmapMode = "full")
     .join("");
   const hint =
     mode === "compare"
-      ? `Comparing the best move against the move played. The dashed edge marks the move played.`
-      : `The pulsing arrow is the best move. Each number is the pawns that move gives up. Touch a piece or a shaded square to see its arrows. The dashed edge marks the move played.`;
+      ? `Comparing the best move with the move played (dashed arrow). Read lines and explanation below.`
+      : `Colors show move quality; the pulsing arrow is the best move and the dashed arrow is the move played. Hover or tap a piece to isolate its moves; read exact pawn gaps below.`;
   return `${keys}<span class="hm-hint">${hint}</span>`;
 }
 

@@ -6,6 +6,8 @@ import {
   isDangerTier,
 } from "../../src/candidateMoves";
 import { renderCandidateList, renderHeatmapLegend } from "../../src/gameReviewView";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import type { AnalysisLine } from "../../src/engine";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -90,5 +92,16 @@ describe("renderCandidateList coach modes", () => {
     expect(renderHeatmapLegend(["best"], "hidden")).toContain("masked");
     expect(renderHeatmapLegend(["best"], "squares")).toContain("Hint mode");
     expect(renderHeatmapLegend(["best", "blunder"], "compare")).toContain("Comparing");
+  });
+});
+
+describe("borderless text-free heatmap board", () => {
+  it("does not emit dark borders, arrow casings, or floating text labels on the board", () => {
+    const src = readFileSync(resolve(__dirname, "../../src/playBoard.ts"), "utf8");
+    expect(src).not.toContain("play-candidate-edge");
+    expect(src).not.toContain("hm-casing");
+    expect(src).not.toContain("hm-played-edge");
+    expect(src).not.toContain("hm-gap");
+    expect(src).not.toContain("hm-label");
   });
 });

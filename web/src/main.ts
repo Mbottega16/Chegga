@@ -184,6 +184,7 @@ import {
   type CoachDossier,
 } from "./coachDossier";
 import { renderCoachDossier } from "./coachDossierView";
+import { hashWithOpen } from "./labTools";
 import { renderTrends } from "./trendsView";
 import { renderRedemptionList, type RedemptionRow } from "./redemptionView";
 import { ACHIEVEMENTS, checkAchievements, getEarned, type AchievementStats } from "./achievements";
@@ -320,7 +321,7 @@ import { findRecentGames, buildPickerCards, pickerCounts, PICKER_CARD_LIMIT, typ
 import { renderGamePicker, renderRecentList, renderSavedPositions } from "./gamePickerView";
 import { puzzleFromStep, advanceSpacedRepetition } from "./savedPuzzles";
 import { shouldShowTutorial } from "./firstRun";
-import { startTutorial, type TutorialResult } from "./tutorial";
+import { startOnboarding, type OnboardingResult } from "./onboarding";
 import { getLastSite, setLastSite, syncLichess, usernameProblem, SITE_NAMES, type Site } from "./siteSync";
 import { idbHistoryStore, syncLichessFullHistory } from "./lichessHistory";
 import {
@@ -1137,7 +1138,7 @@ app.innerHTML = `
         <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js 18</a>.
         Not affiliated with Chess.com or Lichess.
         Visits are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a> (no cookies).
-        <a href="?tutorial=1" id="replay-tutorial">Replay the tutorial</a>.
+        <a href="?tutorial=1" id="replay-tutorial">Getting started</a>.
         <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
       </p>
     </footer>
@@ -6337,20 +6338,30 @@ async function computeStrengthForGame(chessComUuid: string) {
     await refreshProfile();
   },
 };
-// --- First-run tutorial ---
-//
-// The tutorial reads the visitor's games itself (siteSync.ts), so by the time
-// it ends they are already in IndexedDB. What is left is what the Get started
-// form would have done after a first sync: remember the username, show the
-// games, and start analyzing a first batch in the background.
+// --- First-run onboarding (Train yourself / Work with a coach) ---
 
-async function onTutorialDone(result: TutorialResult) {
+async function onOnboardingDone(result: OnboardingResult) {
   if (!playBoard) {
     const initBoard = ensurePlayBoard();
     initBoard.reset("white");
   }
   showBoard();
   window.scrollTo({ top: 0 });
+
+  if (result.action === "demo") {
+    void triggerDemoLoad();
+    return;
+  }
+  if (result.action === "coach_request" || result.action === "coach_apply") {
+    const dlg = document.querySelector<HTMLDialogElement>("#feedback-dialog");
+    const msg =
+      result.action === "coach_apply"
+        ? "Coach early access: share your name, email, and rough student count."
+        : "Coach match request: share your rating, time control, and goals.";
+    showToast(msg);
+    dlg?.showModal?.();
+    return;
+  }
   if (!result.username || !result.site) return;
 
   currentUsername = result.username;
@@ -6395,11 +6406,14 @@ async function onTutorialDone(result: TutorialResult) {
     return;
   }
   showToast(
-    result.savedPosition
-      ? "Your games are ready in Games. The position from the tutorial is in the Saved Tactical Vault."
+    result.action === "dossier"
+      ? "Synced. Analyzing games for the Coach Dossier…"
       : "Your games are ready in Games.",
   );
   await runAnalyzeFirstThenBackground(QUICK_SYNC_ANALYZE_COUNT);
+  if (result.action === "dossier") {
+    location.hash = hashWithOpen(location.hash, "dossier-section");
+  }
 }
 
 if (!playBoard) {
@@ -6407,11 +6421,11 @@ if (!playBoard) {
   initBoard.reset("white");
 }
 if (showTutorialThisLoad) {
-  startTutorial((result) => void onTutorialDone(result));
+  startOnboarding((result) => void onOnboardingDone(result));
 }
 document.querySelector("#replay-tutorial")?.addEventListener("click", (e) => {
   e.preventDefault();
-  startTutorial((result) => void onTutorialDone(result));
+  startOnboarding((result) => void onOnboardingDone(result));
 });
 
 // Deployed via Vercel, connected to GitHub for auto-deploy (2026-08-26).

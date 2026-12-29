@@ -1242,7 +1242,9 @@ td {
   pointer-events: none;
 }
 
-/* ---- Move heatmap (playBoard.ts's renderTrails) ---- */
+/* ---- Move heatmap (playBoard.ts's renderTrails) ----
+   Borderless, text-free visual language: soft square washes and clean arrows
+   with no dark outlines or floating numbers over the pieces. */
 .play-trail-layer {
   position: absolute;
   inset: 0;
@@ -1250,6 +1252,9 @@ td {
   height: 100%;
   pointer-events: none;
   overflow: visible;
+}
+.play-candidate-tint {
+  opacity: calc(var(--tint-opacity, 0.5) * 0.52) !important;
 }
 .hm-move {
   opacity: var(--hm-o);
@@ -1260,81 +1265,33 @@ td {
   stroke-linecap: round;
 }
 @keyframes hm-best-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.62; }
+  0%, 100% { opacity: 0.96; }
+  50% { opacity: 0.7; }
 }
 .hm-move.hm-strong {
-  animation: hm-best-pulse 1s ease-in-out infinite; /* design-lint: allow-loop (best-move pulse) */
+  animation: hm-best-pulse 1.4s ease-in-out infinite; /* design-lint: allow-loop (best-move pulse) */
 }
-/* The moving dashes are gone: the arrowhead already shows direction. */
-.hm-flow {
-  display: none;
-}
-.hm-move path.hm-played-edge {
-  stroke: var(--pure-white);
-  stroke-linecap: butt;
-  stroke-dasharray: 2.2 1.6;
+.hm-move.hm-played .hm-body {
+  stroke-dasharray: 2.2 1.8;
 }
 .hm-head {
   fill: var(--hm);
-  stroke: rgba(11, 11, 12, 0.75);
-  stroke-width: 0.4;
-  stroke-linejoin: round;
+  stroke: none;
 }
 /* At rest only the leading moves show an arrow; the rest wait for a touch. */
 .hm-move.hm-quiet:not(.hm-focus) {
   display: none;
 }
-.hm-gap {
-  fill: var(--pure-white);
-  stroke: var(--grade-edge); /* an outline instead of a box, so the square stays visible */
-  stroke-width: 0.7;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  font-size: calc(2.1px * var(--hm-number, 1)); /* board units; larger on a small board */
-  font-weight: 700;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-.hm-focusing .hm-gap {
-  display: none;
-}
-.play-candidate-edge {
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--grade-edge);
-  pointer-events: none;
-}
-.hm-label text {
-  text-anchor: middle;
-  dominant-baseline: central;
-  font-weight: 800;
-}
 .glyph-icon {
   display: inline-block;
   vertical-align: -0.125em;
-}
-.hm-label rect {
-  fill: rgba(11, 11, 12, 0.92);
-  stroke: var(--hm);
-  stroke-width: 0.4;
-}
-.hm-label text {
-  fill: var(--pure-white);
-  font-size: 2.5px;
-}
-.hm-label {
-  display: none;
-}
-.hm-focus .hm-label {
-  display: inline;
 }
 .hm-focusing .hm-move {
   opacity: 0.12;
   animation: none;
 }
 .hm-focusing .hm-move.hm-focus {
-  opacity: 1;
+  opacity: 0.96;
 }
 .heatmap-btn {
   width: 100%;
@@ -1362,7 +1319,6 @@ td {
   justify-content: center;
   min-width: 20px;
   height: 16px;
-  border: 1px solid var(--grade-edge);
   border-radius: var(--radius-sm);
   background: var(--hm);
   color: var(--grade-edge);
@@ -1372,6 +1328,172 @@ td {
 }
 .hm-hint {
   flex-basis: 100%;
+}
+
+/* ---- Two-path onboarding overlay (onboarding.ts) ---- */
+.onb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: var(--bg);
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.onb-panel {
+  width: min(920px, 100%);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.onb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.onb-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: var(--fs-lg);
+  color: var(--text);
+}
+.onb-brand-mark {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+.onb-head h2 {
+  margin: 0 0 8px;
+  font-size: var(--fs-2xl);
+  color: var(--text);
+}
+.onb-sub {
+  margin: 0;
+  font-size: var(--fs-base);
+  color: var(--muted);
+}
+.onb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
+}
+.onb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.onb-eyebrow {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.onb-card h3 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  color: var(--text);
+}
+.onb-copy {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.onb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+}
+.onb-sites {
+  display: flex;
+  gap: 8px;
+}
+.onb-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  cursor: pointer;
+}
+.onb-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+.onb-error {
+  margin: 0;
+  min-height: 16px;
+  font-size: var(--fs-xs);
+  color: var(--danger, var(--text));
+}
+.onb-primary {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.onb-coach-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.onb-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.onb-link:hover {
+  color: var(--text);
+}
+.onb-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px 24px;
+  margin: 0;
+  padding: 16px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  line-height: 1.5;
+}
+.onb-steps strong {
+  color: var(--text);
 }
 
 /* Warm classic piece treatment, matched to the tan board: ivory/cream for

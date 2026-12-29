@@ -21,8 +21,7 @@
 import { Chess, type Square } from "chess.js";
 import { playPieceHtml, pieceImgUrl, PIECE_GLYPH } from "./pieceSet";
 import { effectsEnabled } from "./juice";
-import { numberScale, placeLabel, splitTrail, squeezeTo, stopShort, trailFadeStops, type Box } from "./trailGeometry";
-import { GRADE_EDGE, MOVE_QUALITY_TITLES } from "./classificationColors";
+import { splitTrail, stopShort, trailFadeStops } from "./trailGeometry";
 
 const SELECTED_COLOR = "#3a4a2e";
 const LAST_MOVE_COLOR = "rgba(227, 168, 87, 0.18)";
@@ -49,13 +48,11 @@ const PIECE_NAMES: Record<string, string> = {
 const TRAIL_TIER_ORDER: Record<string, number> = {
   blunder: 0, mistake: 1, inaccuracy: 2, good: 3, excellent: 4, best: 5, brilliant: 6,
 };
-const TRAIL_WIDTH = 1.2;
-const BEST_TRAIL_WIDTH = 1.7; // the one to look at first
+const TRAIL_WIDTH = 1.15;
+const BEST_TRAIL_WIDTH = 1.65; // the one to look at first
 const TRAIL_OPACITY: Record<string, number> = {
-  blunder: 0.55, mistake: 0.55, inaccuracy: 0.55, good: 0.45, excellent: 0.45, best: 0.5, brilliant: 1,
+  blunder: 0.62, mistake: 0.62, inaccuracy: 0.58, good: 0.5, excellent: 0.56, best: 0.72, brilliant: 0.95,
 };
-
-const SHADED = new Set(["brilliant", "best", "excellent", "good"]); // the grades worth a number at rest
 
 /** One arrow on the board. `color` is any CSS color. */
 export interface BoardArrow {
@@ -132,7 +129,6 @@ export class PlayBoard {
   private animateArrowsOnce = false;
   private candidateTrails: CandidateTrail[] = [];
   private animateTrailsOnce = false;
-  private drawnNumberScale = 1; // the number size the trails were last drawn at
   // Each board draws its own SVG arrowheads; the marker ids must not
   // collide between the several boards on one page.
   private static nextUid = 0;
@@ -195,12 +191,6 @@ export class PlayBoard {
     this.container.addEventListener("pointerover", this.handleHeatOver);
     this.container.addEventListener("pointerleave", this.handleHeatLeave);
     this.container.addEventListener("focusin", this.handleHeatOver);
-    // The heat map's numbers are sized for the board's width on screen.
-    if (typeof ResizeObserver !== "undefined") {
-      new ResizeObserver(() => {
-        if (this.candidateTrails.length && numberScale(this.boardPx()) !== this.drawnNumberScale) this.render();
-      }).observe(this.container);
-    }
     this.render();
   }
 
@@ -797,7 +787,6 @@ export class PlayBoard {
                style="background:${bg}">
             ${tint ? `<span class="play-heatmap-tint" style="background:${tint}"></span>` : ""}
             ${candidate ? `<span class="play-heatmap-tint play-candidate-tint${isBrilliant ? " play-candidate-tint-brilliant" : ""}${this.animateTintsOnce ? " play-candidate-tint-in" : ""}" style="background:${candidate.color};opacity:${candidate.opacity};--tint-opacity:${candidate.opacity}${this.animateTintsOnce ? `;animation-delay:${Math.min((this.tintOrder.get(square) ?? 0) * 30, 90)}ms` : ""}"></span>` : ""}
-            ${candidate ? `<span class="play-candidate-edge"></span>` : ""}
             ${pieceHtml}
             ${dot}
             ${quality ? `<span class="play-quality-ring${quality.hold ? " play-quality-hold" : ""}${quality.tier === "brilliant" ? " play-quality-ring-brilliant" : ""}" style="--quality-color:${quality.color}"></span>` : ""}
@@ -1229,15 +1218,10 @@ export class PlayBoard {
       </svg>`;
   }
 
-  /** Width of the eight squares, without the frame around them. */
-  private boardPx(): number {
-    return this.container.querySelector?.<HTMLElement>(".play-board")?.clientWidth ?? this.container.clientWidth;
-  }
-
-  /** The move heatmap: an arrow per candidate from the piece to where it could
-   * go, and a number in the middle of the square: what the move gives up. At
-   * rest only the leading moves and the one played (dashed edge) show their
-   * arrow; touching a piece or a square brings up the rest. */
+  /** The move heatmap: clean, borderless translucent arrows with zero text
+   * clutter on top of the board. At rest only the leading moves and the move
+   * played (dashed shaft in its own color) show; hovering or selecting a piece
+   * isolates its arrows. Exact pawn gaps and lines live beside the board. */
   private renderTrails(displayFiles: string[], displayRanks: number[]): string {
     const squarePx = 100 / 8;
     const center = (square: Square) => {
@@ -1251,35 +1235,17 @@ export class PlayBoard {
     const sorted = [...this.candidateTrails].reverse().sort(
       (a, b) => (TRAIL_TIER_ORDER[a.tier] ?? 0) - (TRAIL_TIER_ORDER[b.tier] ?? 0),
     );
-    // The strongest move landing on each square (the last one set wins).
-    const landing = new Map(sorted.map((t) => [t.to, t]));
-    // A label may not cover a piece, nor another label from the same piece
-    // (those are the ones shown together).
-    const occupied: Box[] = this.chess
-      .board()
-      .flat()
-      .filter((cell) => cell !== null)
-      .map((cell) => {
-        const c = center(cell.square);
-        return { x: c.x - 5, y: c.y - 5, w: 10, h: 10 };
-      });
-    const placed = new Map<Square, Box[]>();
     const gradients: string[] = [];
-    const numbers: string[] = [];
-    const scale = numberScale(this.boardPx());
-    this.drawnNumberScale = scale;
     const moves = sorted.map((t, i) => {
       const from = center(t.from);
       const to = center(t.to);
       const top = i === sorted.length - 1 && (t.tier === "best" || t.tier === "brilliant");
       const width = top ? BEST_TRAIL_WIDTH : TRAIL_WIDTH;
-      const opacity = top ? 1 : (TRAIL_OPACITY[t.tier] ?? 0.55);
+      const opacity = top ? 0.92 : (TRAIL_OPACITY[t.tier] ?? 0.58);
       const occupiedSquare = !!this.chess.get(t.to);
-      // Subdivide the exact curve so the arrowhead aligns with the shaft's tangent
-      // and never bows off the board edge on either orientation.
-      const head = width * 1.5 + 1.6;
-      const { shaft, base, tip, dx, dy } = splitTrail(from, t.gap || occupiedSquare ? stopShort(from, to) : to, head);
-      const half = head * 0.62;
+      const head = width * 1.45 + 1.5;
+      const { shaft, base, tip, dx, dy } = splitTrail(from, occupiedSquare ? stopShort(from, to) : to, head);
+      const half = head * 0.6;
       const points = `${n(tip.x)},${n(tip.y)} ${n(base.x - dy * half)},${n(base.y + dx * half)} ${n(base.x + dy * half)},${n(base.y - dx * half)}`;
       const gradientId = `play-trail-fade-${this.uid}-${i}`;
       const stops = trailFadeStops()
@@ -1288,26 +1254,6 @@ export class PlayBoard {
       gradients.push(
         `<linearGradient id="${gradientId}" gradientUnits="userSpaceOnUse" x1="${n(from.x)}" y1="${n(from.y)}" x2="${n(base.x)}" y2="${n(base.y)}">${stops}</linearGradient>`,
       );
-      const edgeId = `${gradientId}-edge`;
-      const edgeStops = trailFadeStops()
-        .map((s) => `<stop offset="${s.offset}" stop-color="${GRADE_EDGE}" stop-opacity="${s.opacity}"/>`)
-        .join("");
-      gradients.push(
-        `<linearGradient id="${edgeId}" gradientUnits="userSpaceOnUse" x1="${n(from.x)}" y1="${n(from.y)}" x2="${n(base.x)}" y2="${n(base.y)}">${edgeStops}</linearGradient>`,
-      );
-      // One number to a square, the strongest move's, and none on top of a
-      // piece. Drawn after all the moves, so no arrow can cover it.
-      if (t.gap && !occupiedSquare && SHADED.has(t.tier) && landing.get(t.to) === t) {
-        const fit = squeezeTo(t.gap, scale);
-        numbers.push(
-          `<text class="hm-gap" data-from="${t.from}" data-order="${i}" x="${n(to.x)}" y="${n(to.y)}"${fit ? ` textLength="${fit}" lengthAdjust="spacingAndGlyphs"` : ""}>${t.gap}</text>`,
-        );
-      }
-      const text = [t.played ? "Played" : "", t.label ?? MOVE_QUALITY_TITLES[t.tier] ?? ""].filter(Boolean).join(" · ");
-      const labelWidth = text.length * 1.45 + 2.4;
-      const taken = placed.get(t.from) ?? [];
-      const { x: labelX, y: labelY } = placeLabel(to, labelWidth, 4.4, [...occupied, ...taken]);
-      placed.set(t.from, [...taken, { x: labelX - labelWidth / 2, y: labelY - 2.2, w: labelWidth, h: 4.4 }]);
       const classes = [
         "hm-move",
         `hm-${t.tier}`,
@@ -1318,24 +1264,18 @@ export class PlayBoard {
       ].filter(Boolean).join(" ");
       return `
         <g class="${classes}" data-from="${t.from}" data-to="${t.to}" data-order="${i}" style="--hm:${t.color};--hm-o:${opacity};--hm-delay:-${(i % 6) * 0.17}s">
-          ${t.played ? `<path class="hm-played-edge" d="${shaft}" stroke-width="${n(width + 1.8)}"/>` : ""}
-          <path class="hm-casing" d="${shaft}" stroke="url(#${edgeId})" stroke-width="${n(width + 0.9)}"/>
           <path class="hm-body" d="${shaft}" stroke="url(#${gradientId})" stroke-width="${width}"/>
           <polygon class="hm-head" points="${points}"/>
-          <g class="hm-label">
-            <rect x="${n(labelX - labelWidth / 2)}" y="${n(labelY - 2.2)}" width="${n(labelWidth)}" height="4.4" rx="1.4"/>
-            <text x="${n(labelX)}" y="${n(labelY)}">${text}</text>
-          </g>
         </g>`;
     });
     return `
-      <svg class="play-trail-layer${this.animateTrailsOnce ? " play-trail-layer-in" : ""}" style="--hm-number:${n(scale)}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <svg class="play-trail-layer${this.animateTrailsOnce ? " play-trail-layer-in" : ""}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs>${gradients.join("")}</defs>
-        ${moves.join("")}${numbers.join("")}
+        ${moves.join("")}
       </svg>`;
   }
 
-  /** Shows one piece's arrows and hides the rest: the piece under the pointer
+  /** Shows one piece's arrows and softens the rest: the piece under the pointer
    * or keyboard focus, or the moves landing on that square, else the selected
    * piece, else the move tapped in the candidate list. */
   private applyHeatFocus(): void {
@@ -1356,7 +1296,6 @@ export class PlayBoard {
       layer.appendChild(move);
     }
     for (const move of lifted) layer.appendChild(move);
-    for (const gap of layer.querySelectorAll(".hm-gap")) layer.appendChild(gap); // numbers stay above every arrow
   }
 
   private renderArrows(displayFiles: string[], displayRanks: number[]): string {
