@@ -173,6 +173,17 @@ import {
 } from "./focusPlan";
 import { computeFocusProgress } from "./focusProgress";
 import { buildTrendSeries } from "./trends";
+import {
+  buildCoachDossier,
+  flagIdFor,
+  isFlaggedMoment,
+  loadFlaggedMoments,
+  removeFlaggedMoment,
+  toggleFlaggedMoment,
+  updateFlaggedNote,
+  type CoachDossier,
+} from "./coachDossier";
+import { renderCoachDossier } from "./coachDossierView";
 import { renderTrends } from "./trendsView";
 import { renderRedemptionList, type RedemptionRow } from "./redemptionView";
 import { ACHIEVEMENTS, checkAchievements, getEarned, type AchievementStats } from "./achievements";
@@ -299,11 +310,12 @@ import {
   isSacrifice,
   quickArrows,
   type Candidate,
+  type HeatmapMode,
   type OverlayArrow,
   type OverlayTint,
   type OverlayTrail,
 } from "./candidateMoves";
-import { analyzeCandidates, cachedCandidateLines } from "./candidateAnalysis";
+import { analyzeCandidates, cachedCandidateLines, deepenCandidates, isDeepCandidate } from "./candidateAnalysis";
 import { findRecentGames, buildPickerCards, pickerCounts, PICKER_CARD_LIMIT, type PickerFilter } from "./gamePicker";
 import { renderGamePicker, renderRecentList, renderSavedPositions } from "./gamePickerView";
 import { puzzleFromStep, advanceSpacedRepetition } from "./savedPuzzles";
@@ -969,6 +981,15 @@ app.innerHTML = `
         clock times stored with your games.
       </p>
       <div id="time-output"></div>
+    </section>
+
+    <section class="card lab-tool-card" id="dossier-section" data-lab-tool="dossier" data-non-collapsible="true" style="display:none">
+      <h2>Coach dossier</h2>
+      <p class="tagline" style="margin-bottom:16px">
+        A 1-page printable diagnostic brief for lessons: top leaks ranked by pawn cost, prerequisite skills,
+        control-group proof check, and flagged teaching positions.
+      </p>
+      <div id="dossier-output"></div>
     </section>
 
     <section class="card lab-tool-card" id="trends-section" data-lab-tool="trends" data-non-collapsible="true" style="display:none">
@@ -1748,6 +1769,9 @@ let isViewingThreatRadar = false;
 // ranked candidate moves shaded on the board. Off = the position after the
 // move, with its grade held on the square (the original review).
 let reviewShowBefore = false;
+let heatmapMode: HeatmapMode = "full";
+let heatmapIncludeDanger = false;
+let heatmapDeepening = false;
 let reviewPreviewUci: string | null = null; // a candidate the viewer tapped in the list
 let reviewCandidates: Candidate[] = [];
 let candidateRequestId = 0;
@@ -1853,7 +1877,7 @@ function applyOverlay(arrows: OverlayArrow[], tints: OverlayTint[], trails: Over
   );
   playBoard.setCandidateTints(tints, { animate });
   playBoard.setCandidateTrails(trails, { animate });
-  heatmapLegend.innerHTML = renderHeatmapLegend(legendTiers(trails));
+  heatmapLegend.innerHTML = renderHeatmapLegend(legendTiers(trails), heatmapMode);
   board3dInstance?.setOverlays(tints, arrows, trails);
 }
 
@@ -1874,13 +1898,44 @@ function currentReviewStep(): ReviewStep | null {
  * viewer tapped a candidate to preview it reuses the same candidates and
  * must not replay the reveal. */
 function renderCandidates(step: ReviewStep, animate = false) {
-  const overlay = buildOverlay(reviewCandidates, step.uci, step.classification, reviewPreviewUci);
+  const overlay = buildOverlay(reviewCandidates, step.uci, step.classification, reviewPreviewUci, {
+    mode: heatmapMode,
+    includeDanger: heatmapIncludeDanger,
+  });
   applyOverlay(overlay.arrows, overlay.tints, overlay.trails, animate);
+  const flagged = !!review?.gameId && isFlaggedMoment(lcUser(), review.gameId, step.ply);
+  const explanation =
+    heatmapMode === "compare" ? explainMove(explainInputFromStep(step)).join(" ") : undefined;
   reviewCandidatesHost.innerHTML = renderCandidateList(reviewCandidates, {
     playedUci: step.uci,
     playedSan: step.san,
+    playedTier: step.classification,
     previewUci: reviewPreviewUci,
+    mode: heatmapMode,
+    includeDanger: heatmapIncludeDanger,
+    deepened: isDeepCandidate(step.fenBefore),
+    deepening: heatmapDeepening,
+    flagged,
+    playedExplanation: explanation,
   });
+}
+
+async function runDeepenCandidates(step: ReviewStep) {
+  if (heatmapDeepening || isDeepCandidate(step.fenBefore)) return;
+  const requestId = ++candidateRequestId;
+  heatmapDeepening = true;
+  renderCandidates(step);
+  const stale = () => requestId !== candidateRequestId || !reviewShowBefore || currentReviewStep() !== step;
+  try {
+    const lines = await deepenCandidates(step.fenBefore);
+    if (stale() || !lines) return;
+    reviewCandidates = buildCandidates(step.fenBefore, lines);
+  } catch {
+    // keep shallow candidates on error
+  } finally {
+    if (requestId === candidateRequestId) heatmapDeepening = false;
+  }
+  if (!stale()) renderCandidates(step);
 }
 
 async function loadCandidatesFor(step: ReviewStep) {
@@ -1957,7 +2012,13 @@ function showReviewStep(index: number, fromMusic = false) {
     // The position the move was chosen in: what could have been played.
     const previous = clamped > 0 ? review.steps[clamped - 1] : undefined;
     playBoard.showPosition(step.fenBefore, previous ? { from: previous.from, to: previous.to } : undefined);
-    applyOverlay(quickArrows(step.bestMoveUci, step.uci, step.classification), []); // the stored best move shows at once; the shading follows the engine
+    heatmapDeepening = false;
+    // In lesson-mask modes ("hidden" / "squares") keep arrows off while waiting for the engine.
+    const initialArrows =
+      heatmapMode === "hidden" || heatmapMode === "squares"
+        ? []
+        : quickArrows(step.bestMoveUci, step.uci, step.classification);
+    applyOverlay(initialArrows, []);
     void loadCandidatesFor(step);
   } else {
     candidateRequestId += 1; // any search still in flight is now for a view that isn't showing
@@ -2473,9 +2534,62 @@ function showCandidateOnSquare(square: Square) {
 }
 
 reviewCandidatesHost.addEventListener("click", (e) => {
-  const chip = (e.target as HTMLElement).closest<HTMLElement>("[data-candidate]");
+  const target = e.target as HTMLElement;
   const step = currentReviewStep();
-  if (!chip || !step) return;
+  if (!step) return;
+
+  const modeBtn = target.closest<HTMLButtonElement>("[data-hm-mode]");
+  if (modeBtn) {
+    heatmapMode = modeBtn.dataset.hmMode as HeatmapMode;
+    renderCandidates(step);
+    return;
+  }
+
+  if (target.closest("[data-hm-danger]")) {
+    heatmapIncludeDanger = !heatmapIncludeDanger;
+    renderCandidates(step);
+    return;
+  }
+
+  if (target.closest("[data-hm-deepen]")) {
+    void runDeepenCandidates(step);
+    return;
+  }
+
+  if (target.closest("[data-hm-flag]") && review) {
+    const gameId = review.gameId ?? "bot";
+    const id = flagIdFor(gameId, step.ply);
+    const best = reviewCandidates[0];
+    toggleFlaggedMoment(lcUser(), {
+      id,
+      gameId,
+      ply: step.ply,
+      moveNumber: step.moveNumber,
+      side: step.side,
+      fenBefore: step.fenBefore,
+      san: step.san,
+      uci: step.uci,
+      classification: step.classification,
+      bestMoveSan: best?.san ?? step.bestMoveSan,
+      bestMoveUci: best?.uci ?? step.bestMoveUci,
+      gapCp: step.centipawnLoss,
+      note: "",
+      flaggedAt: Date.now(),
+      candidates: reviewCandidates.slice(0, 5).map((c) => ({
+        san: c.san,
+        uci: c.uci,
+        tier: c.tier,
+        gapCp: c.gapCp,
+        line: c.line,
+      })),
+    });
+    renderCandidates(step);
+    refreshDossier();
+    return;
+  }
+
+  const chip = target.closest<HTMLElement>("[data-candidate]");
+  if (!chip) return;
   const uci = chip.dataset.candidate!;
   reviewPreviewUci = reviewPreviewUci === uci ? null : uci;
   renderCandidates(step);
@@ -4556,6 +4670,8 @@ const dnaSection = document.querySelector<HTMLElement>("#dna-section")!;
 const dnaOutput = document.querySelector<HTMLDivElement>("#dna-output")!;
 const timeSection = document.querySelector<HTMLElement>("#time-section")!;
 const timeOutput = document.querySelector<HTMLDivElement>("#time-output")!;
+const dossierSection = document.querySelector<HTMLElement>("#dossier-section")!;
+const dossierOutput = document.querySelector<HTMLDivElement>("#dossier-output")!;
 
 let roadTarget = 2000;
 let lastRoadFeatures: Record<string, number> | null = null;
@@ -4879,6 +4995,38 @@ async function refreshProfile() {
 
 let lastMotifs: MotifSummary | null = null;
 let selectedMotif: string | undefined;
+let lastDossierData: {
+  analyzedGames: GameRecord[];
+  ownMoves: MoveAnalysisRecord[];
+  allGames: GameRecord[];
+  clock: ReturnType<typeof computeClockLeaks>;
+} | null = null;
+let lastDossier: CoachDossier | null = null;
+
+function refreshDossier() {
+  if (!lastDossierData) {
+    dossierSection.style.display = "none";
+    lastDossier = null;
+    return;
+  }
+  const { analyzedGames, ownMoves, allGames, clock } = lastDossierData;
+  const user = lcUser();
+  const focus = getFocus(user);
+  lastDossier = buildCoachDossier({
+    username: user,
+    allGames,
+    analyzedGames,
+    ownMoves,
+    motifs: lastMotifs,
+    dna: lastDna,
+    clock,
+    thrown: findThrownGames(analyzedGames, ownMoves),
+    focus,
+    flaggedMoments: loadFlaggedMoments(user),
+  });
+  dossierOutput.innerHTML = renderCoachDossier(lastDossier);
+  dossierSection.style.display = "";
+}
 
 /** Tactical motifs, Blunder DNA and Time trouble: plain counting over the
  * moves refreshProfile already loaded, so they render with everything else. */
@@ -4905,7 +5053,41 @@ function renderLeakTools(analyzedGames: GameRecord[], ownMoves: MoveAnalysisReco
   } else {
     timeSection.style.display = "none";
   }
+
+  lastDossierData = analyzedGames.length ? { analyzedGames, ownMoves, allGames, clock } : null;
+  refreshDossier();
 }
+
+dossierOutput.addEventListener("click", (e) => {
+  const target = e.target as HTMLElement;
+  if (target.closest("[data-dossier-print]")) {
+    window.print();
+    return;
+  }
+  const removeBtn = target.closest<HTMLButtonElement>("[data-dossier-remove-flag]");
+  if (removeBtn) {
+    removeFlaggedMoment(lcUser(), removeBtn.dataset.dossierRemoveFlag!);
+    refreshDossier();
+    const step = currentReviewStep();
+    if (step && reviewShowBefore) renderCandidates(step);
+    return;
+  }
+  const openBtn = target.closest<HTMLButtonElement>("[data-dossier-open-game]");
+  if (openBtn) {
+    const gameId = openBtn.dataset.dossierOpenGame!;
+    const ply = Number(openBtn.dataset.dossierOpenPly);
+    if (gameId && gameId !== "bot") {
+      void openPickedGame(gameId, Number.isFinite(ply) ? ply : undefined);
+    }
+  }
+});
+
+dossierOutput.addEventListener("change", (e) => {
+  const input = (e.target as HTMLElement).closest<HTMLInputElement>("[data-dossier-note]");
+  if (!input) return;
+  updateFlaggedNote(lcUser(), input.dataset.dossierNote!, input.value);
+  refreshDossier();
+});
 
 motifsOutput.addEventListener("click", (e) => {
   const target = e.target as HTMLElement;
@@ -4941,6 +5123,7 @@ function updateLabNotes() {
   const unredeemed = redemptionRows.filter((r) => !r.redeemed).length;
   setLabToolNote("redeem", redemptionRows.length ? (unredeemed ? `${n(unredeemed, "position", "positions")} to redeem` : "All redeemed") : null);
   setLabToolNote("motifs", lastMotifs ? `${n(lastMotifs.total, "mistake", "mistakes")} sorted` : null);
+  setLabToolNote("dossier", lastDossier ? `${n(lastDossier.snapshot.gamesAnalyzed, "game", "games")} briefed` : null);
   setLabToolNote("trends", lastGameScores.length ? n(lastGameScores.length, "game", "games") : null);
 }
 

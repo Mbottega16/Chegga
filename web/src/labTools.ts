@@ -147,6 +147,15 @@ export const LAB_TOOLS: LabTool[] = [
     icon: `<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path>`,
   },
   {
+    id: "dossier",
+    cardId: "dossier-section",
+    name: "Coach dossier",
+    group: "progress",
+    blurb: "A 1-page printable student diagnostic brief with proof checks.",
+    needs: "analyzed",
+    icon: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line>`,
+  },
+  {
     id: "trends",
     cardId: "trends-section",
     name: "Trends over time",

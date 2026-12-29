@@ -944,3 +944,100 @@ button.rs-count:focus-visible {
     display: none; /* keyboard shortcuts mean nothing on a touch screen */
   }
 }
+
+/* ---- Coach heat map controls & best-vs-played compare ---- */
+.hm-coach-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+.hm-mode-group,
+.hm-coach-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.hm-mode-btn,
+.hm-tool-btn {
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+.hm-mode-btn:hover:not(:disabled),
+.hm-tool-btn:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--panel-hover);
+}
+.hm-mode-btn.is-active,
+.hm-tool-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.hm-tool-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.hm-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
+.hm-compare-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+.hm-compare-k {
+  min-width: 48px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.hm-compare-san {
+  font-family: var(--font-mono);
+  font-size: var(--fs-base);
+}
+.hm-compare-eval {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.hm-compare-pv {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.hm-compare-why,
+.hm-compare-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  line-height: 1.45;
+}
+@media (max-width: 1040px) {
+  .hm-mode-btn,
+  .hm-tool-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+}
