@@ -943,6 +943,50 @@ button.motif-row[aria-pressed="true"] {
 }
 
 /* Paper gets the report and nothing else, in black on white from any theme. */
+/* ---- Lesson "Something or nothing?" (blindSpotsView.ts) ---- */
+.lesson-start,
+.lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lesson-start p {
+  flex-basis: 100%;
+}
+.lesson-start button,
+.lesson-actions button {
+  min-height: 44px;
+}
+.lesson-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+#lesson-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#lesson-body p {
+  margin: 0;
+}
+.lesson-count {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.lesson-board {
+  width: min(400px, 100%, 50vh);
+}
+.lesson-board svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.worksheet {
+  display: none;
+}
+
 @media print {
   @page {
     margin: 12mm;
@@ -998,5 +1042,42 @@ button.motif-row[aria-pressed="true"] {
   .dossier-leak,
   .dossier-flag {
     break-inside: avoid;
+  }
+  .dossier-proof-table th,
+  .dossier-proof-table td {
+    padding: 2px 4px;
+  }
+  body[data-print="lesson"] .dossier-sheet {
+    display: none;
+  }
+  body[data-print="lesson"] .worksheet {
+    display: block;
+    color: var(--text);
+  }
+  .worksheet-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px 24px;
+    padding: 0 0 0 20px;
+  }
+  .worksheet-grid li {
+    break-inside: avoid;
+    font-size: var(--fs-sm);
+  }
+  .worksheet-grid li > span {
+    display: block;
+    margin: 4px 0;
+  }
+  .worksheet-grid svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    print-color-adjust: exact;
+  }
+  .worksheet-answers {
+    break-before: page;
+  }
+  .worksheet-answers li {
+    margin-bottom: 8px;
   }
 }

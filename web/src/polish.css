@@ -134,6 +134,34 @@ body:not([data-coaching]) .hm-coach-bar {
 .client-form > button {
   min-height: 44px;
 }
+.client-tools {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.client-tools input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+}
+.client-tools input[hidden] {
+  display: none;
+}
+.client-tools button {
+  min-height: 44px;
+}
+.invite-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.invite-row input[type="text"] {
+  flex: 1 1 240px;
+  min-height: 44px;
+}
+.invite-row button {
+  min-height: 44px;
+}
 .clients-empty {
   margin: 0;
   color: var(--muted);

@@ -62,9 +62,12 @@ export function removeClient(state: CoachState, client: Client): CoachState {
 
 /** The client list. Usernames hold only letters, digits, "-" and "_"
  * (parseCoachState and the add form both check), so they need no escaping. */
-export function renderClientList(clients: Client[], active: Client | null): string {
-  if (!clients.length) return `<p class="clients-empty">No clients yet. Add the first one above.</p>`;
-  const rows = clients.map((c, i) => {
+export function renderClientList(clients: Client[], active: Client | null, search = ""): string {
+  if (!clients.length) return `<p class="clients-empty">No clients yet. Add the first one above, or send an invite.</p>`;
+  const wanted = search.trim().toLowerCase();
+  const found = clients.map((c, i) => ({ c, i })).filter(({ c }) => c.username.toLowerCase().includes(wanted));
+  if (!found.length) return `<p class="clients-empty">No client has that name.</p>`;
+  const rows = found.map(({ c, i }) => {
     const open = !!active && same(active, c);
     return `<li class="client-row">
       <button type="button" class="client-open" data-client-open="${i}"${open ? ' aria-current="true"' : ""}>

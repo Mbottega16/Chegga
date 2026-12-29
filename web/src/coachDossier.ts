@@ -8,6 +8,7 @@
 
 import type { GameRecord, MoveAnalysisRecord } from "./db";
 import type { BlunderDnaProfile } from "./blunderDnaProfile";
+import { KIND_INFO, type BlindSpots, type LessonResult } from "./blindSpots";
 import type { ClockLeaks } from "./clockLeaks";
 import type { ThrownGame } from "./convertTheWin";
 import type { FocusRecord } from "./focusPlan";
@@ -177,6 +178,11 @@ export interface CoachDossier {
   proof?: FocusDiffInDiff;
   lessonAgenda: string[];
   flaggedMoments: FlaggedMoment[];
+  /** Absent for the sample games: their scores are invented. */
+  blindSpots?: BlindSpots;
+  lessons: LessonResult[];
+  /** There are enough positions to build a lesson. */
+  canTeach: boolean;
 }
 
 export interface DossierInput {
@@ -190,6 +196,9 @@ export interface DossierInput {
   thrown?: ThrownGame[];
   focus?: FocusRecord | null;
   flaggedMoments?: FlaggedMoment[];
+  blindSpots?: BlindSpots;
+  lessons?: LessonResult[];
+  canTeach?: boolean;
   now?: Date;
 }
 
@@ -266,6 +275,10 @@ export function buildCoachDossier(input: DossierInput): CoachDossier {
     : undefined;
 
   const lessonAgenda: string[] = [];
+  if (input.canTeach) {
+    const weak = input.blindSpots?.weakest;
+    lessonAgenda.push(`Open with "Something or nothing?"${weak ? `, and watch for missed ${KIND_INFO[weak.kind].plural}` : ""}.`);
+  }
   const leadLeak = topLeaks[0];
   if (leadLeak) {
     const prereq = leadLeak.pk?.prereqs[0];
@@ -316,5 +329,8 @@ export function buildCoachDossier(input: DossierInput): CoachDossier {
     proof,
     lessonAgenda: lessonAgenda.slice(0, 4),
     flaggedMoments: input.flaggedMoments ?? [],
+    blindSpots: input.blindSpots,
+    lessons: input.lessons ?? [],
+    canTeach: input.canTeach ?? false,
   };
 }

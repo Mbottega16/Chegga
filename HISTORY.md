@@ -19,6 +19,16 @@ This repo is public, so private planning notes stay in the owner's vault, not he
 
 ---
 
+## 2026-12-29 — A lesson engines do not give, client search, find-me links
+*PC · Claude · branch `anti-slop-2026-12-29`, not merged*
+- **Changed (dossier):** "Chances noticed" counts every time an opponent slipped by a pawn or more, and whether the player used it, split by the kind of best move (check, capture, move back, quiet move). It names a possible blind spot when one kind is missed clearly more often (`blindSpots.ts`).
+- **Changed (lesson):** "Something or nothing?" mixes up to four missed chances with as many positions from the same games where nothing was there. The player says which is which. It scores chances seen and false alarms apart, keeps the results per player, and prints as a worksheet and an answer page.
+- **Changed (clients):** a search box over the client list, and invite links (`invite.ts`). A coach's link asks a player to send theirs back; a player's link fills in the coach's add form. A link holds one public username and its site.
+- **Why:** the owner, by voice: "a search function for specific clients", "a find me option for both students and coaches", and "proprietary coaching material that accounts for something Stockfish or other models don't yet do".
+- **Checked against others (one web search each, not a full study):** Chess.com labels single misses, Aimchess's 360 trainer mixes in equal positions, and Maia models a rating group. None found that measures one player's rate and scores false alarms.
+- **Real numbers:** 24 real rapid games gave 68 chances, 56 used; checks 6 of 9, captures 24 of 27.
+- **Left open:** no public directory, because that needs a server. The sample games show no lesson, because their scores are invented. Nobody has yet shown that the lesson improves play. The phone test "the music bar fits the screen" fails about 1 time in 3 (the bar ends 8 px below the screen); it did so before this change too.
+
 ## 2026-12-29 — One question on the first screen, coaching as a mode
 *PC · Claude · branch `anti-slop-2026-12-29`, not merged*
 - **Changed (first screen):** it only asks for a Chess.com or Lichess account. The two goals, the example board, the coach links and the line under the heading are gone. "Free, with no password. Your games stay on this device." is now on the start-up screen, which a first visit keeps for 3.4 s so there is time to read it.

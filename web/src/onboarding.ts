@@ -17,7 +17,7 @@ export type OnboardingResult =
 const SYNC_TARGET = 30;
 const SUBMIT = "Get my games";
 
-function onboardingHtml(defaultSite: Site): string {
+function onboardingHtml(defaultSite: Site, note: string): string {
   const site = (value: Site) =>
     `<label class="onb-site"><input type="radio" name="onb-site" value="${value}"${defaultSite === value ? " checked" : ""} /><span>${SITE_NAMES[value]}</span></label>`;
   return `
@@ -25,6 +25,7 @@ function onboardingHtml(defaultSite: Site): string {
     <div class="onb-brand"><img src="/logo.svg" width="28" height="28" alt="" draggable="false" /><span>Chegga</span></div>
     <form id="onb-form" class="onb-form" novalidate>
       <h2 id="onb-title" tabindex="-1">Connect your chess account</h2>
+      ${note ? `<p class="onb-note">${note}</p>` : ""}
       <fieldset class="onb-sites">
         <legend class="sr-only">Chess site</legend>
         ${site("chesscom")}${site("lichess")}
@@ -43,7 +44,8 @@ function onboardingHtml(defaultSite: Site): string {
   </div>`;
 }
 
-export function startOnboarding(onDone: (result: OnboardingResult) => void): void {
+/** `note` is one plain line for someone who came from an invite link. */
+export function startOnboarding(onDone: (result: OnboardingResult) => void, note = ""): void {
   const app = document.getElementById("app");
   const previousFocus = document.activeElement as HTMLElement | null;
   const root = document.createElement("div");
@@ -52,7 +54,7 @@ export function startOnboarding(onDone: (result: OnboardingResult) => void): voi
   root.setAttribute("role", "dialog");
   root.setAttribute("aria-modal", "true");
   root.setAttribute("aria-labelledby", "onb-title");
-  root.innerHTML = onboardingHtml(getLastSite());
+  root.innerHTML = onboardingHtml(getLastSite(), note);
   document.body.appendChild(root);
   app?.setAttribute("inert", "");
   root.querySelector<HTMLElement>("#onb-title")?.focus();

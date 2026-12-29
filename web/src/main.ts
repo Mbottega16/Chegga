@@ -108,6 +108,10 @@ import type { GameRecord, MoveAnalysisRecord, ExportedData, SavedPuzzleRecord } 
 import { Engine } from "./engine";
 import { DEMO_USERNAME, clearDemoData, isDemoActive, loadDemoData } from "./demoData";
 import { seedPlaytestData } from "./playtestSeed";
+import { buildLesson, computeBlindSpots, loadLessons, saveLesson, scoreLesson, type LessonPosition } from "./blindSpots";
+import { renderLessonEnd, renderLessonStep, renderWorksheet } from "./blindSpotsView";
+import { todayLocalDate } from "./today";
+import { inviteLink, parseInvite, type Invite } from "./invite";
 import { addClient, loadCoachState, removeClient, renderClientList, saveCoachState, type Client } from "./coachMode";
 import { keepSplashUntil, reloadBehindSplash, splashReady } from "./splash";
 import { ChessComClient } from "./chessComClient";
@@ -365,6 +369,8 @@ const showTutorialThisLoad = shouldShowTutorial({
   hashUsername: new URLSearchParams(location.hash.replace(/^#/, "")).get("u") || undefined,
   sharedReview: new URLSearchParams(location.hash.replace(/^#/, "")).has("review"),
 });
+// An invite from a coach or a player (invite.ts). It waits until an account is connected.
+let pendingInvite: Invite | null = parseInvite(location.hash);
 if (showTutorialThisLoad) keepSplashUntil(3400); // time to read the one line on it
 
 // Cap arrows per origin square so the board stays legible as the synced
@@ -439,6 +445,25 @@ app.innerHTML = `
         <form method="dialog"><button class="studio-dialog-close" aria-label="Close">${iconClose}</button></form>
       </div>
       <div id="tally-embed"></div>
+    </dialog>
+    <dialog class="studio-dialog" id="lesson-dialog" aria-labelledby="lesson-title">
+      <div class="studio-dialog-head">
+        <h2 id="lesson-title">Something or nothing?</h2>
+        <form method="dialog"><button class="studio-dialog-close" aria-label="Close">${iconClose}</button></form>
+      </div>
+      <div id="lesson-body"></div>
+    </dialog>
+    <dialog class="studio-dialog" id="invite-dialog" aria-labelledby="invite-title">
+      <div class="studio-dialog-head">
+        <h2 id="invite-title"></h2>
+        <form method="dialog"><button class="studio-dialog-close" aria-label="Close">${iconClose}</button></form>
+      </div>
+      <p id="invite-text"></p>
+      <div class="invite-row">
+        <label for="invite-link" class="sr-only">Your link</label>
+        <input type="text" id="invite-link" readonly />
+        <button type="button" id="invite-send">Copy link</button>
+      </div>
     </dialog>
 
     <main id="main-content">
@@ -663,6 +688,11 @@ app.innerHTML = `
             <button type="submit" id="client-add">Add</button>
           </form>
           <p id="client-status" class="status-line" role="status"></p>
+          <div class="client-tools">
+            <label for="client-search" class="sr-only">Find a client</label>
+            <input type="search" id="client-search" placeholder="Find a client" autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn-quiet" id="client-invite">Invite a player</button>
+          </div>
           <div id="client-list"></div>
         </section>
               </div>
@@ -3776,6 +3806,7 @@ function showConnected(name: string | null) {
   const on = !!name && name !== DEMO_USERNAME;
   syncSection.toggleAttribute("data-connected", on);
   syncAccountName.textContent = on ? name : "";
+  if (on && pendingInvite && !activeClient) window.setTimeout(answerInvite, 0);
 }
 const syncChangeBtn = document.querySelector<HTMLButtonElement>("#sync-change-btn")!;
 syncChangeBtn.addEventListener("click", (e) => {
@@ -5063,7 +5094,7 @@ async function refreshProfile() {
   renderGrowthCards(analyzedGames, ownMoves, allGames, strength, assessment);
 
   // --- Studio Lab leak tools (Tactical motifs / Blunder DNA / Time trouble) ---
-  renderLeakTools(analyzedGames, ownMoves, allGames);
+  renderLeakTools(analyzedGames, ownMoves, allGames, allMoves);
   updateLabNotes();
   setLabDataState({ synced: allGames.length, analyzed: profile.gamesAnalyzed });
 }
@@ -5075,7 +5106,12 @@ let lastDossierData: {
   ownMoves: MoveAnalysisRecord[];
   allGames: GameRecord[];
   clock: ReturnType<typeof computeClockLeaks>;
+  allMoves: MoveAnalysisRecord[];
 } | null = null;
+/** The next lesson, and the one being answered. Apart, because background
+ * analysis can rebuild the next one while a lesson is open. */
+let nextLesson: { user: string; items: LessonPosition[] } | null = null;
+let lesson: { user: string; items: LessonPosition[]; answers: boolean[] } | null = null;
 let lastDossier: CoachDossier | null = null;
 
 function refreshDossier() {
@@ -5084,8 +5120,12 @@ function refreshDossier() {
     lastDossier = null;
     return;
   }
-  const { analyzedGames, ownMoves, allGames, clock } = lastDossierData;
+  const { analyzedGames, ownMoves, allGames, clock, allMoves } = lastDossierData;
   const user = lcUser();
+  const spots = user === DEMO_USERNAME ? undefined : computeBlindSpots(analyzedGames, allMoves);
+  const lessons = loadLessons(user);
+  const items = spots ? buildLesson(spots, lessons.flatMap((l) => l.ids), `${user}${lessons.length}`) : [];
+  nextLesson = items.length ? { user, items } : null;
   const focus = getFocus(user);
   lastDossier = buildCoachDossier({
     username: user,
@@ -5098,14 +5138,19 @@ function refreshDossier() {
     thrown: findThrownGames(analyzedGames, ownMoves),
     focus,
     flaggedMoments: loadFlaggedMoments(user),
+    blindSpots: spots,
+    lessons,
+    canTeach: items.length > 0,
   });
-  dossierOutput.innerHTML = renderCoachDossier(lastDossier);
+  dossierOutput.innerHTML =
+    renderCoachDossier(lastDossier, { canShare: !activeClient && user !== DEMO_USERNAME && user !== "guest" }) +
+    (items.length ? renderWorksheet(user, items) : "");
   dossierSection.style.display = "";
 }
 
 /** Tactical motifs, Blunder DNA and Time trouble: plain counting over the
  * moves refreshProfile already loaded, so they render with everything else. */
-function renderLeakTools(analyzedGames: GameRecord[], ownMoves: MoveAnalysisRecord[], allGames: GameRecord[]) {
+function renderLeakTools(analyzedGames: GameRecord[], ownMoves: MoveAnalysisRecord[], allGames: GameRecord[], allMoves: MoveAnalysisRecord[]) {
   if (lastMotifs) {
     if (selectedMotif && !lastMotifs.rows.some((r) => r.motif.id === selectedMotif)) selectedMotif = undefined;
     motifsOutput.innerHTML = renderTacticalMotifs(lastMotifs, selectedMotif);
@@ -5129,7 +5174,7 @@ function renderLeakTools(analyzedGames: GameRecord[], ownMoves: MoveAnalysisReco
     timeSection.style.display = "none";
   }
 
-  lastDossierData = analyzedGames.length ? { analyzedGames, ownMoves, allGames, clock } : null;
+  lastDossierData = analyzedGames.length ? { analyzedGames, ownMoves, allGames, clock, allMoves } : null;
   refreshDossier();
 }
 
@@ -5137,6 +5182,21 @@ dossierOutput.addEventListener("click", (e) => {
   const target = e.target as HTMLElement;
   if (target.closest("[data-dossier-print]")) {
     window.print();
+    return;
+  }
+  if (target.closest("[data-lesson-print]")) {
+    document.body.dataset.print = "lesson"; // the worksheet in place of the report (lab.css)
+    window.print();
+    return;
+  }
+  if (target.closest("[data-lesson-start]") && nextLesson) {
+    lesson = { ...nextLesson, answers: [] };
+    lessonBody.innerHTML = renderLessonStep(lesson.items, 0);
+    lessonDialog.showModal();
+    return;
+  }
+  if (target.closest("[data-dossier-share]")) {
+    openInvite("player");
     return;
   }
   const removeBtn = target.closest<HTMLButtonElement>("[data-dossier-remove-flag]");
@@ -5155,6 +5215,31 @@ dossierOutput.addEventListener("click", (e) => {
       void openPickedGame(gameId, Number.isFinite(ply) ? ply : undefined);
     }
   }
+});
+
+window.addEventListener("afterprint", () => delete document.body.dataset.print);
+
+const lessonDialog = document.querySelector<HTMLDialogElement>("#lesson-dialog")!;
+const lessonBody = document.querySelector<HTMLDivElement>("#lesson-body")!;
+lessonBody.addEventListener("click", (e) => {
+  const target = e.target as HTMLElement;
+  if (target.closest("[data-lesson-close]")) lessonDialog.close();
+  if (!lesson) return;
+  const { user, items, answers } = lesson;
+  const say = target.closest<HTMLElement>("[data-lesson-say]");
+  if (say) {
+    answers.push(say.dataset.lessonSay === "yes");
+    lessonBody.innerHTML = renderLessonStep(items, answers.length - 1, answers[answers.length - 1]);
+  } else if (target.closest("[data-lesson-next]")) {
+    if (answers.length < items.length) lessonBody.innerHTML = renderLessonStep(items, answers.length);
+    else {
+      const result = scoreLesson(items, answers, todayLocalDate());
+      saveLesson(user, result);
+      lessonBody.innerHTML = renderLessonEnd(result);
+      refreshDossier(); // shows the result and sets up the next lesson
+    }
+  }
+  lessonBody.querySelector<HTMLButtonElement>("button")?.focus();
 });
 
 dossierOutput.addEventListener("change", (e) => {
@@ -6490,12 +6575,63 @@ const clientInput = document.querySelector<HTMLInputElement>("#client-username")
 const clientAddBtn = document.querySelector<HTMLButtonElement>("#client-add")!;
 const clientStatus = document.querySelector<HTMLParagraphElement>("#client-status")!;
 const clientListHost = document.querySelector<HTMLDivElement>("#client-list")!;
+const clientSearch = document.querySelector<HTMLInputElement>("#client-search")!;
+clientSearch.addEventListener("input", () => renderCoachMode());
+document.querySelector("#client-invite")!.addEventListener("click", () => openInvite("coach"));
 
 function renderCoachMode() {
   coachModeInput.checked = coach.on;
   clientsLink.hidden = !coach.on;
   document.body.toggleAttribute("data-coaching", coach.on);
-  clientListHost.innerHTML = renderClientList(coach.clients, activeClient);
+  clientSearch.hidden = !coach.clients.length;
+  clientListHost.innerHTML = renderClientList(coach.clients, activeClient, clientSearch.value);
+}
+
+// --- Find me: links between a player and a coach (invite.ts) ---
+
+const inviteDialog = document.querySelector<HTMLDialogElement>("#invite-dialog")!;
+const inviteInput = document.querySelector<HTMLInputElement>("#invite-link")!;
+const inviteSendBtn = document.querySelector<HTMLButtonElement>("#invite-send")!;
+
+/** Shows the visitor's own link. `asked` is the coach who sent them here. */
+function openInvite(from: Invite["from"], asked?: string) {
+  const own = activeClient ? ownUsername : currentUsername;
+  if (!own || own === DEMO_USERNAME) {
+    showToast("Connect your own account first.");
+    return;
+  }
+  document.querySelector("#invite-title")!.textContent = from === "coach" ? "Invite a player" : asked ? `Share your games with ${asked}` : "Share with a coach";
+  document.querySelector("#invite-text")!.textContent =
+    from === "coach"
+      ? "Send this link to a player. They connect their account and send you a link back. It holds only your username."
+      : "Send this link to your coach. It adds you to their client list. It holds only your username.";
+  inviteInput.value = inviteLink({ from, username: own, site: getLastSite() }, location.origin + location.pathname);
+  inviteSendBtn.textContent = "Copy link";
+  inviteDialog.showModal();
+}
+
+inviteSendBtn.addEventListener("click", async () => {
+  if (await copyToClipboard(inviteInput.value)) inviteSendBtn.textContent = "Copied";
+  else inviteInput.select();
+});
+
+/** Runs once the visitor who opened an invite link has an account connected. */
+function answerInvite() {
+  const invite = pendingInvite;
+  if (!invite) return;
+  pendingInvite = null;
+  if (invite.from === "coach") {
+    openInvite("player", invite.username);
+    return;
+  }
+  coach = { ...coach, on: true };
+  saveCoachState(coach);
+  renderCoachMode();
+  clientsLink.click();
+  clientSite.value = invite.site;
+  clientInput.value = invite.username;
+  setStatus(clientStatus, `${invite.username} wants to share their games with you. Select Add to accept.`);
+  clientAddBtn.focus();
 }
 
 /** True, with a message, while a sync is writing games for the account on show. */
@@ -6623,6 +6759,7 @@ clientForm.addEventListener("submit", async (e) => {
     saveCoachState(coach);
     renderCoachMode();
     clientInput.value = "";
+    clientSearch.value = "";
     setStatus(clientStatus, `Added ${username}. Open a name to see that player's games and report.`, "ok");
   } catch (err: any) {
     setStatus(clientStatus, errorText(err), "error");
@@ -6652,12 +6789,23 @@ clientListHost.addEventListener("click", (e) => {
 
 renderCoachMode();
 
+// An invite opened in a tab that already shows the app changes only the address.
+window.addEventListener("hashchange", () => {
+  pendingInvite = parseInvite(location.hash) ?? pendingInvite;
+  if (syncSection.hasAttribute("data-connected") && !activeClient) answerInvite();
+});
+
 if (!playBoard) {
   const initBoard = ensurePlayBoard();
   initBoard.reset("white");
 }
 if (showTutorialThisLoad) {
-  startOnboarding((result) => void onOnboardingDone(result));
+  const note = !pendingInvite
+    ? ""
+    : pendingInvite.from === "coach"
+      ? `${pendingInvite.username} wants to coach you. Connect the account you play on.`
+      : `${pendingInvite.username} wants to share their games with you. Connect your own account first.`;
+  startOnboarding((result) => void onOnboardingDone(result), note);
 }
 document.querySelector("#replay-tutorial")?.addEventListener("click", (e) => {
   e.preventDefault();

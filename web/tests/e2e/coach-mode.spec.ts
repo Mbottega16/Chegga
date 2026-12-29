@@ -8,7 +8,7 @@ test.use({ actionTimeout: 15_000 }); // a blocked tap should fail fast
 
 const PGN = "1. e4 e5 2. Qh5 Nc6 3. Qxe5+ Nxe5 4. d4 Nc6 0-1";
 
-async function setUp(page: Page) {
+async function setUp(page: Page, url = "/", me = "coachme", note = "") {
   await page.route("https://lichess.org/api/**", (route) => {
     const name = new URL(route.request().url()).pathname.split("/").pop()!;
     if (name === "nobody") return route.fulfill({ status: 404, body: "" });
@@ -30,9 +30,10 @@ async function setUp(page: Page) {
     };
     return route.fulfill({ status: 200, contentType: "application/x-ndjson", body: JSON.stringify(game) + "\n" });
   });
-  await page.goto("/");
+  await page.goto(url);
+  if (note) await expect(page.locator(".onb-note")).toContainText(note);
   await page.getByRole("radio", { name: "Lichess" }).check();
-  await page.locator("#onb-user").fill("coachme");
+  await page.locator("#onb-user").fill(me);
   await page.getByRole("button", { name: "Get my games" }).click();
   await expect(page.locator("#onboarding")).toHaveCount(0, { timeout: 30_000 });
 }
@@ -97,6 +98,39 @@ test.describe("coaching mode", () => {
     await openMenu(page);
     await expect(account(page)).toContainText("Connected as coachme");
     await expect(page.locator("#play-board-wrap")).toBeVisible();
+  });
+
+  test("search finds one client among several", async ({ page }) => {
+    await setUp(page);
+    await openMenu(page);
+    await expect(page.locator("#client-search")).toBeHidden();
+    await page.getByLabel("Coaching mode").check();
+    for (const [i, name] of ["student1", "student2", "zoe"].entries()) {
+      await addClient(page, name);
+      await expect(page.locator("#client-list li")).toHaveCount(i + 1, { timeout: 30_000 });
+    }
+    await page.locator("#client-search").fill("ZO");
+    await expect(page.locator("#client-list li")).toHaveCount(1);
+    await page.locator("[data-client-open]").click(); // opens the one found, not the first one
+    await openMenu(page);
+    await expect(account(page)).toContainText("Client: zoe");
+  });
+
+  test("a coach's link leads a new player to send a link back, and that link adds them", async ({ page }) => {
+    await setUp(page, "/#coach=lichess:coachkim", "player7", "coachkim wants to coach you");
+    const dialog = page.locator("#invite-dialog");
+    await expect(dialog).toContainText("Share your games with coachkim");
+    const link = await page.locator("#invite-link").inputValue();
+    expect(link).toMatch(/#player=lichess:player7$/);
+    await dialog.getByRole("button", { name: "Close" }).click();
+    expect(page.url()).not.toContain("coachkim");
+
+    // The coach already has the app open, and pastes the link in the same tab.
+    await page.evaluate(() => (location.hash = "#player=lichess:student9"));
+    await expect(page.locator("#client-username")).toHaveValue("student9");
+    await expect(page.locator("#client-list li")).toHaveCount(0); // nothing is added until the coach says so
+    await page.locator("#client-add").click();
+    await expect(page.locator("#client-list li")).toHaveCount(1, { timeout: 30_000 });
   });
 
   test("the list survives a reload, which returns to your own account; turning the mode off hides it", async ({ page }) => {

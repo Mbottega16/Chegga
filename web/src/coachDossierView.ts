@@ -5,6 +5,7 @@
 // Styled in lab.css using design tokens (IBM Plex, flat dividers, no emoji).
 
 import type { CoachDossier, DossierLeak, FlaggedMoment } from "./coachDossier";
+import { renderBlindSpots } from "./blindSpotsView";
 import { renderMiniBoardSvg } from "./miniBoardSvg";
 import { getClassColor, getClassGlyph } from "./classificationColors";
 
@@ -136,7 +137,7 @@ function renderFlaggedMoment(m: FlaggedMoment): string {
     </div>`;
 }
 
-export function renderCoachDossier(dossier: CoachDossier): string {
+export function renderCoachDossier(dossier: CoachDossier, opts: { canShare?: boolean } = {}): string {
   const { snapshot } = dossier;
   const ratingText = snapshot.ratingRange
     ? `${snapshot.ratingRange.latest} (range ${snapshot.ratingRange.min}–${snapshot.ratingRange.max})`
@@ -179,6 +180,7 @@ export function renderCoachDossier(dossier: CoachDossier): string {
           <p class="dossier-sub">${esc(snapshot.generatedDate)}, from ${snapshot.gamesAnalyzed} of ${snapshot.gamesSynced} games</p>
         </div>
         <div class="dossier-header-actions dossier-no-print">
+          ${opts.canShare ? `<button type="button" class="btn-quiet" data-dossier-share>Share with a coach</button>` : ""}
           <button type="button" data-dossier-print>Print or save PDF</button>
         </div>
       </header>
@@ -195,6 +197,8 @@ export function renderCoachDossier(dossier: CoachDossier): string {
         ${dnaHtml}
         ${leaksHtml}
       </section>
+
+      ${renderBlindSpots(dossier.blindSpots, dossier.lessons, dossier.canTeach)}
 
       ${renderProofSection(dossier)}
 

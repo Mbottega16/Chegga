@@ -59,6 +59,7 @@ Chegga was consolidated on 2026-08-28 so that `web/` is the entire product. On 2
 | `labTools.ts`, `labView.ts`, `lab.css` | The Studio Lab: the tool list (21 tools in four groups, one entry per card: name = the card's `<h2>`, what it needs), and one open tool at a time. `studioMenu.ts`'s `showViewFor()` sets the lab's `data-tool`; every route into a tool passes through it. Tiles are links (`#open=<card id>`), so Back closes a tool. |
 | `tacticalMotifs.ts`, `blunderDnaProfile.ts`, `clockLeaks.ts` (+ `*View.ts`, `labFormat.ts`) | The three lab tools that read stored analysis: mistakes sorted by tactic (with Lichess themes to train each), where mistakes cluster (piece, phase, score, clock), and how the clock changes move quality (bands, time spent, games lost on time). Plain counting, no engine calls. |
 | `onboarding.ts`, `coachMode.ts` | The first screen (connect one account) and Coaching mode: a switch under the connected account, and a client list kept in this browser. `main.ts` changes the account on show; the visitor's own account stays the remembered one. |
+| `blindSpots.ts`, `blindSpotsView.ts`, `invite.ts` | The coaching method: how often this player notices an opponent's slip, by kind of move, and the "Something or nothing?" lesson built from their own games (missed chances mixed with calm positions, false alarms counted). `invite.ts` makes the links a coach and a player send each other. |
 | `playBoard.ts` | 2D interactive chessboard, drag/tap move input, keyboard arrow/ARIA navigation (`9297dc9`), candidate move heatmaps & move trails (`9f20294`), stepped reticles & NAG glyph badges (`7846a03`). |
 | `board3d.ts` | Three.js 360° 3D board (`LatheGeometry` Staunton pieces, orbit/pinch zoom, full-screen overlay, shared CSS theme variables). |
 | `engine.ts`, `engineAnalysis.ts` | Web Worker Stockfish UCI bridge (depth 14, MultiPV 3 candidate lines, lazy WASM initialization). |
@@ -126,12 +127,12 @@ To prevent multi-megabyte data blobs and archived legacy apps from slowing down 
 
 *Overwrite this at the end of every session; move the previous handoff into `HISTORY.md` first.*
 
-- **Last Worked On (2026-12-29, PC, Claude):** Branch `anti-slop-2026-12-29`: a first screen that only connects an account, a Coaching mode with a client list, a plain-language Coach dossier that prints on one page, no uppercase labels, and browser tests brought up to date. Details: top two entries of `HISTORY.md`.
+- **Last Worked On (2026-12-29, PC, Claude):** Branch `anti-slop-2026-12-29`: a first screen that only connects an account, a Coaching mode with a client list, search and invite links, the "Something or nothing?" lesson, a plain-language Coach dossier that prints on one page, no uppercase labels, and browser tests brought up to date. Details: top three entries of `HISTORY.md`.
 - **Current State:** The branch is local, not pushed or merged (the owner decides). `main` (`6ece3a2`) is live with the coach heat map, the dossier and the warm palette. Local test note: unset `HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy` when running local `vite preview` / Playwright. This PC runs low on memory: use `--workers=4` or fewer.
 - **Next Up:**
   1. Owner: look at the branch and say whether to merge it.
   2. Fix the sample data: a move that lost pawns must not be listed as the best move.
-  3. Owner: show a printed dossier to real coaches.
+  3. Owner: show a printed dossier and lesson to real coaches. Measure if the missed-chance rate falls after lessons.
   4. Owner: check the phone review on an iPhone in Safari.
   5. Owner: listen to a game as music on the live site and say what to change; HM-4, PAL-2, PAL-3, PAL-4 in `docs/task-notes-2026-12-17/02-heatmap-palette-task-lists.md`.
   6. Account/sync design & remaining `REQUIREMENTS.md` work in `PLAN.md` order.
