@@ -26,7 +26,7 @@ test.describe("menu and side panel", () => {
   test("every menu entry shows its name, with Home first and Customize/Feedback after Get connected", async ({ page }) => {
     await page.goto("/");
     await openMenu(page);
-    const names = await page.locator("#studio-nav-list .nav-text").allTextContents();
+    const names = await page.locator("#studio-nav-list .studio-nav-link:not([hidden]) .nav-text").allTextContents();
     expect(names).toHaveLength(8);
     expect(names[0]).toBe("Home");
     expect(names.slice(4, 7)).toEqual(["Get connected", "Customize", "Feedback"]);

@@ -1326,7 +1326,7 @@ td {
   flex-basis: 100%;
 }
 
-/* ---- Two-path onboarding overlay (onboarding.ts) ---- */
+/* ---- First screen: connect an account (onboarding.ts) ---- */
 .onb-overlay {
   position: fixed;
   inset: 0;
@@ -1334,21 +1334,14 @@ td {
   background: var(--bg);
   overflow-y: auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 20px;
 }
 .onb-panel {
-  width: min(960px, 100%);
+  width: min(360px, 100%);
   margin: auto;
   display: flex;
   flex-direction: column;
-  gap: 32px;
-}
-.onb-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  gap: 24px;
 }
 .onb-brand {
   display: flex;
@@ -1357,82 +1350,42 @@ td {
   font-weight: 600;
   font-size: var(--fs-lg);
 }
-.onb-brand-mark {
-  display: block;
-}
-.onb-body {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 64px;
-  align-items: center;
-}
 .onb-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
-.onb-head h2 {
-  margin: 0 0 8px;
+.onb-form h2 {
+  margin: 0;
   font-size: var(--fs-2xl);
   line-height: 1.2;
-}
-.onb-sub,
-.onb-error {
-  margin: 0;
-  color: var(--muted);
-}
-.onb-form fieldset {
-  margin: 0;
-  padding: 0;
-  border: none;
-  min-width: 0;
-}
-.onb-goals {
-  display: flex;
-  flex-direction: column;
-}
-.onb-goal {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 12px 0;
-  cursor: pointer;
-}
-.onb-goal + .onb-goal {
-  border-top: 1px solid var(--border);
-}
-.onb-goal strong,
-.onb-site,
-.onb-field label {
-  color: var(--text);
-}
-.onb-goal-copy {
-  display: block;
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  color: var(--muted);
-}
-.onb-form input[type="radio"] {
-  flex: none;
-  margin: 0;
-  accent-color: var(--accent);
 }
 .onb-sites {
   display: flex;
   gap: 24px;
+  margin: 0;
+  padding: 0;
+  border: none;
 }
 .onb-site {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
+  color: var(--text);
   cursor: pointer;
+}
+.onb-site input {
+  margin: 0;
+  accent-color: var(--accent);
 }
 .onb-field {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: var(--fs-sm);
+}
+.onb-field label {
+  color: var(--text);
 }
 .onb-input {
   width: 100%;
@@ -1446,6 +1399,8 @@ td {
   font-size: var(--fs-md);
 }
 .onb-error {
+  margin: 0;
+  font-size: var(--fs-sm);
   color: var(--blunder);
 }
 .onb-error:empty {
@@ -1462,58 +1417,13 @@ td {
   font-weight: 600;
   cursor: pointer;
 }
-.onb-links {
+.onb-more {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 20px;
+  gap: 8px;
 }
-.onb-link {
+.onb-more button {
+  flex: 1;
   min-height: 44px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  font-weight: 400;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.onb-link[hidden] {
-  display: none;
-}
-.onb-link:hover {
-  background: transparent;
-  color: var(--text);
-}
-.onb-figure {
-  margin: 0;
-}
-.onb-figure svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius-sm);
-}
-.onb-figure figcaption {
-  margin-top: 12px;
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  color: var(--muted);
-}
-.onb-figure strong {
-  display: block;
-  font-size: var(--fs-md);
-  color: var(--text);
-}
-@media (max-width: 760px) {
-  .onb-panel {
-    gap: 24px;
-  }
-  .onb-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
 }
 
 /* Warm classic piece treatment, matched to the tan board: ivory/cream for

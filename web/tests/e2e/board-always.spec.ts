@@ -31,7 +31,7 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) {
     await page.goto("/");
     await page.locator("#splash").waitFor({ state: "detached", timeout: 30_000 });
     await boardOnScreen(page, "home");
-    const hrefs = await page.locator("#studio-nav-list a[href^='#']").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).getAttribute("href")!));
+    const hrefs = await page.locator("#studio-nav-list a[href^='#']:not([hidden])").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).getAttribute("href")!));
     expect(hrefs.length).toBeGreaterThanOrEqual(5);
     for (const href of hrefs) {
       await page.locator(`#studio-nav-list a[href="${href}"]`).click();

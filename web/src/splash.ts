@@ -4,7 +4,7 @@
 // paints before this bundle loads. It leaves once the app has said it is ready
 // and nothing is holding it, but never before the opening swoosh has landed.
 
-const SWOOSH_MS = 2200; // measured from page start
+let earliestLeave = 2200; // when the swoosh has landed, measured from page start
 const CONTINUE_KEY = "chegga-web:splash-continue";
 
 let ready = false;
@@ -14,7 +14,7 @@ function leaveIfDone(): void {
   if (!ready || holds > 0) return;
   const splash = document.getElementById("splash");
   if (!splash) return;
-  const wait = splash.classList.contains("sp-continue") ? 0 : Math.max(0, SWOOSH_MS - performance.now());
+  const wait = splash.classList.contains("sp-continue") ? 0 : Math.max(0, earliestLeave - performance.now());
   window.setTimeout(() => {
     if (holds > 0) return;
     splash.classList.add("sp-done");
@@ -26,6 +26,11 @@ function leaveIfDone(): void {
 export function splashReady(): void {
   ready = true;
   leaveIfDone();
+}
+
+/** A first visit keeps the screen a little longer, to read the line on it. */
+export function keepSplashUntil(ms: number): void {
+  earliestLeave = Math.max(earliestLeave, ms);
 }
 
 /** Keeps the screen up, with `message` under the wheel, until the returned

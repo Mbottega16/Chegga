@@ -165,7 +165,7 @@ function closeDrawer(drawer: HTMLDialogElement): void {
   );
 }
 
-function closeDrawers(): void {
+export function closeDrawers(): void {
   document.querySelectorAll<HTMLDialogElement>(".side-drawer[open]").forEach((d) => d.close());
 }
 
@@ -384,7 +384,8 @@ export function setupStudioMenu(opts: { onHome?: () => void } = {}): void {
       if (target instanceof HTMLDetailsElement) target.open = true;
       if (narrow.matches || shell()!.dataset.view !== "board") target.scrollIntoView({ block: "start" });
       if (id === "sync-section") {
-        target.removeAttribute("data-connected"); // bring the form back (main.ts showConnected)
+        // Bring the form back (main.ts showConnected), unless a client is on show.
+        if (!target.hasAttribute("data-client")) target.removeAttribute("data-connected");
         byId("username")?.focus();
       }
       flashTarget(target);

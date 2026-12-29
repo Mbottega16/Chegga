@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// The first screen: pick a goal, name an account, get your games. Chess.com and
+// The first screen: name an account, get your games. Chess.com and
 // Lichess are stubbed, so nothing depends on the network.
 
 const PGN = "1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 5. e4 e5 6. Qh5 Nc6 7. Qxe5+ Nxe5 8. d4 Nc6 0-1";
@@ -65,51 +65,56 @@ test.describe("first screen", () => {
     await stubChessCom(page, PGN);
     await page.goto("/");
     await username(page).fill("tester");
-    await page.getByRole("button", { name: "Review my games" }).click();
+    await page.getByRole("button", { name: "Get my games" }).click();
     await expect(page.locator("#onboarding")).toHaveCount(0, { timeout: 30_000 });
     await expect(page.locator("#main-content")).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem("chegga-web:tutorial"))).toBe("done");
   });
 
-  test("Lichess, for a coach: ends on the dossier", async ({ page }) => {
-    test.setTimeout(120_000);
+  test("Lichess: a username loads the games too", async ({ page }) => {
     await stubLichess(page, PGN);
     await page.goto("/");
-    await expect(page.getByRole("button", { name: "Find me a coach" })).toBeHidden();
-    await page.getByRole("radio", { name: /Work with a coach/ }).check();
-    await expect(page.getByLabel("Player's username")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Find me a coach" })).toBeVisible();
     await page.getByRole("radio", { name: "Lichess" }).check();
     await username(page).fill("tester");
-    await page.getByRole("button", { name: "Build the report" }).click();
-    await expect(page.locator("#dossier-output .dossier-sheet")).toBeVisible({ timeout: 90_000 });
+    await page.getByRole("button", { name: "Get my games" }).click();
+    await expect(page.locator("#onboarding")).toHaveCount(0, { timeout: 30_000 });
+    expect(await page.evaluate(() => localStorage.getItem("chegga-web:last-site"))).toBe("lichess");
+  });
+
+  test("it asks one thing only, and the start-up screen says the app is free and private", async ({ page }) => {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(page.locator("#splash-message")).toHaveText("Free, with no password. Your games stay on this device.");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("textbox")).toHaveCount(1);
+    await expect(dialog.getByRole("button")).toHaveText(["Get my games", "Use sample games", "Skip"]);
+    await expect(dialog).not.toContainText(/coach/i);
   });
 
   test("an unknown username says so and stays on the first screen", async ({ page }) => {
     await stubChessCom(page, PGN);
     await page.goto("/");
     await username(page).fill("nobody");
-    await page.getByRole("button", { name: "Review my games" }).click();
+    await page.getByRole("button", { name: "Get my games" }).click();
     await expect(page.locator("#onb-err")).toContainText('no account named "nobody"', { timeout: 30_000 });
-    await expect(page.getByRole("button", { name: "Review my games" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Get my games" })).toBeEnabled();
   });
 
   test("a username with a space is refused before any request", async ({ page }) => {
     await page.goto("/");
     await username(page).fill("two words");
-    await page.getByRole("button", { name: "Review my games" }).click();
+    await page.getByRole("button", { name: "Get my games" }).click();
     await expect(page.locator("#onb-err")).toContainText("letters, numbers");
   });
 
   test("the username field and its button are on screen without scrolling", async ({ page }) => {
     await page.goto("/");
     await expect(username(page)).toBeInViewport();
-    await expect(page.getByRole("button", { name: "Review my games" })).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Get my games" })).toBeInViewport();
   });
 
   test("no account: the sample games load", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Try it with sample games" }).click();
+    await page.getByRole("button", { name: "Use sample games" }).click();
     await expect(page.locator("#onboarding")).toHaveCount(0);
     await expect(page.locator("#sync-log")).toContainText(/sample games/i, { timeout: 30_000 });
   });

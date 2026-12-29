@@ -108,6 +108,17 @@ async function openHeatMap(page: Page) {
   await expect(page.locator("#play-board-wrap .hm-move:visible").first()).toBeVisible({ timeout: 60_000 });
 }
 
+test("the coaching controls show only in Coaching mode", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => localStorage.setItem("chegga-web:tutorial", "done"));
+  await openHeatMap(page);
+  await expect(page.locator(".hm-coach-bar")).toBeHidden();
+  await page.evaluate(() => localStorage.setItem("chegga-web:coach", JSON.stringify({ on: true, clients: [] })));
+  await page.reload();
+  await openHeatMap(page);
+  await expect(page.getByRole("button", { name: "Flag for dossier" })).toBeVisible();
+});
+
 // Ten arrows at once buried the one that mattered (owner, 2026-12-20).
 test("heat map at rest shows a few arrows; touching a square brings its own", async ({ page }) => {
   test.setTimeout(120_000);

@@ -77,8 +77,26 @@
   color: var(--text);
   font-weight: 600;
 }
-#sync-section[data-connected] .sync-account-row {
+.sync-coach-row {
+  display: none;
+  gap: 8px;
+  min-height: 24px;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .sync-coach-row {
+    min-height: 44px;
+  }
+}
+#sync-section[data-connected] .sync-account-row,
+#sync-section[data-connected] .sync-coach-row {
   display: flex;
+}
+/* These two act on the visitor's own account, so a client's screen hides them. */
+#sync-section[data-client] #full-sync-prompt,
+#sync-section[data-client] #lichess-history {
+  display: none;
 }
 #sync-section[data-connected] .sync-card-header,
 #sync-section[data-connected] .card-teaser,
@@ -97,6 +115,66 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+/* ---- Coaching mode (coachMode.ts) ---- */
+#studio-grid .studio-nav-link[hidden],
+body:not([data-coaching]) .hm-coach-bar {
+  display: none;
+}
+.client-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.client-form input[type="text"] {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.client-form > select,
+.client-form > input[type="text"],
+.client-form > button {
+  min-height: 44px;
+}
+.clients-empty {
+  margin: 0;
+  color: var(--muted);
+}
+.client-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.client-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+.client-open {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.client-open:hover {
+  background: var(--panel-hover);
+}
+.client-open strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.client-open span {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--muted);
+}
+
 /* Status chatter in the menu reads as secondary text; errors stay red. */
 .shell-nav .status-line.status-ok,
 .shell-nav #sync-log:not(.status-error) {

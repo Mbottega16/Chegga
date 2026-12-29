@@ -169,7 +169,7 @@ export function renderCoachDossier(dossier: CoachDossier): string {
 
   const flagsHtml = dossier.flaggedMoments.length
     ? `<div class="dossier-flags">${dossier.flaggedMoments.map(renderFlaggedMoment).join("")}</div>`
-    : `<p class="dossier-muted">No positions flagged yet. Open any game review, turn on the heat map, and click <strong>Flag for dossier</strong>.</p>`;
+    : `<p class="dossier-muted">No positions flagged yet. Turn on Coaching mode under your account. Then open a game, turn on the heat map, and click <strong>Flag for dossier</strong>.</p>`;
 
   return `
     <article class="dossier-sheet" data-trust="${snapshot.trust}">

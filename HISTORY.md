@@ -19,6 +19,15 @@ This repo is public, so private planning notes stay in the owner's vault, not he
 
 ---
 
+## 2026-12-29 — One question on the first screen, coaching as a mode
+*PC · Claude · branch `anti-slop-2026-12-29`, not merged*
+- **Changed (first screen):** it only asks for a Chess.com or Lichess account. The two goals, the example board, the coach links and the line under the heading are gone. "Free, with no password. Your games stay on this device." is now on the start-up screen, which a first visit keeps for 3.4 s so there is time to read it.
+- **Changed (coaching):** a Coaching mode switch under the connected account (`coachMode.ts`). It adds a Clients entry to the menu. The coach adds players by username, opens one to see their games and dossier, and returns with "My account". The coach's own account stays the remembered one.
+- **Changed (heat map):** Hidden, Squares, Compare, Traps, Deepen and Flag for dossier show only in Coaching mode.
+- **Fixed on the way:** an account with no analyzed games showed the previous account's dossier; a background batch kept running after the account changed; `refreshProfile` could draw the account that had just been left.
+- **Why:** the owner: "I don't like the two-panel structure... the coaching side of things can be more internal... switch to a coaching mode and be assigned clients."
+- **Left open:** the client list is on the coach's device only. Being assigned a client by someone else needs accounts on a server. If a coach and a client played each other, that game is stored for whichever account loaded it first.
+
 ## 2026-12-29 — Plain-spoken pass: first screen, dossier, printing
 *PC · Claude, after Antigravity · branch `anti-slop-2026-12-29`, not merged*
 - **Before it (Antigravity, live on `main`):** coach heat map and Coach dossier (`b21a932`), no text on the heat map and a two-path first screen in place of the tutorial (`3d5b7ba`), warm palette and full-width reports (`6ece3a2`).

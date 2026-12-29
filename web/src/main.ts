@@ -29,7 +29,7 @@ import "./mobile.css"; // small-viewport pass — loaded after style.css so equa
 import "./shell.css"; // the one-screen layout: menu, board, tabbed side panel
 import { showEmptyStates, emptyFor, clearEmptyFor, wireEmptyStateCtas } from "./emptyStates";
 import { wireMiniBoardReplay } from "./miniBoardSvg";
-import { renderLabHub, renderLabToolbar, setupLabView, setLabDataState, setLabToolNote } from "./labView";
+import { openLabTool, renderLabHub, renderLabToolbar, setupLabView, setLabDataState, setLabToolNote } from "./labView";
 import "./lab.css"; // the Studio Lab: tool list and one open tool
 import "./ads.css"; // the ad space (adSlot.ts)
 import "./polish.css"; // loaded last: the 2026-11-27 polish pass (web/DESIGN.md)
@@ -39,6 +39,7 @@ import {
   iconStage,
   iconConnect,
   iconGames,
+  iconClients,
   iconToday,
   iconLab,
   iconTools,
@@ -76,7 +77,7 @@ import {
   iconLock,
   iconClose,
 } from "./icons";
-import { setupStudioMenu, revealSection, selectPanelTab, showBoard } from "./studioMenu";
+import { closeDrawers, goHome, setupStudioMenu, revealSection, selectPanelTab, showBoard } from "./studioMenu";
 import { adSlotMarkup, setupAdSlots } from "./adSlot";
 import { saveBgSyncConfig, setupBackgroundSync } from "./backgroundSync";
 import { renderReviewCardCanvas, copyReviewCardImage, downloadReviewCardImage } from "./shareCard";
@@ -107,7 +108,8 @@ import type { GameRecord, MoveAnalysisRecord, ExportedData, SavedPuzzleRecord } 
 import { Engine } from "./engine";
 import { DEMO_USERNAME, clearDemoData, isDemoActive, loadDemoData } from "./demoData";
 import { seedPlaytestData } from "./playtestSeed";
-import { reloadBehindSplash, splashReady } from "./splash";
+import { addClient, loadCoachState, removeClient, renderClientList, saveCoachState, type Client } from "./coachMode";
+import { keepSplashUntil, reloadBehindSplash, splashReady } from "./splash";
 import { ChessComClient } from "./chessComClient";
 import {
   avatarKey,
@@ -184,7 +186,6 @@ import {
   type CoachDossier,
 } from "./coachDossier";
 import { renderCoachDossier } from "./coachDossierView";
-import { hashWithOpen } from "./labTools";
 import { renderTrends } from "./trendsView";
 import { renderRedemptionList, type RedemptionRow } from "./redemptionView";
 import { ACHIEVEMENTS, checkAchievements, getEarned, type AchievementStats } from "./achievements";
@@ -322,7 +323,7 @@ import { renderGamePicker, renderRecentList, renderSavedPositions } from "./game
 import { puzzleFromStep, advanceSpacedRepetition } from "./savedPuzzles";
 import { shouldShowTutorial } from "./firstRun";
 import { startOnboarding, type OnboardingResult } from "./onboarding";
-import { getLastSite, setLastSite, syncLichess, usernameProblem, SITE_NAMES, type Site } from "./siteSync";
+import { getLastSite, setLastSite, syncLichess, syncRecentGames, usernameProblem, SITE_NAMES, type Site } from "./siteSync";
 import { idbHistoryStore, syncLichessFullHistory } from "./lichessHistory";
 import {
   playMoveSound,
@@ -364,6 +365,7 @@ const showTutorialThisLoad = shouldShowTutorial({
   hashUsername: new URLSearchParams(location.hash.replace(/^#/, "")).get("u") || undefined,
   sharedReview: new URLSearchParams(location.hash.replace(/^#/, "")).has("review"),
 });
+if (showTutorialThisLoad) keepSplashUntil(3400); // time to read the one line on it
 
 // Cap arrows per origin square so the board stays legible as the synced
 // history grows -- see openingExplorer.ts's topMovesPerOrigin.
@@ -459,7 +461,8 @@ app.innerHTML = `
           </button>
         </div>
         <p class="card-teaser" data-card-teaser>See where your games turned. Enter your Chess.com or Lichess username to load your recent ones.</p>
-        <p class="sync-account-row"><span>Connected as <strong id="sync-account-name"></strong></span> <button type="button" class="btn-link" id="sync-change-btn">Change</button></p>
+        <p class="sync-account-row"><span><span id="sync-account-label">Connected as</span> <strong id="sync-account-name"></strong></span> <button type="button" class="btn-link" id="sync-change-btn">Change</button></p>
+        <label class="play-checkbox-label sync-coach-row"><input type="checkbox" id="coach-mode" /> Coaching mode</label>
         <form id="sync-form" class="sync-form-grid">
           <div class="sync-inputs-row">
             <label for="sync-site" class="sr-only">Where you play</label>
@@ -498,6 +501,9 @@ app.innerHTML = `
             </a>
             <a href="#picker-section" class="studio-nav-link">
               <span class="nav-icon">${iconGames}</span><span class="nav-text">Games</span>
+            </a>
+            <a href="#clients-section" class="studio-nav-link" id="nav-clients-link" hidden>
+              <span class="nav-icon">${iconClients}</span><span class="nav-text">Clients</span>
             </a>
             <a href="#today-section" class="studio-nav-link">
               <span class="nav-icon">${iconToday}</span><span class="nav-text">Daily Training Sets</span>
@@ -634,6 +640,30 @@ app.innerHTML = `
               <div class="side-drawer-body">
         <section class="card studio-picker-card" id="saved-section" data-tier="primary" data-non-collapsible="true">
           <div id="saved-positions"></div>
+        </section>
+              </div>
+            </dialog>
+            <dialog class="side-drawer" id="drawer-clients" aria-labelledby="drawer-clients-title">
+              <div class="side-drawer-head">
+                <h2 id="drawer-clients-title">Clients</h2>
+                <button type="button" class="side-panel-toggle side-drawer-close" aria-label="Close Clients" title="Close">
+                  <span class="side-panel-chevron" aria-hidden="true">${iconChevron}</span>
+                </button>
+              </div>
+              <div class="side-drawer-body">
+        <section class="card studio-picker-card" id="clients-section" data-tier="primary" data-non-collapsible="true">
+          <form id="client-form" class="client-form" novalidate>
+            <label for="client-site" class="sr-only">Where the client plays</label>
+            <select id="client-site">
+              <option value="chesscom">Chess.com</option>
+              <option value="lichess">Lichess</option>
+            </select>
+            <label for="client-username" class="sr-only">Client's username</label>
+            <input id="client-username" type="text" placeholder="Username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30" />
+            <button type="submit" id="client-add">Add</button>
+          </form>
+          <p id="client-status" class="status-line" role="status"></p>
+          <div id="client-list"></div>
         </section>
               </div>
             </dialog>
@@ -1211,6 +1241,10 @@ setupFeedbackForm(); // Tally form — loads on first open of the "Send feedback
 // Header Sync button: runs sync right in the background while playing games,
 // or focuses the Get Connected username box if no account is entered yet.
 document.getElementById("hero-analyze-btn")?.addEventListener("click", () => {
+  if (activeClient) {
+    void updateClientGames();
+    return;
+  }
   const typed = document.querySelector<HTMLInputElement>("#username")?.value.trim();
   const targetUser = typed || (currentUsername && currentUsername !== DEMO_USERNAME ? currentUsername : "");
   if (targetUser) {
@@ -3743,13 +3777,34 @@ function showConnected(name: string | null) {
   syncSection.toggleAttribute("data-connected", on);
   syncAccountName.textContent = on ? name : "";
 }
-document.querySelector<HTMLButtonElement>("#sync-change-btn")?.addEventListener("click", (e) => {
+const syncChangeBtn = document.querySelector<HTMLButtonElement>("#sync-change-btn")!;
+syncChangeBtn.addEventListener("click", (e) => {
   e.stopPropagation();
+  if (activeClient) {
+    void openOwnAccount();
+    return;
+  }
   showConnected(null);
   usernameInput.focus();
 });
 
 let currentUsername: string | null = null;
+
+let coach = loadCoachState();
+/** The client on show, or null when it is the visitor's own account. */
+let activeClient: Client | null = null;
+/** The account to go back to when the coach closes a client. */
+let ownUsername: string | null = null;
+
+function setActiveClient(client: Client | null) {
+  if (client && !activeClient) ownUsername = currentUsername;
+  if (client || activeClient) showConnected(client ? client.username : ownUsername);
+  activeClient = client;
+  syncSection.toggleAttribute("data-client", !!client);
+  document.querySelector("#sync-account-label")!.textContent = client ? "Client:" : "Connected as";
+  syncChangeBtn.textContent = client ? "My account" : "Change";
+  renderCoachMode();
+}
 
 // Dev convenience: remember the last-synced username in localStorage so
 // reloading the page during development doesn't mean retyping it and
@@ -3825,6 +3880,7 @@ async function runLichessSync(username: string) {
 }
 
 async function runSync(username: string, site: Site = currentSite) {
+  setActiveClient(null); // this path is only for the visitor's own account
   currentSite = site;
   if (site === "lichess") return runLichessSync(username);
   setLastSite("chesscom");
@@ -4073,6 +4129,7 @@ async function triggerDemoLoad() {
     const loaded = await loadDemoData(db);
     // Deliberately not remembered as the last username and not written to the
     // hash: a reload must not try to sync a player who does not exist.
+    setActiveClient(null);
     currentUsername = DEMO_USERNAME;
     showDemoBanner(true);
     await refreshProfile();
@@ -4350,6 +4407,7 @@ const backgroundAnalyzeLog = document.querySelector<HTMLParagraphElement>("#back
 
 setupBackgroundSync({
   getCredentials: () => {
+    if (activeClient) return null; // a client's games load when the coach opens them
     const user = (currentUsername && currentUsername !== DEMO_USERNAME ? currentUsername : "") || usernameInput.value.trim();
     if (!user) return null;
     const site: Site = siteSelect.value === "lichess" ? "lichess" : "chesscom";
@@ -4360,10 +4418,16 @@ setupBackgroundSync({
     await runSync(username, site);
   },
   onSwSyncCompleted: async () => {
+    if (activeClient) return;
     await refreshProfile();
     await runAnalyzeFirstThenBackground(QUICK_SYNC_ANALYZE_COUNT);
   },
 });
+
+/** Goes up when a batch starts or the account on show changes. A batch that
+ * sees a newer number stops after the game it is on, so two engines never work
+ * side by side for long. */
+let analysisRun = 0;
 
 /** The automatic first-sync batch, split in two: analyze just the single
  * newest game and refresh the dashboard so a brand-new visitor sees
@@ -4373,6 +4437,7 @@ setupBackgroundSync({
  * 2026-09-03 critiques). Caller awaits only the first game. */
 async function runAnalyzeFirstThenBackground(count: number) {
   if (!currentUsername || count < 1) return;
+  const run = ++analysisRun;
 
   const db = await openDb();
   const engine = new Engine();
@@ -4399,10 +4464,10 @@ async function runAnalyzeFirstThenBackground(count: number) {
     } catch (err: any) {
       console.warn(`Skipping game ${first.chessComUuid}: ${err.message ?? err}`);
     }
-    await refreshProfile();
+    if (run === analysisRun) await refreshProfile();
 
-    if (rest.length > 0) {
-      void runBackgroundAnalyze(engine, db, rest);
+    if (rest.length > 0 && run === analysisRun) {
+      void runBackgroundAnalyze(engine, db, rest, run);
     } else {
       engine.terminate();
       db.close();
@@ -4418,12 +4483,12 @@ async function runAnalyzeFirstThenBackground(count: number) {
  * one real game on screen. Owns the `db`/`engine` it's handed and closes
  * them when done. Reports only through the header button's ring and count,
  * since the visitor isn't waiting on this. */
-async function runBackgroundAnalyze(engine: Engine, db: IDBDatabase, candidates: GameRecord[]) {
+async function runBackgroundAnalyze(engine: Engine, db: IDBDatabase, candidates: GameRecord[], run: number) {
   let analyzed = 0;
   let consecutiveFailures = 0;
   backgroundAnalyzeLog.style.display = "none"; // only a failure is worth a line of text
   try {
-    for (let i = 0; i < candidates.length; i++) {
+    for (let i = 0; i < candidates.length && run === analysisRun; i++) {
       const game = candidates[i];
       analyzingProgress = { done: i + 1, total: candidates.length };
       renderHeaderSync();
@@ -4444,12 +4509,14 @@ async function runBackgroundAnalyze(engine: Engine, db: IDBDatabase, candidates:
       }
     }
   } finally {
-    analyzingProgress = null;
-    renderHeaderSync();
+    if (run === analysisRun) {
+      analyzingProgress = null;
+      renderHeaderSync();
+    }
     engine.terminate();
     db.close();
   }
-  if (analyzed > 0) {
+  if (analyzed > 0 && run === analysisRun) {
     await refreshProfile();
   }
 }
@@ -4788,9 +4855,13 @@ async function saveSkillSnapshot(username: string, scores: Record<string, number
 }
 
 async function refreshProfile() {
-  if (!currentUsername) return;
+  // The account on show can change during an await below. Everything here is
+  // about the one it started with, and a pass that is out of date stops.
+  const username = currentUsername;
+  if (!username) return;
   const { profile, strength, openingFrequency, depthFrequency, analyzedGames, ownMoves, allMoves, allGames } =
-    await computeProfileForUsername(currentUsername);
+    await computeProfileForUsername(username);
+  if (username !== currentUsername) return;
   lastProfileGames = analyzedGames;
   lastProfileOwnMoves = ownMoves;
   lastProfileAllGames = allGames;
@@ -4828,14 +4899,14 @@ async function refreshProfile() {
       const rdb = await openDb();
       try {
         const today = new Date().toISOString().slice(0, 10);
-        const snaps = await getRivalSnapshots(rdb, currentUsername);
+        const snaps = await getRivalSnapshots(rdb, username);
         const prior = [...snaps].reverse().find((s) => s.dateStamp < today);
         if (prior) {
           rivalDeltas = computeRivalDeltas(rivalRecords, prior.records);
           rivalSinceLabel = new Date(prior.timestamp).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
         }
         await putRivalSnapshot(rdb, {
-          username: currentUsername,
+          username: username,
           dateStamp: today,
           timestamp: Date.now(),
           records: rivalRecords.map(snapshotEntry),
@@ -4847,6 +4918,7 @@ async function refreshProfile() {
       // a snapshot failure must never blank the rivals card -- the table
       // below still renders from rivalRecords regardless
     }
+    if (username !== currentUsername) return;
     clearEmptyFor("rivals-section");
     rivalsSection.style.display = "";
     rivalsOutput.innerHTML = renderRivalTracking(rivalRecords, rivalInsights, rivalDeltas, rivalSinceLabel);
@@ -4857,10 +4929,10 @@ async function refreshProfile() {
   updatePicker(allGames);
   lastGamesSynced = allGames.length;
   // One-time puzzle-rating seed from the visitor's most recent rated game.
-  if (currentUsername) {
+  if (username) {
     const recentRated = [...allGames].filter((g) => g.rated).sort((a, b) => b.endTime - a.endTime)[0];
     if (recentRated) {
-      seedRating(currentUsername, recentRated.userColor === "white" ? recentRated.whiteRating : recentRated.blackRating);
+      seedRating(username, recentRated.userColor === "white" ? recentRated.whiteRating : recentRated.blackRating);
     }
   }
 
@@ -4881,6 +4953,11 @@ async function refreshProfile() {
     lastAnalyzedGames = [];
     lastOwnMoves = [];
     redemptionRows = [];
+    // Never leave the last account's report or positions on screen.
+    lastDossierData = null;
+    refreshDossier();
+    currentPuzzles = [];
+    visionPositions = [];
     renderRedemptionSection();
     updateLichessRatingReadout();
     renderTodaySection();
@@ -4912,14 +4989,15 @@ async function refreshProfile() {
   lastOwnMoves = ownMoves;
   lastMotifs = computeMotifSummary(analyzedGames, ownMoves);
   lastDna = computeBlunderDnaProfile(analyzedGames, ownMoves);
-  await saveSkillSnapshot(currentUsername, { ...phaseScoresFromReviews(lastGameScores) }, assessment.weakest?.category, profile.gamesAnalyzed);
+  await saveSkillSnapshot(username, { ...phaseScoresFromReviews(lastGameScores) }, assessment.weakest?.category, profile.gamesAnalyzed);
   const snapshotDb = await openDb();
   let snapshots: Awaited<ReturnType<typeof getSkillSnapshots>> = [];
   try {
-    snapshots = await getSkillSnapshots(snapshotDb, currentUsername);
+    snapshots = await getSkillSnapshots(snapshotDb, username);
   } finally {
     snapshotDb.close();
   }
+  if (username !== currentUsername) return;
   clearEmptyFor("focus-section");
   // "Your Focus" is removed from the page; the section stays hidden so the
   // references above and below keep resolving.
@@ -5810,6 +5888,10 @@ function renderAchievementsSection() {
 
 function refreshAchievements() {
   const fresh = checkAchievements(lcUser(), gatherAchievementStats());
+  if (activeClient) {
+    renderAchievementsSection(); // no confetti for the coach over a client's games
+    return;
+  }
   // Cap the banner run so a first-time rollout (which can earn a dozen
   // at once from existing history) doesn't bury the screen -- show the
   // first few, then a single summary line.
@@ -6334,7 +6416,7 @@ async function computeStrengthForGame(chessComUuid: string) {
     await refreshProfile();
   },
 };
-// --- First-run onboarding (Train yourself / Work with a coach) ---
+// --- First screen: connect an account (onboarding.ts) ---
 
 async function onOnboardingDone(result: OnboardingResult) {
   if (!playBoard) {
@@ -6348,18 +6430,9 @@ async function onOnboardingDone(result: OnboardingResult) {
     void triggerDemoLoad();
     return;
   }
-  if (result.action === "coach_request" || result.action === "coach_apply") {
-    const dlg = document.querySelector<HTMLDialogElement>("#feedback-dialog");
-    const msg =
-      result.action === "coach_apply"
-        ? "Coach early access: share your name, email, and rough student count."
-        : "Coach match request: share your rating, time control, and goals.";
-    showToast(msg);
-    dlg?.showModal?.();
-    return;
-  }
-  if (!result.username || !result.site) return;
+  if (result.action !== "connected") return;
 
+  setActiveClient(null);
   currentUsername = result.username;
   currentSite = result.site;
   usernameInput.value = result.username;
@@ -6373,27 +6446,25 @@ async function onOnboardingDone(result: OnboardingResult) {
   setLastSite(result.site);
   writeHashState({ u: result.username, s: result.site });
 
-  if (result.sync) {
-    showConnected(result.username);
-    const added = result.sync.gamesAdded;
-    const siteName = SITE_NAMES[result.site];
-    setStatus(
-      syncLog,
-      added === 0
-        ? `Your ${siteName} games were already here. Analyzing a first batch…`
-        : added === 1
-          ? `Synced your most recent ${siteName} game. Analyzing it…`
-          : `Synced your ${added} most recent ${siteName} games. Analyzing a first batch…`,
-      "ok",
-    );
-    if (result.site === "chesscom" && !result.sync.fullyCaughtUp) {
-      fullSyncPromptText.textContent =
-        added === 1 ? "That's your most recent game." : `That's your ${added} most recent games.`;
-      fullSyncPrompt.style.display = "";
-    }
-    if (result.site === "lichess" && !result.sync.fullyCaughtUp) {
-      lichessHistoryText.textContent = `That's your ${result.sync.gamesAdded} most recent games.`;
-    }
+  showConnected(result.username);
+  const added = result.sync.gamesAdded;
+  const siteName = SITE_NAMES[result.site];
+  setStatus(
+    syncLog,
+    added === 0
+      ? `Your ${siteName} games were already here. Analyzing a first batch…`
+      : added === 1
+        ? `Synced your most recent ${siteName} game. Analyzing it…`
+        : `Synced your ${added} most recent ${siteName} games. Analyzing a first batch…`,
+    "ok",
+  );
+  if (result.site === "chesscom" && !result.sync.fullyCaughtUp) {
+    fullSyncPromptText.textContent =
+      added === 1 ? "That's your most recent game." : `That's your ${added} most recent games.`;
+    fullSyncPrompt.style.display = "";
+  }
+  if (result.site === "lichess" && !result.sync.fullyCaughtUp) {
+    lichessHistoryText.textContent = `That's your ${result.sync.gamesAdded} most recent games.`;
   }
   try {
     await refreshProfile();
@@ -6401,16 +6472,185 @@ async function onOnboardingDone(result: OnboardingResult) {
     setStatus(syncLog, `Couldn't load your games: ${errorText(err)}`, "error");
     return;
   }
-  showToast(
-    result.action === "dossier"
-      ? "Synced. Analyzing games for the Coach Dossier…"
-      : "Your games are ready in Games.",
-  );
+  showToast("Your games are ready in Games.");
   await runAnalyzeFirstThenBackground(QUICK_SYNC_ANALYZE_COUNT);
-  if (result.action === "dossier") {
-    location.hash = hashWithOpen(location.hash, "dossier-section");
-  }
 }
+
+// --- Coaching mode (coachMode.ts) ---
+//
+// The visitor's own account stays the remembered one (LAST_USERNAME_KEY, the
+// address, background sync). Opening a client only changes the account on show,
+// so a reload always comes back to the visitor's own games.
+
+const coachModeInput = document.querySelector<HTMLInputElement>("#coach-mode")!;
+const clientsLink = document.querySelector<HTMLAnchorElement>("#nav-clients-link")!;
+const clientForm = document.querySelector<HTMLFormElement>("#client-form")!;
+const clientSite = document.querySelector<HTMLSelectElement>("#client-site")!;
+const clientInput = document.querySelector<HTMLInputElement>("#client-username")!;
+const clientAddBtn = document.querySelector<HTMLButtonElement>("#client-add")!;
+const clientStatus = document.querySelector<HTMLParagraphElement>("#client-status")!;
+const clientListHost = document.querySelector<HTMLDivElement>("#client-list")!;
+
+function renderCoachMode() {
+  coachModeInput.checked = coach.on;
+  clientsLink.hidden = !coach.on;
+  document.body.toggleAttribute("data-coaching", coach.on);
+  clientListHost.innerHTML = renderClientList(coach.clients, activeClient);
+}
+
+/** True, with a message, while a sync is writing games for the account on show. */
+function accountIsBusy(): boolean {
+  const busy = syncBtn.disabled || fullSyncBtn.disabled || clientAddBtn.disabled;
+  if (busy) showToast("Games are still loading. Try again in a moment.");
+  return busy;
+}
+
+/** Puts another account's stored games on every screen. */
+async function showAccount(username: string, site: Site) {
+  analysisRun += 1; // stop working on the account that is leaving
+  analyzingProgress = null;
+  renderHeaderSync();
+  exitReview();
+  activePuzzle = null;
+  visionCurrentFen = null;
+  currentUsername = username;
+  currentSite = site;
+  setStatus(syncLog, "");
+  await refreshProfile();
+}
+
+/** Analyzes the newest games that are not analyzed yet, and no older ones. */
+async function analyzeNewest() {
+  const newest = lastProfileAllGames
+    .filter((g) => g.rules === "chess")
+    .sort((a, b) => b.endTime - a.endTime)
+    .slice(0, QUICK_SYNC_ANALYZE_COUNT);
+  await runAnalyzeFirstThenBackground(newest.filter((g) => !g.analyzed).length);
+}
+
+async function openClient(client: Client) {
+  if (accountIsBusy()) return;
+  setActiveClient(client);
+  closeDrawers(); // on a phone the list covers the whole page
+  await showAccount(client.username, client.site);
+  openLabTool("dossier-section");
+  if (!lastDossier) showToast(`Analyzing ${client.username}'s newest games. The report appears after the first one.`);
+  await updateClientGames();
+}
+
+/** Loads the open client's newest games. Never their whole history. */
+async function updateClientGames() {
+  const client = activeClient;
+  if (!client || accountIsBusy()) return;
+  clientAddBtn.disabled = true;
+  setHeaderSyncStatus("syncing");
+  try {
+    const db = await openDb();
+    try {
+      if (client.site === "lichess") await syncLichess(db, client.username, { max: 200, incremental: true });
+      else await syncRecentGames(db, client.site, client.username, 1);
+    } finally {
+      db.close();
+    }
+    setHeaderSyncStatus("done");
+  } catch (err: any) {
+    setHeaderSyncStatus("error");
+    if (activeClient === client) setStatus(syncLog, errorText(err), "error");
+  } finally {
+    clientAddBtn.disabled = false;
+  }
+  if (activeClient !== client) return;
+  await refreshProfile();
+  await analyzeNewest();
+}
+
+async function openOwnAccount() {
+  if (accountIsBusy()) return;
+  setActiveClient(null);
+  if (!ownUsername) {
+    location.reload(); // no account of their own to show: back to the empty start
+    return;
+  }
+  await showAccount(ownUsername, getLastSite());
+  goHome();
+  await analyzeNewest();
+}
+
+coachModeInput.addEventListener("change", () => {
+  if (!coachModeInput.checked && activeClient && accountIsBusy()) {
+    coachModeInput.checked = true;
+    return;
+  }
+  coach = { ...coach, on: coachModeInput.checked };
+  saveCoachState(coach);
+  renderCoachMode();
+  if (coach.on) {
+    clientsLink.click(); // the next step is to add a client
+    return;
+  }
+  // The heat map's coaching controls go away, so their settings do too.
+  heatmapMode = "full";
+  heatmapIncludeDanger = false;
+  if (activeClient) void openOwnAccount();
+  else {
+    const step = currentReviewStep();
+    if (step && reviewShowBefore) renderCandidates(step);
+    if (document.querySelector("#drawer-clients[open]")) goHome();
+  }
+});
+
+clientForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const username = clientInput.value.trim();
+  const site: Site = clientSite.value === "lichess" ? "lichess" : "chesscom";
+  const problem = usernameProblem(username);
+  if (problem) {
+    setStatus(clientStatus, problem, "error");
+    clientInput.focus();
+    return;
+  }
+  if (accountIsBusy()) return;
+  clientAddBtn.disabled = true;
+  setStatus(clientStatus, `Loading games from ${SITE_NAMES[site]}…`);
+  try {
+    const db = await openDb();
+    try {
+      await syncRecentGames(db, site, username, QUICK_SYNC_GAME_TARGET);
+    } finally {
+      db.close();
+    }
+    coach = addClient(coach, { username, site });
+    saveCoachState(coach);
+    renderCoachMode();
+    clientInput.value = "";
+    setStatus(clientStatus, `Added ${username}. Open a name to see that player's games and report.`, "ok");
+  } catch (err: any) {
+    setStatus(clientStatus, errorText(err), "error");
+  } finally {
+    clientAddBtn.disabled = false;
+  }
+});
+
+clientListHost.addEventListener("click", (e) => {
+  const target = e.target as HTMLElement;
+  const open = target.closest<HTMLElement>("[data-client-open]");
+  if (open) {
+    void openClient(coach.clients[Number(open.dataset.clientOpen)]);
+    return;
+  }
+  const remove = target.closest<HTMLElement>("[data-client-remove]");
+  if (!remove) return;
+  const client = coach.clients[Number(remove.dataset.clientRemove)];
+  const wasOpen = activeClient === client;
+  if (wasOpen && accountIsBusy()) return;
+  coach = removeClient(coach, client);
+  saveCoachState(coach);
+  renderCoachMode();
+  setStatus(clientStatus, `Removed ${client.username}.`, "ok");
+  if (wasOpen) void openOwnAccount();
+});
+
+renderCoachMode();
 
 if (!playBoard) {
   const initBoard = ensurePlayBoard();
