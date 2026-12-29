@@ -501,16 +501,16 @@
     padding: 0 12px 0 0;
   }
   #studio-grid {
-    --nav-w: 220px;
+    --nav-w: 196px;
     /* One square: whatever fits the window's height, without squeezing the
        panel. The same whether the side panels are open or not, so folding
        them slides the board instead of resizing it. */
-    --sq: max(40px, min(calc((100vh - 112px) / 8), calc((100vw - 220px - 350px - 124px) / 8), 120px));
+    --sq: max(40px, min(calc((100vh - 104px) / 8), calc((100vw - 196px - 350px - 108px) / 8), 120px));
     display: grid;
-    grid-template-columns: var(--nav-w) minmax(max-content, 1fr) minmax(350px, 500px);
+    grid-template-columns: var(--nav-w) minmax(max-content, 1fr) minmax(350px, 460px);
     grid-template-rows: auto;
     align-items: start;
-    gap: 12px;
+    gap: 16px;
     width: 100%;
     min-height: 100vh;
     margin: 0;
@@ -542,10 +542,70 @@
     min-width: 0;
     margin: 12px 0;
   }
-  /* Training and the Lab take the right panel's place, with more room when
-     the window has it; the board keeps its size and stays in view. */
+  /* Training and board-based Lab tools keep the board anchored beside them. */
   #studio-grid:not([data-view="board"]) {
     grid-template-columns: var(--nav-w) max-content minmax(350px, 1fr);
+  }
+  /* Full-width Report mode: analytical Lab tools (Coach Dossier, Motifs, DNA,
+     Time trouble, Trends, etc.) hide the docked board and breathe across the
+     full canvas instead of being squeezed into a sidebar. */
+  #studio-grid[data-view="lab"]:has(
+    #lab-view[data-tool="dossier-section"],
+    #lab-view[data-tool="motifs-section"],
+    #lab-view[data-tool="dna-section"],
+    #lab-view[data-tool="time-section"],
+    #lab-view[data-tool="trends-section"],
+    #lab-view[data-tool="blunder-rate-section"],
+    #lab-view[data-tool="convert-section"],
+    #lab-view[data-tool="patterns-section"],
+    #lab-view[data-tool="rivals-section"],
+    #lab-view[data-tool="consistency-section"],
+    #lab-view[data-tool="insights-section"],
+    #lab-view[data-tool="road-section"],
+    #lab-view[data-tool="weekly-plan-section"],
+    #lab-view[data-tool="achievements-section"]
+  ) {
+    grid-template-columns: var(--nav-w) minmax(0, 1fr);
+  }
+  #studio-grid[data-view="lab"]:has(
+    #lab-view[data-tool="dossier-section"],
+    #lab-view[data-tool="motifs-section"],
+    #lab-view[data-tool="dna-section"],
+    #lab-view[data-tool="time-section"],
+    #lab-view[data-tool="trends-section"],
+    #lab-view[data-tool="blunder-rate-section"],
+    #lab-view[data-tool="convert-section"],
+    #lab-view[data-tool="patterns-section"],
+    #lab-view[data-tool="rivals-section"],
+    #lab-view[data-tool="consistency-section"],
+    #lab-view[data-tool="insights-section"],
+    #lab-view[data-tool="road-section"],
+    #lab-view[data-tool="weekly-plan-section"],
+    #lab-view[data-tool="achievements-section"]
+  ) > .studio-stage-column {
+    display: none;
+  }
+  #studio-grid[data-view="lab"]:has(
+    #lab-view[data-tool="dossier-section"],
+    #lab-view[data-tool="motifs-section"],
+    #lab-view[data-tool="dna-section"],
+    #lab-view[data-tool="time-section"],
+    #lab-view[data-tool="trends-section"],
+    #lab-view[data-tool="blunder-rate-section"],
+    #lab-view[data-tool="convert-section"],
+    #lab-view[data-tool="patterns-section"],
+    #lab-view[data-tool="rivals-section"],
+    #lab-view[data-tool="consistency-section"],
+    #lab-view[data-tool="insights-section"],
+    #lab-view[data-tool="road-section"],
+    #lab-view[data-tool="weekly-plan-section"],
+    #lab-view[data-tool="achievements-section"]
+  ) > .shell-view {
+    grid-column: 2;
+    max-width: 1040px;
+    margin: 24px auto;
+    padding: 0 24px;
+    box-sizing: border-box;
   }
   #studio-grid:not([data-view="board"]) > .studio-stage-column {
     position: sticky;
@@ -570,19 +630,18 @@
     box-sizing: border-box;
     overflow: hidden;
     background: var(--panel);
-    border: 1px solid var(--border);
+    border: none;
     border-radius: var(--radius-lg);
   }
   #studio-grid > .studio-right-column {
     margin: 12px 0;
+    border: 1px solid var(--border);
   }
-  /* The menu docks flush to the window's left edge, full height. */
+  /* The menu docks flush to the window's left edge, full height, quiet hairline. */
   #studio-grid > .shell-nav {
     top: 0;
     height: 100vh;
-    border-top: none;
-    border-bottom: none;
-    border-left: none;
+    border-right: 1px solid var(--border);
     border-radius: 0;
   }
   #studio-grid:not([data-view="board"]) > .studio-right-column {

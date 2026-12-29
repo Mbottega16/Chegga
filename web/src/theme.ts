@@ -29,9 +29,9 @@ export interface AccentOption {
 // (green, red, purple, cyan) are not offered. The "sapphire" id is kept so
 // a saved choice still resolves; it now paints the Harbor board's blue.
 export const ACCENT_OPTIONS: AccentOption[] = [
-  { id: "ink", label: "Ink", hex: "#ededed", strongHex: "#ffffff", inkHex: "#0b0b0c", lightHex: "#161616", lightStrongHex: "#000000", lightInkHex: "#ffffff" },
+  { id: "ink", label: "Ink", hex: "#f0ede6", strongHex: "#faf8f4", inkHex: "#141311", lightHex: "#1c1a16", lightStrongHex: "#0d0c0a", lightInkHex: "#faf8f4" },
   { id: "amber", label: "Gold", hex: "#e3a857", strongHex: "#f0be73", inkHex: "#1c1305", lightHex: "#9a5f0c", lightStrongHex: "#7a4a08", lightInkHex: "#ffffff" },
-  { id: "sapphire", label: "Harbor blue", hex: "#6aa6c8", strongHex: "#8cbdd8", inkHex: "#0b0b0c", lightHex: "#2f5d78", lightStrongHex: "#234a60", lightInkHex: "#ffffff" },
+  { id: "sapphire", label: "Harbor blue", hex: "#6aa6c8", strongHex: "#8cbdd8", inkHex: "#141311", lightHex: "#2f5d78", lightStrongHex: "#234a60", lightInkHex: "#ffffff" },
 ];
 
 export const THEME_MODES: { id: ThemeMode; label: string }[] = [
@@ -65,11 +65,11 @@ function updateMetaThemeColor(resolvedMode: "dark" | "light" | "oled"): void {
     document.head.appendChild(meta);
   }
   if (resolvedMode === "light") {
-    meta.content = "#f6f6f6";
+    meta.content = "#f6f3ed";
   } else if (resolvedMode === "oled") {
     meta.content = "#000000";
   } else {
-    meta.content = "#0b0b0c";
+    meta.content = "#141311";
   }
 }
 
